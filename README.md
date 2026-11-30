@@ -2,32 +2,57 @@
 
 **Agree what the money is worth before you lend it.**
 
-Even is an agent on Celo that repays a loan at the value both people agreed, whatever the exchange rate does in between.
+Even is an app on Celo where two people agree what a loan is worth before the money moves, and an agent repays it at exactly that value, whatever the exchange rate does in between.
 
 > Status: work in progress for the Celo "Agents Open for Business" hackathon. Nothing below is claimed as working until it is linked to a mainnet transaction.
 
-## The problem
+## The real problem: value, not trust
 
-You lend a friend 100 USD₮ when it is worth ₦1,500, so you both think of it as ₦150,000. Two weeks later the rate has moved. If the naira weakened, repaying 100 USD₮ leaves the lender short. If it strengthened, the borrower who bought USD₮ with naira overpaid. Either way someone feels cheated by a friend.
+Lending to a friend or family member has no trust problem. You know they will pay you back.
 
-Nobody planned for it, because when a friend is short of cash the first question is "when will you pay back?" and never "pay back what, in which currency?"
+The problem is that the money changes value while it is out. USD₮ is stable, but its value in local currency is not. The naira, rupiah, pesos and real all move against it, some of them sharply.
 
-## What Even does
+You lend 100 USD₮ when the rate is ₦1,500, so it feels like ₦150,000. Nobody says whether the debt is "100 dollars" or "₦150,000". At repayment:
 
-1. The lender and borrower choose what the debt is: a fixed dollar amount, or a fixed local-currency amount (for example ₦30,000).
-2. The borrower sees the maximum they could pay and approves it once.
-3. On the due date the agent converts on Textile FX and pays the lender exactly the agreed value.
-4. Both get a receipt with Celoscan links.
+- If the rate falls to ₦1,400, the 100 USD₮ repaid is worth only ₦140,000. The lender loses ₦10,000.
+- If the rate rises to ₦1,600, a borrower who earns in naira must pay ₦160,000 to buy back 100 USD₮. The borrower loses ₦10,000.
 
-The agent can pay only the agreed lender, only up to the agreed maximum, and only until the due date. The borrower can revoke its permission at any time.
+It also happens the other way. A lender who saves in dollars lends ₦150,000 when it equals $100. Repaid ₦150,000 after the rate rises to ₦1,600, it is worth $93.75.
+
+Both people acted honestly, and one of them still feels cheated. Nobody asks "pay back what?" when a friend is short of cash. The first question is always "when will you pay me back?"
+
+## What Even is, and is not
+
+Even is **not** a trust product. It does not hold collateral, score borrowers or protect against someone not paying. It is built for people who already trust each other.
+
+Even fixes **what the debt is worth**. Before the money moves, both people choose what the debt is measured in: dollars, or local currency. On the due date, the agent repays exactly that value, converting on Textile FX when needed.
+
+## How it works
+
+1. The lender creates an agreement: amount, due date, and what the debt is measured in.
+2. The borrower confirms, and sees the maximum they could pay in the worst case.
+3. The borrower grants the agent a limited permission (an Altana session key): it can pay only this lender, only up to that maximum, and only until the due date. The borrower can revoke it in one transaction.
+4. On the due date, the agent converts on Textile FX and pays the lender exactly the agreed value.
+5. Both receive a receipt with the Celoscan links.
+
+The agent never decides anything on its own. It carries out only what both people agreed.
+
+## An app, not a paper slip
+
+Even is an app you use on your phone, with your Celo wallet: create an agreement, both confirm, repay on the due date, and keep the receipt with its onchain proof.
 
 ## Who it is for
 
-Crypto users in Nigeria who save in dollars but measure money in naira, and lend to friends and family. Named user: _to be added_.
+Crypto users in Nigeria who save in dollars but live in naira, and lend to friends and family. Textile FX also supports the Indonesian rupiah (IDRX) and the Argentine peso, Brazilian real, Mexican peso and Colombian peso (Ripio wFIAT), so the same flow can work in those currencies. Naira is the first we prove.
+
+Named user: _to be added_.
 
 ## Honest limits
 
-- Built for people who already trust each other. It settles the argument about value; it does not stop someone from defaulting.
+- It settles the argument about value; it does not stop someone from defaulting.
+- "Naira" in Even means cNGN, the naira stablecoin on Celo, not bank naira. A loan sent by bank transfer can be recorded but not settled by the agent.
+- A naira loan repaid in naira, between two people who both think in naira, has no exchange-rate gap. Even adds nothing there.
+- Only currencies tested with a real loan are claimed as working.
 - _To be completed as we build._
 
 ## Tracks
