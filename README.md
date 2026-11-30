@@ -31,11 +31,11 @@ Even fixes **what the debt is worth**. Before the money moves, both people choos
 
 1. The lender creates an agreement: amount, due date, and what the debt is measured in.
 2. The borrower confirms, and sees the maximum they could pay in the worst case.
-3. The borrower grants the agent a limited permission (an Altana session key): it can pay only this lender, only up to that maximum, and only until the due date. The borrower can revoke it in one transaction.
+3. The borrower grants the agent a limited permission (an Altana session key). Onchain, it is limited to named contracts and methods (USD₮ and cNGN transfers and approvals, and the Textile FX contract), a spend cap per token per day, and an expiry. The borrower can revoke it in one transaction.
 4. On the due date, the agent converts on Textile FX and pays the lender exactly the agreed value.
 5. Both receive a receipt with the Celoscan links.
 
-The agent never decides anything on its own. It carries out only what both people agreed.
+The agent never decides anything on its own. It carries out only what both people agreed: paying only the agreed lender is enforced by Even's own logic, and the onchain permission above bounds the worst case.
 
 ## An app, not a paper slip
 
@@ -53,6 +53,7 @@ Named user: _to be added_.
 - "Naira" in Even means cNGN, the naira stablecoin on Celo, not bank naira. A loan sent by bank transfer can be recorded but not settled by the agent.
 - A naira loan repaid in naira, between two people who both think in naira, has no exchange-rate gap. Even adds nothing there.
 - Only currencies tested with a real loan are claimed as working.
+- Altana's session permission cannot pin a recipient address. The agreed lender is enforced by Even's own logic. The onchain spend cap and expiry are what limit the damage if the agent were misused.
 - _To be completed as we build._
 
 ## Tracks
