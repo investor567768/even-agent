@@ -84,6 +84,7 @@ input[type=range]{width:100%;accent-color:var(--green);margin:0;display:block}
 .col .r i.up{color:var(--up)} .col .r i.down{color:var(--down)}
 .verdict{font-size:13px;line-height:1.45;padding-top:10px;border-top:1px dashed var(--line);margin-top:4px}
 .verdict span{display:block;color:var(--muted)}
+.verdict .fx{color:var(--ink)}
 .note{font-size:12px;color:var(--faint);margin-top:14px}
 
 /* sections */
@@ -111,6 +112,18 @@ h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin-bottom:14px;max
 .limits li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .limits li:first-child{border-top:0;padding-top:0}
 .limits b{color:var(--ink);font-weight:500}
+
+/* faq */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;cursor:pointer;list-style:none;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:26px;height:26px;border-radius:999px;border:1px solid var(--line);position:relative;transition:transform .25s ease,background .2s}
+.faq summary i::after{content:"";position:absolute;left:9px;top:8px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg)}
+.faq details[open] summary i{transform:rotate(180deg);background:var(--line)}
+.faq details p{color:var(--muted);font-size:14px;padding:0 42px 16px 0;max-width:38em;animation:fq .3s ease}
+@keyframes fq{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.faq details p{animation:none}}
 
 /* footer */
 footer{background:#173326;color:#e9efe9;margin-top:24px;padding:40px 0 32px;font-size:14px}
@@ -170,11 +183,11 @@ footer .mono{color:#c9ee5a}
         <div class="col"><h3 id="hA">Fixed in naira</h3>
           <div class="r"><span>Borrower pays</span><b id="aPay">…</b></div>
           <div class="r"><span>Lender gets</span><b id="aGet">…</b><i>same value</i></div>
-          <p class="verdict">Lender protected.<span>Borrower carries the risk.</span></p></div>
+          <p class="verdict"><span class="fx" id="vA1"></span><span id="vA2"></span></p></div>
         <div class="col"><h3>Fixed in dollars</h3>
           <div class="r"><span>Borrower pays</span><b id="bPay">…</b></div>
           <div class="r"><span>Lender gets</span><b id="bGet">…</b><i id="bDiff"></i></div>
-          <p class="verdict">Borrower protected.<span>Lender carries the risk.</span></p></div>
+          <p class="verdict"><span class="fx" id="vB1"></span><span id="vB2"></span></p></div>
       </div>
       <p class="note" id="note">Naira is the first currency we have proven on Celo.</p>
     </div>
@@ -182,10 +195,11 @@ footer .mono{color:#c9ee5a}
 </div>
 
 <section id="problem"><i class="rule"></i><div class="wrap">
-  <h2 class="rv">You agreed on the amount. Did you agree on its value?</h2>
+  <h2 class="rv">The problem: the repayment value isn’t agreed upfront.</h2>
+  <p class="muted rv" style="--d:.06s;max-width:34em;margin-bottom:20px">A loan is usually agreed as an amount, not as a value. If the exchange rate moves before it is repaid, one side ends up with less, and nobody agreed upfront which side that would be.</p>
   <div class="two">
-    <p class="loss rv"><span>$100 lent at ₦1,500. The naira strengthens to ₦1,400.</span><b>Lender loses ₦10,000</b></p>
-    <p class="loss rv" style="--d:.1s"><span>Same loan. The naira weakens to ₦1,600.</span><b>Borrower loses ₦10,000</b></p>
+    <p class="loss rv"><span>$100 lent at ₦1,500. Later the naira strengthens to ₦1,400.</span><b>Lender loses ₦10,000</b></p>
+    <p class="loss rv" style="--d:.1s"><span>Same loan. Later the naira weakens to ₦1,600.</span><b>Borrower loses ₦10,000</b></p>
   </div>
 </div></section>
 
@@ -206,20 +220,24 @@ footer .mono{color:#c9ee5a}
   </div>
 </div></section>
 
-<section><i class="rule"></i><div class="wrap split">
-  <h2 class="rv">What Even doesn’t do</h2>
-  <ul class="limits rv" style="--d:.1s">
-    <li><b>It can’t make anyone repay.</b> It fixes the value, not trust.</li>
-    <li><b>It doesn’t remove exchange-rate risk.</b> It makes clear who carries it.</li>
-    <li><b>Starting with Nigeria.</b> Built for more currencies and markets.</li>
-  </ul>
+<section id="faq"><i class="rule"></i><div class="wrap split">
+  <div class="rv"><h2>Questions</h2><p class="muted small">How Even works, and what it doesn’t do.</p></div>
+  <div class="faq">
+    <details class="rv" style="--d:0.00s"><summary><span>What problem does Even solve?</span><i aria-hidden="true"></i></summary><p>The repayment value isn’t agreed upfront. With Even, both people choose before the money moves what the debt is measured in, either your local currency or dollars, so the amount owed on the due date is not up for argument.</p></details>
+    <details class="rv" style="--d:0.05s"><summary><span>Does Even remove exchange-rate risk?</span><i aria-hidden="true"></i></summary><p>No. The rate still moves. Even makes you decide in advance which side absorbs that movement: fix the debt in local currency and the dollars paid change, fix it in dollars and the local amount received changes.</p></details>
+    <details class="rv" style="--d:0.10s"><summary><span>When does this matter?</span><i aria-hidden="true"></i></summary><p>When one of you earns or spends in a local currency. If you both live in dollars, the rate does not affect either of you and you do not need Even.</p></details>
+    <details class="rv" style="--d:0.15s"><summary><span>What if the borrower doesn’t pay?</span><i aria-hidden="true"></i></summary><p>Even can’t make anyone repay. It fixes the value, not trust, so lend to people you already trust.</p></details>
+    <details class="rv" style="--d:0.20s"><summary><span>Who holds the money?</span><i aria-hidden="true"></i></summary><p>The loan goes directly between you. On repayment, the borrower sends funds to Even Agent, which converts if needed and pays the lender in one transaction. The agent works under a limited key with spending caps and an expiry, which its owner can revoke.</p></details>
+    <details class="rv" style="--d:0.20s"><summary><span>Where does the exchange rate come from?</span><i aria-hidden="true"></i></summary><p>Conversions run on Textile FX on Celo. The rate when you agree is recorded on the loan slip. Slips are kept in your browser and in share links, not onchain.</p></details>
+    <details class="rv" style="--d:0.20s"><summary><span>Which currencies work?</span><i aria-hidden="true"></i></summary><p>Naira is the one we have tested on Celo. Rupiah, peso and real are supported by Textile FX but not yet tested by us.</p></details>
+  </div>
 </div></section>
 
 <footer><div class="wrap">
   <div class="fgrid">
     <div class="about"><a class="logo" href="/" aria-label="Even home"><span class="mark" style="width:22px;height:22px;border-radius:6px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
       <p>Loans between people who trust each other, repaid at the value they agreed.</p></div>
-    <div><h4>Product</h4><a href="/app">Open the app</a><a href="#how">How it works</a><a href="#problem">The problem</a></div>
+    <div><h4>Product</h4><a href="/app">Open the app</a><a href="#how">How it works</a><a href="#problem">The problem</a><a href="#faq">Questions</a></div>
     <div><h4>Proof</h4><a href="#proof">Transactions</a><a href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">Agent on Celoscan ↗</a></div>
   </div>
   <p class="fbase">Built on Celo for Agents Open for Business. Attribution tag <span class="mono">celo_ebbe2cd69837</span>.</p>
@@ -257,6 +275,8 @@ function paint() {
   const diff = 100 * r1 - value, d = $("bDiff");
   d.textContent = Math.abs(diff) < Math.pow(10, -c.dp) ? "same value" : (diff > 0 ? "+" : "−") + loc(Math.abs(diff), cur);
   d.className = Math.abs(diff) < Math.pow(10, -c.dp) ? "" : diff > 0 ? "up" : "down";
+  $("vA1").textContent = "Stays fixed: " + loc(value, cur); $("vA2").textContent = "What moves: the dollars paid";
+  $("vB1").textContent = "Stays fixed: $100"; $("vB2").textContent = "What moves: the " + c.name + " received";
   $("note").textContent = (cur === "NGN" ? "Naira is the first currency we have proven on Celo." : c.label + " is supported by Textile FX, not yet tested by us.") + (live ? " Live Textile FX rate." : " Example rate.");
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
 }
