@@ -48,7 +48,9 @@ async function rates() {
 // Read proof straight from the evidence files the agent scripts saved (never typed by hand).
 async function proof() {
   let files = [];
-  try { files = (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).sort(); } catch { return []; }
+  try { files = (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).sort(); } catch {}
+  // No private evidence folder (for example a fresh clone): use the published, checked list.
+  if (!files.length) { try { return JSON.parse(await readFile(join(here, "proof.json"), "utf8")).proof || []; } catch { return []; } }
   const kinds = [
     ["celo-textile-swap-", "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key"],
     ["celo-tagged-test-", "Tagged payment sent by the agent under its session key"],

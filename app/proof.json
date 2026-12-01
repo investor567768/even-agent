@@ -1,0 +1,30 @@
+{
+  "proof": [
+    {
+      "label": "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key",
+      "hash": "0x5e09cdf499619d746cc4e32c529c3dd8fec8ea75f7aed23c54c0581aaa55934e",
+      "block": 84158388,
+      "codes": [
+        "altana",
+        "even",
+        "celo_ebbe2cd69837"
+      ]
+    },
+    {
+      "label": "Tagged payment sent by the agent under its session key",
+      "hash": "0xf7bb6c6bf980ed973834c566eb340433464468498dcaaa74c87b4b01e47d64f7",
+      "block": 84155897,
+      "codes": [
+        "altana",
+        "even",
+        "celo_ebbe2cd69837"
+      ]
+    },
+    {
+      "label": "Session key granted to the agent wallet (Altana)",
+      "hash": "0x887f777fd2da24cd688d060a1d7c9f4cbfde96ce9c13f026a51a13d0f3e7a56b",
+      "block": 84155321,
+      "codes": null
+    }
+  ]
+}
