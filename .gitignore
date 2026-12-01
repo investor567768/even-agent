@@ -9,3 +9,4 @@ agent/.env
 agent/.sessions/
 agent/.evidence/
 agent/attrib-api.txt
+agent/.state/

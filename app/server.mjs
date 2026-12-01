@@ -80,6 +80,10 @@ createServer(async (req, res) => {
       return json(res, 200, { ngnPerUsd: r.perUsd, at: new Date().toISOString() });
     }
     if (path === "/api/proof") return json(res, 200, { proof: await proof() });
+    if (path === "/tag.json") {
+      try { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(await readFile(join(here, "tag.json"))); }
+      catch { return json(res, 404, { error: "tag.json missing: run node make-tag.mjs in the agent folder" }); }
+    }
     if (pages[path]) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(await readFile(join(here, pages[path])));

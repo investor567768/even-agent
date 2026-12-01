@@ -46,11 +46,13 @@ The lender chooses what they **receive** (USD₮ or the local stablecoin). The b
 
 1. **Even Loans:** one person creates a loan slip: amount, local currency, what the debt is measured in, what the lender receives, what the borrower pays with, and the due date.
 2. The other person opens the link and confirms. Both see the most the borrower could pay if the rate moves 10% the wrong way.
-3. **Even Agent:** the borrower grants the agent a limited permission (an Altana session key). Onchain, it is limited to named contracts and methods (USD₮ and cNGN transfers and approvals, and the Textile FX contract), a spend cap per token per day, and an expiry. The borrower can revoke it in one transaction.
-4. On the due date, Even Agent converts on Textile FX if needed and pays the lender exactly the agreed value.
+3. On the due date, the borrower taps **Repay** and sends the repayment from any Celo wallet (MiniPay included) to Even Agent. The loan terms travel inside that transaction, and it carries Even's attribution tag.
+4. **Even Agent** converts on Textile FX if needed, pays the lender exactly the agreed value and returns anything extra to the borrower, all in one transaction under its Altana session key. That key is limited onchain to named contracts and methods (USD₮ and cNGN transfers and approvals, and the Textile FX contract), a spend cap per token per day, and an expiry.
 5. Every agent transaction carries Even's attribution tag, with Celoscan links for both people.
 
-The agent never decides anything on its own. It carries out only what both people agreed. Paying only the agreed lender is enforced by Even's own logic, and the onchain permission above bounds the worst case.
+The agent never decides anything on its own. It only ever moves the money the borrower sent it, to the lender named in the borrower's own transaction, and returns the rest. The onchain permission above bounds the worst case.
+
+Next: the borrower approves Even Agent once, up to the most they could pay, and the agent pulls the repayment on the due date by itself.
 
 ## Already running on Celo mainnet
 
@@ -88,7 +90,9 @@ Then open `http://localhost:3000` for the landing page and `http://localhost:300
 - "Local currency" means a stablecoin on Celo (such as cNGN), not bank money. A loan sent by bank transfer can be recorded but not settled by the agent.
 - A loan measured, paid and received in the same currency has no exchange-rate gap. Even still records the terms and repays on time.
 - Loan slips are currently stored in the browser and in share links, not onchain.
-- Altana's session permission cannot pin a recipient address. The agreed lender is enforced by Even's own logic; the onchain spend cap and expiry limit the damage if the agent were misused.
+- Even Agent holds the repayment for about a minute between receiving and paying it out.
+- Repayment through the agent is live for naira (USD₮ and cNGN) only so far.
+- Altana's session permission cannot pin a recipient address. The lender is read from the borrower's own transaction; the onchain spend cap and expiry limit the damage if the agent were misused.
 
 ## Tracks
 
