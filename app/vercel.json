@@ -1,0 +1,11 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/", "destination": "/landing.html" },
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/api/proof", "destination": "/proof.json" }
+  ],
+  "headers": [
+    { "source": "/(proof|tag).json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}
