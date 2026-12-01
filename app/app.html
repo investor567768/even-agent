@@ -287,6 +287,42 @@ main{padding-bottom:150px}
 .rc-line b{font-weight:600;text-align:left}
 .rc-line:last-child{border-bottom:0}
 .stamp{font-weight:600}
+
+/* ===== Quiet weights, finished navigation, refined slip ===== */
+.shell *{font-weight:400}
+.q,.mid,.big,h1,h2,h3,.titlebar,.logo,.btn,.opt .t,.stat .n,.loan .amt,.rc-amt,.rc-line b,.serial,.rc-sign b,.stamp,.pill,.dock button,b,strong,th,.chip,[style*="font-weight"]{font-weight:500!important}
+label.l{font-weight:400!important}
+.q{font-size:22px;line-height:1.25}
+h1{font-size:27px}
+.titlebar{font-size:17px}
+.btn{font-size:16px}
+.toast{font-size:14px;font-weight:400!important;padding:10px 16px;border-radius:12px;max-width:80vw;line-height:1.4;text-align:center}
+#oa{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:-.01em}
+main{padding-bottom:140px}
+/* navigation */
+.dock{padding:6px 8px;border-radius:20px;box-shadow:none;border:1px solid var(--line);background:var(--card);backdrop-filter:none}
+.dock button{color:var(--muted);font-size:11.5px;gap:2px;position:relative}
+.dock button svg{width:22px;height:22px}
+.dock button.on{color:var(--ink)}
+.dock button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--green)}
+.dock .plus{width:46px;height:46px;border-radius:14px;margin-top:0;box-shadow:none;background:var(--green);color:var(--onp)}
+.dock .plus svg{width:22px;height:22px}
+.dock .plus::after{display:none}
+/* slip: serrated top and bottom, tear-off stub, ledger lines */
+.slip{padding:28px 22px 26px}
+.slip::after{display:block;content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;
+  background:radial-gradient(circle at 6px 6px,var(--bg) 4px,transparent 4.5px) 0 0/14px 12px repeat-x}
+.serial{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
+.rc-amt{font-size:34px;letter-spacing:-.02em;margin:18px 0 4px}
+.rc-sub{font-size:12.5px;line-height:1.45}
+.rc-perf{position:relative;margin:18px -22px 4px;border-top:1.5px dashed #b9c2b6;height:0}
+.rc-perf::before,.rc-perf::after{content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.rc-perf::before{left:-9px} .rc-perf::after{right:-9px}
+.rc-lines{margin-top:6px}
+.rc-line{padding:8px 0;font-size:13.5px}
+.rc-line:nth-child(n+5) span:first-child,.rc-line:nth-child(n+5) b{font-size:12px}
+.rc-line:nth-child(n+5) b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400!important}
+.rc-sign{margin-top:12px}
 </style>
 </head>
 <body>
@@ -472,8 +508,7 @@ function ratesRow() {
 function vWelcome() {
   return `${themeBtn("welcome-theme")}<main class="narrow"><div class="welcome">
     <div class="logo" style="justify-content:center;font-size:30px">${mark("width:48px;height:48px;border-radius:13px")}Even</div>
-    <div class="slipart">${slipCard({ id: "EV-0001", local: "NGN", unit: "NGN", give: "USD", rcv: "NGN", pay: "USD", amount: 100, rate: 1500, due: plusDays(30), status: "active", role: "lend", otherName: "Tunde" })}</div>
-    <h1 style="text-align:center;font-size:28px">Agree on the value before the money moves.</h1>
+    <h1 style="text-align:center;font-size:27px;margin-top:6px">Agree on the value before the money moves.</h1>
     <p class="muted" style="text-align:center;margin:0 0 10px">A loan’s value changes with the exchange rate. Even lets you both agree what it’s worth, in your local currency or in dollars.</p>
     <button class="btn light" onclick="start()">Get started</button>
     <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
@@ -589,11 +624,14 @@ function slipCard(a) {
     ${stamp}
     <div class="rc-amt">${money(t.value, a.unit)}</div>
     <div class="rc-sub">Repayment value, fixed in ${a.unit === "USD" ? "dollars" : esc(lc.name)}. About ${money(conv(t.value, a.unit, to, a.rate), to)} at the agreed rate.</div>
+    <div class="rc-perf"></div>
     <div class="rc-lines">
       ${line("Lender", esc(lender(a)))}
       ${line("Borrower", esc(borrower(a)))}
       ${line("Lender receives", esc(sym(a.rcv)))}
       ${line("Due", nice(a.due))}
+      ${a.rate ? line("Rate when agreed", "$1 = " + money(a.rate, a.local, lc.dp ? 2 : 0)) : ""}
+      ${a.createdAt ? line("Agreed on", nice(String(a.createdAt).slice(0, 10))) : ""}
     </div>
     <div class="rc-sign"><span>Lender <b>accepted</b></span><span>Borrower ${confirmed ? "<b>accepted</b>" : '<b class="no">not yet</b>'}</span><span>Terms ${confirmed ? "<b>locked</b>" : '<b class="no">open</b>'}</span></div>
   </div>`;

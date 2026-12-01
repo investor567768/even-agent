@@ -7,335 +7,283 @@
 <title>Even</title>
 <meta name="description" content="Agree on the value before the money moves. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500&display=swap" rel="stylesheet">
 <script>
+document.documentElement.classList.add("js");
 try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
 <style>
-:root{
-  --bg:#07130e; --bg2:#0b1c15; --card:#0f241b; --card2:#132d22; --line:#1f3d30; --ink:#eef6f1; --muted:#93ad9f;
-  --green:#2fe08a; --green2:#18b86a; --gold:#f2c14e; --red:#ff7b6b; --radius:22px;
-  --onp:#04130b; --tick:rgba(15,36,27,.7); --ghost:rgba(255,255,255,.04); --glowc:rgba(47,224,138,.18);
-}
-:root[data-theme="light"]{
-  --bg:#f4f8f5; --bg2:#e9f1ec; --card:#ffffff; --card2:#f7fbf8; --line:#d3e2d9; --ink:#0d1f17; --muted:#4c6558;
-  --green:#0f9d58; --green2:#0b7f46; --gold:#b7860b; --red:#d8432f;
-  --onp:#ffffff; --tick:rgba(255,255,255,.8); --ghost:rgba(13,31,23,.04); --glowc:rgba(15,157,88,.12);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-.glow{position:fixed;top:-20%;right:0;width:70vw;height:70vw;max-width:900px;max-height:900px;
-  background:radial-gradient(closest-side,var(--glowc),transparent);pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px}
-nav.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
-.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--green2));color:var(--onp);font-weight:900;font-size:20px;box-shadow:0 6px 24px rgba(47,224,138,.35)}
-.links{display:flex;gap:22px;align-items:center}
-.links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
-.links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:800;text-decoration:none;font-size:16px;border:0;cursor:pointer}
-.btn.primary{background:linear-gradient(135deg,var(--green),var(--green2));color:var(--onp);box-shadow:0 10px 30px rgba(47,224,138,.28)}
-.btn.ghost{background:var(--ghost);color:var(--ink);border:1px solid var(--line)}
-.btn.sm{padding:10px 16px;font-size:14px;border-radius:12px}
-.theme{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--ghost);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:18px;padding:0}
-.navr{display:flex;align-items:center;gap:14px}
-
-/* ticker */
-.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--tick);overflow:hidden;white-space:nowrap;position:relative;z-index:1}
-.track{display:inline-flex;gap:44px;padding:12px 0;animation:scroll 32s linear infinite}
-.ticker:hover .track{animation-play-state:paused}
-.tick{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
-.tick b{color:var(--ink);font-weight:700}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.track{animation:none}}
-
-/* hero */
-.hero{max-width:760px;margin:0 auto;text-align:center;padding:72px 0 48px}
-.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--green);background:rgba(47,224,138,.08);border:1px solid rgba(47,224,138,.25);padding:6px 12px;border-radius:999px}
-h1{font-size:clamp(38px,5.6vw,64px);line-height:1.03;letter-spacing:-.035em;margin:18px 0 16px}
-h1 em{font-style:normal;background:linear-gradient(135deg,var(--green),#b8f5d6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:19px;color:var(--muted);max-width:560px;margin:0 auto 26px}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.trust{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:26px;color:var(--muted);font-size:14px}
-.trust span{display:inline-flex;gap:8px;align-items:center}
-
-.tag{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:700;color:var(--green);background:rgba(47,224,138,.1);border:1px solid rgba(47,224,138,.25);padding:4px 8px;border-radius:999px}
-table th,table td{text-align:left;padding:10px 12px 10px 0}
-table th{font-size:12px;color:var(--muted);font-weight:700}
-table td{border-top:1px solid var(--line)}
-/* sections */
-section{padding:72px 0;position:relative;z-index:1}
-.kicker{color:var(--green);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.03em;margin:10px 0 14px}
-.sub{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 30px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.grid2>*,.grid3>*{min-width:0}
-.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-.card h3{margin:12px 0 8px;font-size:20px;letter-spacing:-.01em}
-.card p{color:var(--muted);margin:0}
-.num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:rgba(47,224,138,.12);color:var(--green);border:1px solid rgba(47,224,138,.3)}
-.loss{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
-.loss.red{color:var(--red)} .loss.green{color:var(--green)}
-.example{font-size:13px;color:var(--muted);margin-top:14px}
-.proof a{display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;padding:16px 0;border-top:1px solid var(--line)}
-.proof a:first-child{border-top:0}
-.proof a:hover .hash{color:var(--green)}
-.hash{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--muted)}
-.codes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.limits li{color:var(--muted);margin:8px 0}
-.limits li b{color:var(--ink)}
-footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);font-size:14px;position:relative;z-index:1}
-footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-
-@media (max-width:860px){
-  .links{display:none}
-  .hero{padding-top:40px}
-  .grid3,.grid2{grid-template-columns:1fr}
-  section{padding:52px 0}
-}
-
-/* ===== Even identity ===== */
 :root,:root[data-theme="light"]{
-  --bg:#eef1ea; --bg2:#e4e9e1; --card:#fbfcf8; --card2:#fbfcf8; --line:#d6ddd3; --ink:#1d2420; --muted:#5b6660;
-  --green:#1f5a3d; --green2:#1f5a3d; --gold:#9a6b05; --red:#b83a26; --mint:#d4ebdd; --lime:#c9ee5a;
-  --onp:#fbfcf8; --tick:#e4e9e1; --ghost:transparent; --glowc:transparent; --paper:#fbfcf8;
+  --bg:#eef1ea; --ink:#1d2420; --muted:#5b6660; --line:#cdd5ca; --green:#1f5a3d; --onp:#fbfcf8; --red:#b83a26;
 }
 :root[data-theme="dark"]{
-  --bg:#13211a; --bg2:#182a21; --card:#1b2d24; --card2:#1b2d24; --line:#2c4236; --ink:#e9efe9; --muted:#a3b2a9;
-  --green:#c9ee5a; --green2:#c9ee5a; --gold:#e6c15a; --red:#f08a76; --mint:#24412f; --lime:#c9ee5a;
-  --onp:#13211a; --tick:#182a21; --ghost:transparent; --glowc:transparent; --paper:#f7f8f2;
+  --bg:#13211a; --ink:#e9efe9; --muted:#a3b2a9; --line:#2c4236; --green:#c9ee5a; --onp:#13211a; --red:#f08a76;
 }
-body{font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
-.glow{display:none}
-.mark{background:#1f5a3d;box-shadow:none;border-radius:9px;padding:0}
-.mark svg{width:100%;height:100%}
-.btn{border-radius:999px;font-weight:600}
-.btn.primary{background:var(--green);color:var(--onp);box-shadow:none}
-.btn.ghost{border:1px solid var(--line)}
-.eyebrow{background:var(--mint);border:0;color:var(--green);font-weight:600;margin:0}
-.dot{box-shadow:none}
-h1{font-weight:700;letter-spacing:-.035em;font-size:clamp(36px,5vw,60px)}
-h2{font-weight:700}
-.hero{max-width:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding:64px 0 56px}
-.hero .lead{margin:0 0 26px}
-.hero .ctas{justify-content:flex-start}
-.card{background:var(--card);border-radius:16px}
-.num{background:var(--mint);border:0;color:var(--green)}
-.tag{background:var(--mint);border:0;color:var(--green)}
-.loss.red{color:var(--red)}
-.kicker{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
-.ticker{background:var(--tick)}
-/* receipt */
-.slip{position:relative;border-radius:6px;background:var(--paper);color:#1d2420;padding:30px 24px 24px;transform:rotate(1.5deg);
-  box-shadow:0 1px 0 rgba(29,36,32,.06),0 18px 40px rgba(29,36,32,.14);max-width:400px;justify-self:center;width:100%}
-.slip::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 6px 6px,var(--bg) 4px,transparent 4.5px) 0 0/14px 12px repeat-x}
-.rc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
-.rc-brand{display:flex;align-items:center;gap:8px}
-.rc-brand .mark{width:22px;height:22px;border-radius:6px}
-.serial{color:#b83a26;font-weight:600}
-.rc-amt{font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:22px 0 4px}
-.rc-sub{font-size:13px;color:#5b6660}
-.rc-lines{margin-top:18px}
-.rc-line{display:flex;align-items:baseline;gap:8px;font-size:14px;padding:6px 0}
-.rc-line span:first-child{color:#5b6660}
-.rc-line i{flex:1;border-bottom:1.5px dotted #b9c2b6;transform:translateY(-4px)}
-.rc-line b{font-weight:600}
-.rc-sign{display:flex;flex-direction:column;gap:4px;padding-right:90px;margin-top:16px;padding-top:12px;border-top:1.5px dashed #b9c2b6;font-size:13px;color:#5b6660}
-.rc-sign b{color:#1f5a3d;font-weight:600}
-.stamp{position:absolute;right:18px;bottom:16px;width:84px;height:84px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;
-  transform:rotate(-14deg);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;color:#1f5a3d}
-.stamp::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid currentColor}
-@media (max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding-top:32px}.slip{transform:rotate(0)}}
+*{box-sizing:border-box}
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-weight:500;text-wrap:balance;margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
 
-/* ===== Calm layout pass ===== */
-h1,h2,h3{text-wrap:balance}
-h1{font-weight:600;font-size:clamp(30px,8.4vw,54px);line-height:1.1;letter-spacing:-.02em;margin:16px 0 14px}
-h2{font-weight:600;font-size:clamp(24px,6.4vw,36px);line-height:1.18;letter-spacing:-.015em;margin:0 0 20px;max-width:22em}
-.card h3{font-weight:600;font-size:18px;letter-spacing:0}
-.logo{font-weight:700;letter-spacing:-.01em}
-.lead{font-size:17px;line-height:1.6;font-weight:400;max-width:34em;color:var(--muted)}
-.sub{font-size:16px;font-weight:400}
-.hero{padding:40px 0 32px;gap:32px}
-.hero .ctas{align-items:center;gap:20px}
-.textlink{color:var(--ink);font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+/* scroll reveal: content is always visible without JavaScript */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.js .rule{transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rule.in{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){
+  .js .rv,.js .rule{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:500;font-size:20px;text-decoration:none}
+.mark{width:30px;height:30px;border-radius:8px;background:#1f5a3d;display:grid;place-items:center}
+.mark svg{width:100%;height:100%}
+.navr{display:flex;align-items:center;gap:22px}
+.navr a{text-decoration:none;font-size:15px;color:var(--muted)}
+.navr a:hover{color:var(--ink)}
+.theme{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center}
+@media (max-width:760px){.navr .lnk{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:999px;background:var(--green);color:var(--onp);font:500 16px "Sora",system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.textlink{font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
 .textlink:hover{text-decoration-color:var(--ink)}
-section{padding:36px 0}
-.card{padding:20px}
-.loss{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:6px 0 0}
-.kicker{font-size:14px;font-weight:500}
-.example{margin:14px 0 0}
-.num{font-weight:600}
-table th{font-weight:600}
-table td{font-weight:400}
-.rc-amt{font-size:38px;font-weight:600;letter-spacing:-.02em}
-.rc-line{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px dotted #b9c2b6}
-.rc-line i{display:none}
-.rc-line b{font-weight:600;text-align:left}
-.rc-line:last-child{border-bottom:0}
-.stamp{font-weight:600}
-@media (min-width:861px){
-  .hero{padding:64px 0 56px;gap:56px}
-  section{padding:64px 0}
-  .loss{font-size:26px}
-  h1{font-size:clamp(40px,4.6vw,54px)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding:36px 0 44px}
+h1{font-size:clamp(30px,8.4vw,46px);line-height:1.12;letter-spacing:-.02em}
+.lead{margin-top:16px;font-size:17px;color:var(--muted);max-width:32em}
+.ctas{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
+@media (min-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:64px;align-items:center;padding:64px 0}
+  h1{font-size:46px}
+}
+
+/* demo */
+.demo{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);padding:18px 0 20px}
+.demo .hd{font-size:14px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{font:400 14px "Sora",system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;font-size:15px}
+.row b{font-weight:500}
+.slider{margin:14px 0 4px}
+.slider label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.slider label b{color:var(--ink);font-weight:500;text-align:right}
+input[type=range]{width:100%;accent-color:var(--green);margin:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--line)}
+.col{padding:14px 14px 4px 0}
+.col+.col{padding:14px 0 4px 16px;border-left:1px solid var(--line)}
+.col h3{font-size:14px;color:var(--muted);margin-bottom:6px}
+.col .r{display:flex;flex-direction:column;margin-bottom:10px}
+.col .r span{font-size:13px;color:var(--muted)}
+.col .r b{font-weight:500;font-size:19px;letter-spacing:-.01em}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* sections */
+section{padding:40px 0 36px;position:relative}
+section>.rule{position:absolute;top:0;left:0;right:0;height:1px;background:var(--line);max-width:1000px;margin:0 auto}
+h2{font-size:clamp(23px,6vw,32px);line-height:1.2;letter-spacing:-.015em;margin-bottom:18px;max-width:20em}
+.two{display:grid;grid-template-columns:1fr;gap:20px}
+.big{font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--red)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0;padding-top:0}
+.steps .n{color:var(--muted);font-size:14px;padding-top:3px}
+.steps h3{font-size:18px}
+.steps p{color:var(--muted);margin-top:2px}
+.proof a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;padding:14px 0;border-top:1px solid var(--line)}
+.proof a:first-child{border-top:0;padding-top:0}
+.proof .t{font-weight:500}
+.hash{font:400 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.limits{margin:0;padding:0;list-style:none}
+.limits li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted)}
+.limits li:first-child{border-top:0;padding-top:0}
+.limits b{color:var(--ink);font-weight:500}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .row2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+@media (min-width:900px){
+  section{padding:56px 0 52px}
+  .two{grid-template-columns:1fr 1fr;gap:56px}
+  .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+  .split h2{margin-bottom:0}
 }
 </style>
 </head>
 <body>
-<div class="glow"></div>
-
 <div class="wrap">
-  <nav class="top">
+  <nav>
     <a class="logo" href="/"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
-    <div class="navr"><div class="links">
-      <a href="#problem">The problem</a><a href="#how">How it works</a><a href="#proof">Proof on Celo</a>
-      <a class="btn primary sm" href="/app">Open the app</a>
-    </div><button class="theme" id="theme" type="button" aria-label="Switch between dark and light mode"></button></div>
+    <div class="navr">
+      <a class="lnk" href="#how">How it works</a><a class="lnk" href="#proof">Proof on Celo</a><a class="lnk" href="/app">Open the app</a>
+      <button class="theme" id="theme" type="button" aria-label="Switch between dark and light mode"></button>
+    </div>
   </nav>
-</div>
 
-<div class="ticker" aria-label="Live rates"><div class="track" id="track"><span class="tick"><span class="dot"></span>Loading live rates from Textile FX…</span></div></div>
-
-<div class="wrap">
   <div class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span>Live on Celo mainnet</p>
-      <h1>Agree on the value before the money moves.</h1>
-      <p class="lead">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
-      <div class="ctas">
-        <a class="btn primary" href="/app">Open the app</a>
-        <a class="textlink" href="#proof">See the proof on Celo</a>
-      </div>
+    <div>
+      <h1 class="rv">Agree on the value before the money moves.</h1>
+      <p class="lead rv" style="--d:.1s">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
+      <div class="ctas rv" style="--d:.2s"><a class="btn" href="/app">Open the app</a><a class="textlink" href="#proof">See the proof on Celo</a></div>
     </div>
-    <div class="slip" aria-label="Example loan slip">
-      <div class="rc-head"><span class="rc-brand"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even Loans</span><span class="serial">No. EV-0001</span></div>
-      <div class="rc-amt" id="hAmt">₦145,000</div>
-      <div class="rc-sub" id="hSub">Repayment value, fixed in naira. Lent as $100.00.</div>
-      <div class="rc-lines">
-        <div class="rc-line"><span>Lender</span><i></i><b>Ada</b></div>
-        <div class="rc-line"><span>Borrower</span><i></i><b>Tunde</b></div>
-        <div class="rc-line"><span>Lender receives</span><i></i><b>cNGN</b></div>
-        <div class="rc-line"><span>Due</span><i></i><b id="hDue">in 30 days</b></div>
+
+    <div class="demo rv" style="--d:.3s" id="demo" aria-label="Try the exchange rate">
+      <div class="hd">Try it: a $100 loan, then the rate moves.</div>
+      <div class="chips" id="chips" role="group" aria-label="Currency"></div>
+      <div class="row"><span class="muted">Rate when lent</span><b id="r0">…</b></div>
+      <div class="slider">
+        <label for="mv"><span>Rate on the due date</span><b id="r1">…</b></label>
+        <input id="mv" type="range" min="-20" max="20" step="1" value="10">
       </div>
-      <div class="rc-sign"><span>Lender <b>accepted</b></span><span>Borrower <b>accepted</b></span><span>Terms <b>locked</b></span></div>
-      <div class="stamp ok">Agreed</div>
+      <div class="cols">
+        <div class="col"><h3 id="hA">Fixed in naira</h3>
+          <div class="r"><span>Borrower pays</span><b id="aPay">…</b></div>
+          <div class="r"><span>Lender gets</span><b id="aGet">…</b></div></div>
+        <div class="col"><h3>Fixed in dollars</h3>
+          <div class="r"><span>Borrower pays</span><b id="bPay">…</b></div>
+          <div class="r"><span>Lender gets</span><b id="bGet">…</b></div></div>
+      </div>
+      <p class="note" id="note">Naira is the first currency we have proven on Celo.</p>
     </div>
   </div>
 </div>
 
-<section id="problem"><div class="wrap">
-  <h2>You agreed on the amount. Did you agree on its value?</h2>
-  <div class="grid2">
-    <div class="card">
-      <div class="kicker" style="color:var(--muted)">Naira strengthens to ₦1,400</div>
-      <div class="loss red">Lender loses ₦10,000</div>
-    </div>
-    <div class="card">
-      <div class="kicker" style="color:var(--muted)">Naira weakens to ₦1,600</div>
-      <div class="loss red">Borrower loses ₦10,000</div>
-    </div>
+<section id="problem"><i class="rule"></i><div class="wrap">
+  <h2 class="rv">You agreed on the amount. Did you agree on its value?</h2>
+  <div class="two">
+    <div class="rv" style="--d:.05s"><p class="muted">The naira strengthens from ₦1,500 to ₦1,400 on a $100 loan.</p><p class="big">Lender loses ₦10,000</p></div>
+    <div class="rv" style="--d:.15s"><p class="muted">The naira weakens from ₦1,500 to ₦1,600 on the same loan.</p><p class="big">Borrower loses ₦10,000</p></div>
   </div>
-  <p class="example">On a $100 loan made when $1 was ₦1,500.</p>
+  <p class="note rv" style="--d:.2s">The same thing happens with any currency that moves against the dollar.</p>
 </div></section>
 
-<section id="how"><div class="wrap">
-  <h2>How Even works</h2>
-  <div class="grid3">
-    <div class="card"><div class="num">1</div><h3>Agree the value</h3><p>Choose the currency that determines your repayment obligation.</p></div>
-    <div class="card"><div class="num">2</div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div>
-    <div class="card"><div class="num">3</div><h3>Settle</h3><p>The lender receives the agreed repayment, subject to the settlement and conversion terms.</p></div>
-  </div>
+<section id="how"><i class="rule"></i><div class="wrap split">
+  <h2 class="rv">How Even works</h2>
+  <ol class="steps">
+    <li class="rv"><span class="n">1</span><div><h3>Agree the value</h3><p>Choose the currency that determines your repayment obligation.</p></div></li>
+    <li class="rv" style="--d:.12s"><span class="n">2</span><div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div></li>
+    <li class="rv" style="--d:.24s"><span class="n">3</span><div><h3>Settle</h3><p>The lender receives the agreed repayment, subject to the settlement and conversion terms.</p></div></li>
+  </ol>
 </div></section>
 
-<section id="example"><div class="wrap">
-  <h2>$100 lent at ₦1,400 is ₦140,000. What comes back?</h2>
-  <div class="card">
-    <table style="width:100%;font-size:15px"><tr><th style="text-align:left">Rate at repayment</th><th>Fixed in naira: borrower pays</th><th>Fixed in dollars: lender gets</th></tr>
-    <tr><td>₦1,600</td><td>87.50 USD₮</td><td>₦160,000</td></tr>
-    <tr><td>₦1,400</td><td>100.00 USD₮</td><td>₦140,000</td></tr>
-    <tr><td>₦1,200</td><td>116.67 USD₮</td><td>₦120,000</td></tr></table>
-  </div>
-  <p class="sub" style="margin-top:14px">You choose who carries the exchange-rate risk. Even makes it clear; it doesn’t remove it.</p>
+<section><i class="rule"></i><div class="wrap two">
+  <div class="rv"><h3>Even Loans</h3><p class="muted">Know what you lend and what comes back.</p></div>
+  <div class="rv" style="--d:.1s"><h3>Even Agent</h3><p class="muted">Coordinates repayment according to your agreement.</p></div>
 </div></section>
 
-<section id="parts"><div class="wrap">
-  <div class="grid2">
-    <div class="card"><h3 style="margin-top:0">Even Loans</h3><p>Know what you lend and what comes back.</p></div>
-    <div class="card"><h3 style="margin-top:0">Even Agent</h3><p>Coordinates repayment according to your agreement.</p></div>
+<section id="proof"><i class="rule"></i><div class="wrap split">
+  <div class="rv"><h2>Proof, not promises.</h2><p class="muted">Already running on Celo mainnet. Tap a line to check it on Celoscan.</p></div>
+  <div class="rv" style="--d:.1s">
+    <div class="proof" id="proofList"><p class="muted">Loading proof…</p></div>
+    <p class="muted" style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">The agent is an Altana wallet with an ERC-8004 identity.<br>
+      <a class="hash" href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783 ↗</a></p>
+    <div class="tags"><span class="tag">Textile FX</span><span class="tag">Altana</span><span class="tag">ERC-8004</span><span class="tag">ERC-8021 tag</span></div>
   </div>
 </div></section>
 
-<section id="proof"><div class="wrap">
-  <h2>Proof, not promises: already running on Celo mainnet.</h2>
-  <p class="sub">Tap a line to check it on Celoscan.</p>
-  <div class="grid2">
-    <div class="card proof" id="proofList"><p>Loading proof…</p></div>
-    <div class="card">
-      <h3 style="margin-top:0">The agent</h3>
-      <p>An Altana wallet with an ERC-8004 identity.</p>
-      <p style="margin-top:14px"><a class="hash" href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783 ↗</a></p>
-      <div class="codes" style="margin-top:14px"><span class="tag">Textile FX</span><span class="tag">Altana</span><span class="tag">ERC-8004</span><span class="tag">ERC-8021 tag</span></div>
-    </div>
-  </div>
+<section><i class="rule"></i><div class="wrap split">
+  <h2 class="rv">What Even doesn’t do</h2>
+  <ul class="limits rv" style="--d:.1s">
+    <li><b>It can’t make anyone repay.</b> It fixes the value, not trust.</li>
+    <li><b>Starting with Nigeria.</b> Built to support more currencies and markets.</li>
+  </ul>
 </div></section>
 
-<section><div class="wrap">
-  <div class="card">
-    <h3 style="margin-top:0">What Even doesn’t do</h3>
-    <ul class="limits">
-      <li><b>It can’t make anyone repay.</b> It fixes the value, not trust.</li>
-      <li><b>Starting with Nigeria.</b> Built to support more currencies and markets.</li>
-    </ul>
-  </div>
-</div></section>
-
-<footer><div class="wrap row">
-  <div><span class="logo" style="font-size:18px"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</span>
-    <p style="margin:10px 0 0">Built for Celo “Agents Open for Business”: Stablecoin Corridors and Altana Agent Wallets.</p></div>
+<footer><div class="wrap row2">
+  <div><span class="logo" style="font-size:17px"><span class="mark" style="width:24px;height:24px;border-radius:7px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</span>
+    <p style="margin-top:10px">Built for Celo “Agents Open for Business”: Stablecoin Corridors and Altana Agent Wallets.</p></div>
   <div style="text-align:right"><a href="/app">Open the app</a><br>Even Loans and Even Agent<br><span class="mono">tag celo_ebbe2cd69837</span></div>
 </div></footer>
 
-
-
 <script>
-const fmt = (n, sign, dp) => sign + Number(n).toLocaleString("en-NG", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (id) => document.getElementById(id);
+// example rates are used only if live rates cannot be loaded
+const CUR = {
+  NGN: { name: "naira", label: "Naira", sign: "₦", dp: 0, rate: 1450 },
+  IDR: { name: "rupiah", label: "Rupiah", sign: "Rp", dp: 0, rate: 16000 },
+  ARS: { name: "peso", label: "Peso", sign: "AR$", dp: 0, rate: 1740 },
+  BRL: { name: "real", label: "Real", sign: "R$", dp: 2, rate: 5.58 },
+};
+let cur = "NGN", live = false, touched = false;
+const n = (v, dp) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const loc = (v, c) => CUR[c].sign + n(v, CUR[c].dp);
+const usd = (v) => n(v, 2) + " USD₮";
 
+function paint() {
+  const c = CUR[cur], pct = Number($("mv").value), r0 = c.rate, r1 = r0 * (1 + pct / 100);
+  const value = 100 * r0; // what $100 was worth in local currency when lent
+  $("r0").textContent = "$1 = " + loc(r0, cur);
+  const dir = pct === 0 ? "no change" : pct > 0 ? c.name + " weaker by " + pct + "%" : c.name + " stronger by " + Math.abs(pct) + "%";
+  $("r1").textContent = "$1 = " + loc(r1, cur) + " (" + dir + ")";
+  $("hA").textContent = "Fixed in " + c.name;
+  $("aPay").textContent = usd(value / r1);
+  $("aGet").textContent = loc(value, cur);
+  $("bPay").textContent = usd(100);
+  $("bGet").textContent = loc(100 * r1, cur);
+  $("note").textContent = (cur === "NGN"
+    ? "Naira is the first currency we have proven on Celo."
+    : c.label + " is supported by Textile FX, and not yet tested by us.") + (live ? "" : " Example rate shown.");
+  document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
+}
+function buildChips() {
+  $("chips").innerHTML = Object.keys(CUR).map((k) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${k === cur}">${esc(CUR[k].label)}</button>`).join("");
+  $("chips").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { touched = true; cur = b.dataset.c; paint(); } };
+}
 async function loadRates() {
   try {
     const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
-    if (!r.ok) throw new Error(j.error);
-    const t = new Date(j.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const items = j.rates.map((x) => `<span class="tick"><span class="dot"></span>USD₮ → ${esc(x.symbol)} <b>$1 = ${fmt(x.perUsd, x.sign + " ", x.perUsd > 100 ? 2 : 4)}</b> ${esc(x.name)}</span>`)
-      .concat([`<span class="tick">Live from Textile FX on Celo, ${t}</span>`]).join("");
-    document.getElementById("track").innerHTML = items + items;
-    const ngn = j.rates.find((x) => x.code === "NGN");
-    if (ngn) { document.getElementById("hAmt").textContent = fmt(Math.round(100 * ngn.perUsd), "₦", 0); document.getElementById("hSub").textContent = "Repayment value, fixed in naira. Lent as $100.00 at today’s Textile FX rate."; }
-  } catch (e) {
-    document.getElementById("track").innerHTML = `<span class="tick">Live rates unavailable right now</span>`;
-  }
+    if (!r.ok || !j.rates) throw new Error("no rates");
+    j.rates.forEach((x) => { if (CUR[x.code] && x.perUsd > 0) CUR[x.code].rate = x.perUsd; });
+    live = true;
+  } catch (e) { live = false; }
+  paint();
 }
 async function loadProof() {
-  const el = document.getElementById("proofList");
+  const el = $("proofList");
   try {
     const r = await fetch("/api/proof", { cache: "no-store" }); const j = await r.json();
-    if (!j.proof || !j.proof.length) { el.innerHTML = `<p>Proof links appear here once published.</p>`; return; }
-    el.innerHTML = j.proof.map((p) => `<a href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener">
-      <div><div style="font-weight:700">${esc(p.label)}</div><div class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-8)}</div>
-      ${p.codes ? `<div class="codes">${p.codes.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}</div><span>↗</span></a>`).join("");
-  } catch { el.innerHTML = `<p>Proof unavailable right now.</p>`; }
+    if (!j.proof || !j.proof.length) { el.innerHTML = `<p class="muted">Proof links appear here once published.</p>`; return; }
+    el.innerHTML = j.proof.map((p) => `<a href="https://celoscan.io/tx/${esc(p.hash)}" target="_blank" rel="noopener">
+      <div><div class="t">${esc(p.label)}</div><div class="hash">${esc(p.hash.slice(0, 10))}…${esc(p.hash.slice(-8))}</div>
+      ${p.codes ? `<div class="tags">${p.codes.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}</div><span>↗</span></a>`).join("");
+  } catch { el.innerHTML = `<p class="muted">Proof unavailable right now.</p>`; }
 }
-const themeBtn = document.getElementById("theme");
+const themeBtn = $("theme");
 const curTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#eef1ea" : "#13211a"; };
-themeBtn.onclick = () => { const n = curTheme() === "light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", n); try { localStorage.setItem("even.theme", n); } catch (e) {} paintTheme(); };
-paintTheme();
-loadRates(); loadProof(); setInterval(loadRates, 60000);
+themeBtn.onclick = () => { const nx = curTheme() === "light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", nx); try { localStorage.setItem("even.theme", nx); } catch (e) {} paintTheme(); };
+
+// scroll reveal (one pass, each element once)
+const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const targets = document.querySelectorAll(".rv,.rule");
+if (calm || !("IntersectionObserver" in window)) targets.forEach((el) => el.classList.add("in"));
+else {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  targets.forEach((el) => io.observe(el));
+}
+// the demo moves its own slider once when it appears, so the effect is seen without touching anything
+function playDemo() {
+  if (calm) return;
+  const s = $("mv"); const to = Number(s.value); let t0 = null;
+  s.value = 0; paint();
+  const step = (t) => { if (touched) return; if (t0 === null) t0 = t; const k = Math.min(1, (t - t0) / 1400); s.value = Math.round(to * (1 - Math.pow(1 - k, 3))); paint(); if (k < 1) requestAnimationFrame(step); };
+  setTimeout(() => requestAnimationFrame(step), 500);
+}
+$("mv").addEventListener("input", () => { touched = true; paint(); });
+paintTheme(); buildChips(); paint(); loadRates(); loadProof(); setInterval(loadRates, 60000);
+if ("IntersectionObserver" in window && !calm) {
+  const o2 = new IntersectionObserver((es) => { if (es[0].isIntersecting) { o2.disconnect(); playDemo(); } }, { threshold: 0.5 }); o2.observe($("demo"));
+}
 </script>
 </body>
 </html>
