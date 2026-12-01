@@ -81,12 +81,13 @@ createServer(async (req, res) => {
     }
     if (path === "/api/proof") return json(res, 200, { proof: await proof() });
     if (path === "/tag.json") {
-      try { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(await readFile(join(here, "tag.json"))); }
-      catch { return json(res, 404, { error: "tag.json missing: run node make-tag.mjs in the agent folder" }); }
+      let body; try { body = await readFile(join(here, "tag.json")); } catch { return json(res, 404, { error: "tag.json missing: run node make-tag.mjs in the agent folder" }); }
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(body);
     }
     if (pages[path]) {
+      const body = await readFile(join(here, pages[path]));
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(await readFile(join(here, pages[path])));
+      return res.end(body);
     }
     res.writeHead(404, { "Content-Type": "text/plain" }); res.end("Not found");
   } catch (e) { json(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
