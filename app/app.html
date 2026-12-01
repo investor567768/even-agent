@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07130e">
+<title>Even</title>
+<style>
+:root{
+  --bg:#07130e; --bg2:#0a1912; --card:#0f231a; --card2:#143024; --line:#1f3b2f; --ink:#eef6f1; --muted:#8fa99b; --faint:#5f7a6c;
+  --green:#2fe08a; --green2:#16b468; --gold:#f2c14e; --red:#ff7b6b; --blue:#5aa9ff; --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;top:-30vh;right:-20vw;width:80vw;height:80vw;max-width:900px;max-height:900px;background:radial-gradient(closest-side,rgba(47,224,138,.13),transparent);pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+input,select{font:inherit;color:var(--ink)}
+svg{width:22px;height:22px;flex:none}
+
+/* layout */
+.shell{position:relative;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:0 18px 120px}
+.side{display:none}
+@media (min-width:960px){
+  .side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:250px;padding:22px 16px;border-right:1px solid var(--line);background:rgba(8,20,14,.85);backdrop-filter:blur(10px);z-index:10}
+  .side .logo{margin:0 8px 26px}
+  .side button.navi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:var(--muted);font-weight:700;text-align:left;width:100%}
+  .side button.navi.on{background:var(--card2);color:var(--ink)}
+  .side button.navi:hover{color:var(--ink)}
+  .side .newbtn{margin-top:14px}
+  .side .foot{margin-top:auto;font-size:12px;color:var(--faint);padding:0 8px}
+  main{max-width:1080px;margin-left:250px;padding:0 40px 60px}
+  .dock{display:none!important}
+  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+  .narrow{max-width:560px}
+}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 8px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;font-weight:900;font-size:19px;box-shadow:0 6px 20px rgba(47,224,138,.3)}
+.titlebar{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.iconbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:9px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip .d{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.chip.warn{color:var(--gold)} .chip.warn .d{background:var(--gold);box-shadow:none}
+
+/* type */
+h1{font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 6px}
+h2{font-size:17px;letter-spacing:-.01em;margin:0}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:13px} .tiny{font-size:12px}
+.sechead{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
+.sechead button{color:var(--green);font-weight:700;font-size:14px}
+
+/* cards */
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card{margin-top:12px}
+.hero{background:radial-gradient(120% 140% at 100% 0%,rgba(47,224,138,.25),transparent 55%),linear-gradient(150deg,#16402f,#0e271d);border:1px solid #23503c}
+.big{font-size:34px;font-weight:850;letter-spacing:-.03em;line-height:1.1;margin:4px 0}
+.mid{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.stat .n{font-size:22px;font-weight:850}
+.stat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(47,224,138,.1);color:var(--green)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(47,224,138,.12);color:var(--green);border:1px solid rgba(47,224,138,.28);white-space:nowrap}
+.pill.gold{background:rgba(242,193,78,.1);color:var(--gold);border-color:rgba(242,193,78,.3)}
+.pill.grey{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .k{display:flex;align-items:center;gap:10px;color:var(--muted);white-space:nowrap}
+.row .k svg{width:18px;height:18px;color:var(--faint)}
+.row .v{font-weight:700;text-align:right;overflow-wrap:anywhere}
+
+/* slip */
+.slip{position:relative;border-radius:26px;padding:22px;background:radial-gradient(130% 120% at 100% 0%,rgba(47,224,138,.28),transparent 55%),linear-gradient(155deg,#18452f,#0d241a);border:1px solid #275a43;overflow:hidden}
+.slip::after{content:"";position:absolute;left:-12px;right:-12px;bottom:58px;border-top:2px dashed rgba(255,255,255,.12)}
+.slip .notch{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--bg);bottom:47px}
+.slip .notch.l{left:-12px} .slip .notch.r{right:-12px}
+.slip .foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;font-size:13px;color:var(--muted)}
+.mini{display:flex;flex-direction:column;gap:12px}
+.loan{display:block;width:100%;text-align:left;border-radius:22px;padding:16px 18px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);transition:border-color .15s}
+.loan:hover{border-color:#2d5c47}
+.loan .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.loan .amt{font-size:24px;font-weight:850;letter-spacing:-.02em;margin:10px 0 2px}
+.loan .meta{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;font-weight:800;font-size:16px;background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;box-shadow:0 10px 28px rgba(47,224,138,.22)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.light{background:#eef6f1;color:#07130e;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* forms */
+.steps{display:flex;align-items:center;gap:8px;margin:6px 0 18px}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--line)}
+.steps i.on{background:linear-gradient(90deg,var(--green),var(--green2))}
+.q{font-size:26px;font-weight:850;letter-spacing:-.02em;line-height:1.15;margin:4px 0 6px}
+label.l{display:block;font-weight:700;font-size:14px;margin:18px 0 8px;color:var(--muted)}
+.amountbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 10px 10px 18px}
+.amountbox input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:34px;font-weight:850;letter-spacing:-.02em}
+.tok{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tok button{padding:9px 12px;border-radius:10px;font-weight:800;font-size:14px;color:var(--muted)}
+.tok button.on{background:var(--card2);color:var(--ink)}
+.equiv{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.equiv b{font-size:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{text-align:left;padding:16px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.opt .t{font-weight:800}
+.opt .s{font-size:13px;color:var(--muted)}
+.opt .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);font-weight:900;color:var(--muted)}
+.opt.on{border-color:var(--green);background:linear-gradient(160deg,rgba(47,224,138,.14),var(--card))}
+.opt.on .ic{background:var(--green);color:#04130b}
+.field{width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);outline:0;font-size:16px}
+.field:focus,.amountbox:focus-within{border-color:var(--green)}
+.info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);font-size:14px;color:var(--muted);margin-top:14px}
+.info svg{color:var(--green);margin-top:1px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:20px}
+.sticky{position:sticky;bottom:96px;padding-top:14px;background:linear-gradient(transparent,var(--bg) 35%)}
+@media (min-width:960px){.sticky{bottom:20px}}
+
+/* scenarios */
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:11px 0;border-top:1px solid var(--line)}
+tr:first-child td{border-top:0}
+td:last-child{text-align:right;font-weight:800}
+
+/* timeline */
+.tl{position:relative;padding-left:8px}
+.tl .st{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.tl .st:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.tl .st.done:not(:last-child)::before{background:var(--green)}
+.tl .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);border:2px solid var(--line);color:var(--faint)}
+.tl .done .dot{background:var(--green);border-color:var(--green);color:#04130b}
+.tl .now .dot{border-color:var(--blue);color:var(--blue)}
+.tl .dot svg{width:16px;height:16px}
+.tl b{display:block}
+
+/* bot */
+.bot{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin:0 auto 12px;background:radial-gradient(circle at 30% 30%,#2a6a4f,#10291f);border:1px solid #2d5c47;box-shadow:0 0 40px rgba(47,224,138,.2)}
+.bot svg{width:40px;height:40px;color:var(--green)}
+
+/* success */
+.burst{width:96px;height:96px;border-radius:50%;margin:30px auto 16px;display:grid;place-items:center;background:var(--green);color:#04130b;box-shadow:0 0 0 14px rgba(47,224,138,.12),0 0 60px rgba(47,224,138,.45)}
+.burst svg{width:46px;height:46px}
+
+/* welcome */
+.welcome{min-height:calc(100vh - 40px);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:30px 0}
+.welcome .slipart{margin:10px auto 20px;width:220px;transform:rotate(-6deg)}
+
+/* dock */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-around;align-items:center;padding:8px 6px;border-radius:24px;background:rgba(12,28,21,.92);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:520px;margin:0 auto}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--faint);padding:6px 10px;border-radius:14px;min-width:54px}
+.dock button.on{color:var(--green)}
+.dock .plus{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;margin-top:-30px;box-shadow:0 10px 26px rgba(47,224,138,.4);display:grid;place-items:center;padding:0;min-width:0}
+.dock .plus svg{width:28px;height:28px}
+
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#eef6f1;color:#07130e;font-weight:700;padding:12px 18px;border-radius:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
+.empty{text-align:center;padding:28px 18px}
+.empty .ic{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:var(--card2);color:var(--green)}
+.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;padding:6px 0}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--muted)}
+.cchip.on{border-color:var(--green);color:var(--ink);background:linear-gradient(160deg,rgba(47,224,138,.14),var(--card))}
+.cchip .ok{color:var(--green);font-size:12px;font-weight:800;margin-left:4px}
+.rates{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
+.chip.rate{white-space:nowrap;flex:none}
+th{font-size:12px;color:var(--faint);font-weight:700;text-align:right;padding:0 0 6px}
+th:first-child{text-align:left}
+table td:not(:first-child){text-align:right;font-weight:800}
+</style>
+</head>
+<body>
+<div class="shell" id="root"></div>
+<script>
+// ---------------- constants ----------------
+const CELO_ID = "0xa4ec";
+const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
+const USDT = { sym: "USD₮", addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sign: "$", name: "dollar", word: "Dollars", dp: 2 };
+const LOCALS = {
+  NGN: { sym: "cNGN", addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sign: "₦", name: "naira", word: "Naira", dp: 0, proven: true },
+  IDR: { sym: "IDRX", addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sign: "Rp", name: "rupiah", word: "Rupiah", dp: 0 },
+  ARS: { sym: "wARS", addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sign: "AR$", name: "peso", word: "Argentine peso", dp: 0 },
+  BRL: { sym: "wBRL", addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sign: "R$", name: "real", word: "Brazilian real", dp: 2 },
+};
+const TOK = { USD: USDT, ...LOCALS };
+const MOVE = 0.10;
+
+// ---------------- icons ----------------
+const ic = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  home: ic('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+  loans: ic('<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h7M9 17h5"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>', 2.6),
+  agent: ic('<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 13h.01M15 13h.01M2 12v3M22 12v3"/>'),
+  wallet: ic('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/>'),
+  back: ic('<path d="M15 18l-6-6 6-6"/>', 2.2),
+  arrow: ic('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.2),
+  chev: ic('<path d="M9 6l6 6-6 6"/>', 2.2),
+  check: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3),
+  clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  shield: ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'),
+  swap: ic('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'),
+  share: ic('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+  doc: ic('<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/>'),
+  link: ic('<path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>'),
+  copy: ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  key: ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'),
+};
+const small = (svg, px) => svg.replace("<svg", `<svg style="width:${px || 15}px;height:${px || 15}px;vertical-align:-3px"`);
+
+// ---------------- state ----------------
+const S = {
+  tab: "home", view: "home", wallet: null, chain: null, bal: null,
+  rates: null, rateAt: null, rateErr: false, proof: null,
+  step: 1, f: null, cur: null, shared: null, toast: null,
+};
+
+// ---------------- helpers ----------------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const money = (n, u, dp) => { const t = TOK[u] || USDT, d = dp ?? t.dp; return t.sign + Number(n).toLocaleString("en-NG", { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const sym = (u) => (TOK[u] || USDT).sym;
+const short = (a) => (a ? a.slice(0, 6) + "…" + a.slice(-4) : "");
+const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(String(a).trim());
+const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const nice = (s) => new Date(s + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const daysTo = (s) => Math.ceil((new Date(s + "T12:00:00") - new Date()) / 86400000);
+// convert between dollars and ONE local currency; r = local units per $1
+const conv = (amt, from, to, r) => (from === to ? amt : from === "USD" ? amt * r : amt / r);
+const initials = (n) => (n || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const newId = () => "EV-" + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(Math.random() * 90 + 10);
+const rateFor = (c) => S.rates && S.rates[c] ? S.rates[c].perUsd : null;
+const availLocals = () => { const k = S.rates ? Object.keys(LOCALS).filter((c) => S.rates[c]) : []; return k.length ? k : ["NGN"]; };
+const prefLocal = () => { const p = flag("even.local"); return LOCALS[p] ? p : "NGN"; };
+const counter = (u, local) => (u === "USD" ? local : "USD");
+function norm(a) { return { local: "NGN", ...a, local: a.local || "NGN", rcv: a.rcv || a.pay || a.give }; }
+function load() { try { return JSON.parse(localStorage.getItem("even.v2") || "[]").map(norm); } catch { return []; } }
+function store(list) { try { localStorage.setItem("even.v2", JSON.stringify(list)); return true; } catch { return false; } }
+function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
+function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(); }, 2600); }
+const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
+
+// the core: the agreed value, and what repaying costs if the rate moves
+function terms(a, r) {
+  const rr = r || a.rate, lc = TOK[a.local];
+  const value = conv(a.amount, a.give, a.unit, a.rate);
+  const scen = [
+    { label: cap(lc.name) + " " + MOVE * 100 + "% stronger", r: rr * (1 - MOVE) },
+    { label: "Same as today", r: rr },
+    { label: cap(lc.name) + " " + MOVE * 100 + "% weaker", r: rr * (1 + MOVE) },
+  ].map((s) => ({ ...s, pay: conv(value, a.unit, a.pay, s.r), recv: conv(value, a.unit, a.rcv, s.r) }));
+  return { value, scen, worst: Math.max(...scen.map((s) => s.pay)), moves: a.unit !== a.pay || a.unit !== a.rcv, needsFx: a.pay !== a.rcv };
+}
+const lender = (a) => (a.role === "lend" ? "You" : a.otherName || "Lender");
+const borrower = (a) => (a.role === "borrow" ? "You" : a.otherName || "Borrower");
+const unitName = (a) => (a.unit === "USD" ? "Fixed dollar value" : "Fixed " + TOK[a.local].name + " value");
+const statusPill = (a) => a.status === "repaid" ? '<span class="pill">' + I.check + ' Repaid</span>'
+  : a.status === "active" ? '<span class="pill">● Active</span>' : '<span class="pill gold">● Waiting to confirm</span>';
+
+// ---------------- data ----------------
+async function loadRate() {
+  try {
+    const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
+    if (!r.ok || !j.rates) throw 0;
+    const m = {}; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at; S.rateErr = false;
+  } catch { S.rateErr = true; }
+  render();
+}
+async function loadProof() {
+  try { const r = await fetch("/api/proof", { cache: "no-store" }); S.proof = (await r.json()).proof || []; } catch { S.proof = []; }
+  render();
+}
+async function connect() {
+  if (!window.ethereum) { toast("No wallet found. Open Even in MiniPay or a browser with a Celo wallet."); return; }
+  try {
+    const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    S.wallet = a; S.chain = await window.ethereum.request({ method: "eth_chainId" });
+    window.ethereum.on?.("chainChanged", (c) => { S.chain = c; balances(); });
+    window.ethereum.on?.("accountsChanged", (x) => { S.wallet = x[0] || null; balances(); });
+    await balances();
+  } catch (e) { toast(e?.message || "Connection cancelled"); }
+}
+async function toCelo() {
+  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CELO_ID }] }); }
+  catch (e) {
+    if (e?.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: CELO_ID, chainName: "Celo", nativeCurrency: { name: "CELO", symbol: "CELO", decimals: 18 }, rpcUrls: ["https://forno.celo.org"], blockExplorerUrls: ["https://celoscan.io"] }] });
+    else { toast(e?.message || "Could not switch"); return; }
+  }
+  S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances();
+}
+async function bal(t) {
+  const data = "0x70a08231" + S.wallet.slice(2).toLowerCase().padStart(64, "0");
+  const hex = await window.ethereum.request({ method: "eth_call", params: [{ to: t.addr, data }, "latest"] });
+  return Number(BigInt(hex)) / 10 ** t.dec;
+}
+async function balances() {
+  S.bal = null;
+  if (S.wallet && S.chain === CELO_ID) {
+    try { const out = {}; for (const k of Object.keys(TOK)) out[k] = await bal(TOK[k]); S.bal = out; } catch {}
+  }
+  render();
+}
+
+// ---------------- pieces ----------------
+function walletChip() {
+  if (!S.wallet) return `<button class="chip" onclick="connect()">${I.wallet}Connect wallet</button>`;
+  if (S.chain !== CELO_ID) return `<button class="chip warn" onclick="toCelo()"><span class="d"></span>Switch to Celo</button>`;
+  return `<span class="chip"><span class="d"></span>${short(S.wallet)}</span>`;
+}
+function topbar(title, backTo) {
+  if (title) return `<div class="top"><div class="titlebar">${backTo ? `<button class="iconbtn" onclick="${backTo}">${I.back}</button>` : ""}${esc(title)}</div>${walletChip()}</div>`;
+  return `<div class="top"><div class="logo"><span class="mark">=</span>Even</div>${walletChip()}</div>`;
+}
+function loanCard(a, i) {
+  const t = terms(a, rateFor(a.local) || a.rate), d = daysTo(a.due);
+  const due = a.status === "repaid" ? "Repaid" : d > 0 ? `Due in <b style="color:var(--ink)">${d} day${d === 1 ? "" : "s"}</b>` : d === 0 ? "<b style=color:var(--gold)>Due today</b>" : "<b style=color:var(--red)>Overdue</b>";
+  return `<button class="loan" onclick="openSlip(${i})">
+    <div class="top2">${statusPill(a)}<span class="small muted">${due}</span></div>
+    <div class="amt">${money(t.value, a.unit)}</div>
+    <div class="small muted">${a.role === "lend" ? "Lent to" : "Borrowed from"} ${esc(a.otherName || short(a.other))} · ${unitName(a)}</div>
+    <div class="meta"><span>${small(I.cal)} ${nice(a.due)}</span><span>${a.id}</span></div>
+  </button>`;
+}
+function ratesRow() {
+  if (S.rateErr) return `<div class="small muted" style="margin:2px 0 12px">Live rates unavailable right now</div>`;
+  if (!S.rates) return `<div class="small muted" style="margin:2px 0 12px">Loading live rates…</div>`;
+  const chips = availLocals().map((c) => `<span class="chip rate">$1 = <b style="color:var(--ink)">${money(rateFor(c), c, TOK[c].dp ? 2 : 0)}</b></span>`).join("");
+  return `<div class="small muted" style="margin:2px 0 6px">Live rates · Textile FX on Celo</div><div class="rates">${chips}</div>`;
+}
+
+// ---------------- views ----------------
+function vWelcome() {
+  return `<main class="narrow"><div class="welcome">
+    <div class="logo" style="justify-content:center;font-size:30px"><span class="mark" style="width:48px;height:48px;font-size:28px;border-radius:15px">=</span>Even</div>
+    <div class="slipart"><div class="slip" style="padding:18px"><span class="notch l"></span><span class="notch r"></span>
+      <span class="pill">● Fixed naira value</span><div class="big" style="font-size:28px;margin-top:12px">₦150,000</div>
+      <div class="small muted">Agreed before the money moved</div><div class="foot"><span>Loan slip</span><span>${small(I.check, 18).replace("<svg", '<svg')}</span></div></div></div>
+    <h1 style="text-align:center;font-size:32px">Loans that keep<br>their <span style="color:var(--green)">value</span>.</h1>
+    <p class="muted" style="text-align:center;margin:0 0 10px"><b style="color:var(--ink)">Even Loans</b> lets you agree what a loan is worth before the money moves. <b style="color:var(--ink)">Even Agent</b> repays exactly that on the due date.</p>
+    <button class="btn light" onclick="start()">Get started ${I.arrow}</button>
+    <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
+    <p class="tiny faint" style="text-align:center">No account. Your Celo wallet is your sign-in.</p>
+  </div></main>`;
+}
+
+function vHome() {
+  const list = load(), open = list.filter((a) => a.status !== "repaid");
+  const locals = [...new Set(open.map((a) => a.local))];
+  const dc = locals.length > 1 ? "USD" : (locals[0] || prefLocal());
+  const rate = (a) => rateFor(a.local) || a.rate;
+  const valueIn = (a) => conv(terms(a, rate(a)).value, a.unit, dc === "USD" ? "USD" : dc, rate(a));
+  const owed = open.filter((a) => a.role === "lend").reduce((s, a) => s + valueIn(a), 0);
+  const owe = open.filter((a) => a.role === "borrow").reduce((s, a) => s + valueIn(a), 0);
+  const rc = dc === "USD" ? prefLocal() : dc, rcRate = rateFor(rc);
+  const next = open.slice().sort((x, y) => x.due.localeCompare(y.due))[0];
+  const ni = next ? list.indexOf(next) : -1;
+  const waiting = list.filter((a) => a.status === "waiting").length, active = list.filter((a) => a.status === "active").length, repaid = list.filter((a) => a.status === "repaid").length;
+  const lend = open.filter((a) => a.role === "lend").length;
+  const summary = `
+    <div class="card hero">
+      <div class="small muted">You're owed</div>
+      <div class="big">${money(owed, dc)}</div>
+      <div class="small muted">${dc !== "USD" && rcRate ? "≈ " + money(owed / rcRate, "USD") + " · " : ""}across ${lend} open loan${lend === 1 ? "" : "s"}</div>
+      <div style="height:1px;background:rgba(255,255,255,.1);margin:14px 0"></div>
+      <div class="two"><div><div class="tiny muted">You owe</div><div class="mid">${money(owe, dc)}</div></div>
+      <div style="text-align:right"><div class="tiny muted">Rate today</div><div class="mid">${rcRate ? money(rcRate, rc, TOK[rc].dp ? 2 : 0) : "—"}</div></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="ic">${I.clock}</span><span class="n">${waiting}</span><span class="tiny muted">Waiting</span></div>
+      <div class="stat"><span class="ic">${I.doc}</span><span class="n">${active}</span><span class="tiny muted">Active</span></div>
+      <div class="stat"><span class="ic">${I.check}</span><span class="n">${repaid}</span><span class="tiny muted">Repaid</span></div>
+    </div>`;
+  const nextBlock = next ? `<div class="sechead"><h2>Next repayment</h2></div>${loanCard(next, ni)}` : "";
+  const loans = `<div class="sechead"><h2>My loans</h2>${list.length ? `<button onclick="tab('loans')">See all ${small(I.chev)}</button>` : ""}</div>
+    ${list.length ? `<div class="mini">${list.slice(0, 3).map((a) => loanCard(a, list.indexOf(a))).join("")}</div>` :
+      `<div class="card empty"><div class="ic">${I.doc}</div><h2>No loans yet</h2><p class="muted small" style="margin:6px 0 16px">Create a loan slip when you lend to, or borrow from, someone you trust.</p><button class="btn" onclick="newLoan()">${I.plus} Create a loan slip</button></div>`}`;
+  return `<main>${topbar()}${ratesRow()}
+    <div class="cols"><div>${summary}${nextBlock}</div><div>${loans}</div></div>
+  </main>`;
+}
+
+function vLoans() {
+  const list = load();
+  return `<main class="narrow">${topbar("Even Loans")}
+    ${list.length ? `<div class="mini" style="margin-top:8px">${list.map((a, i) => loanCard(a, i)).join("")}</div>` :
+      `<div class="card empty" style="margin-top:12px"><div class="ic">${I.loans}</div><h2>No loans yet</h2><p class="muted small" style="margin:6px 0 16px">Every loan you make in Even gets a slip both people can check.</p><button class="btn" onclick="newLoan()">${I.plus} Create a loan slip</button></div>`}
+  </main>`;
+}
+
+function tokPick(key, f) {
+  return `<div class="tok"><button class="${f[key] === "USD" ? "on" : ""}" onclick="setF('${key}','USD')">USD₮</button><button class="${f[key] === f.local ? "on" : ""}" onclick="setF('${key}','${f.local}')">${esc(sym(f.local))}</button></div>`;
+}
+function vCreate() {
+  const f = S.f, r = rateFor(f.local), amt = Number(String(f.amount).replace(/,/g, "")) || 0, lc = TOK[f.local];
+  const steps = `<div class="steps"><i class="on"></i><i class="${S.step >= 2 ? "on" : ""}"></i><i class="${S.step >= 3 ? "on" : ""}"></i></div>`;
+  let body = "";
+  if (S.step === 1) {
+    const chips = availLocals().map((c) => `<button class="cchip ${f.local === c ? "on" : ""}" onclick="setF('local','${c}')">${esc(TOK[c].word)}${TOK[c].proven ? ' <span class="ok">✓ tested</span>' : ""}</button>`).join("");
+    const note = lc.proven ? "" : `<div class="info">${I.shield}<span>${esc(cap(lc.name))} is supported by Textile FX on Celo. Even has only run a real conversion in naira so far, so treat this one as not yet tested.</span></div>`;
+    body = `
+      <div class="seg" style="margin-bottom:6px">
+        <button class="opt ${f.role === "lend" ? "on" : ""}" onclick="setF('role','lend')"><span class="ic">↑</span><span class="t">I'm lending</span><span class="s">I give the money</span></button>
+        <button class="opt ${f.role === "borrow" ? "on" : ""}" onclick="setF('role','borrow')"><span class="ic">↓</span><span class="t">I'm borrowing</span><span class="s">I ask for money</span></button>
+      </div>
+      <label class="l">Local currency</label><div class="cchips">${chips}</div>${note}
+      <div class="q" style="margin-top:20px">How much ${f.role === "lend" ? "are you lending" : "do you need"}?</div>
+      <p class="muted small" style="margin:0 0 12px">Enter the amount and the stablecoin it moves in.</p>
+      <div class="amountbox"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" oninput="S.f.amount=this.value;refreshEq()">${tokPick("give", f)}</div>
+      <div id="eq">${eqHtml()}</div>`;
+  } else if (S.step === 2) {
+    const val = r && amt ? conv(amt, f.give, f.unit, r) : null;
+    body = `
+      <div class="q">What is the loan worth?</div>
+      <p class="muted small" style="margin:0 0 14px">Choose what the debt is measured in. This is the value ${f.role === "lend" ? "you get" : "the lender gets"} back, whatever the rate does.</p>
+      <div class="seg">
+        <button class="opt ${f.unit === f.local ? "on" : ""}" onclick="setF('unit','${f.local}')"><span class="ic">${esc(lc.sign)}</span><span class="t">Fixed ${esc(lc.name)} value</span><span class="s">Repaid the same ${esc(lc.name)} value</span></button>
+        <button class="opt ${f.unit === "USD" ? "on" : ""}" onclick="setF('unit','USD')"><span class="ic">$</span><span class="t">Fixed dollar value</span><span class="s">Repaid the same dollar value</span></button>
+      </div>
+      <label class="l">Lender receives</label>${tokPick("rcv", f)}
+      <label class="l">Borrower pays with</label>${tokPick("pay", f)}
+      <div class="info">${I.shield}<span>${val ? `${f.role === "lend" ? "You're" : "The lender is"} owed <b style="color:var(--ink)">${money(val, f.unit)}</b> in value. ` : ""}${f.pay !== f.rcv ? `The borrower pays in ${esc(sym(f.pay))}; the agent converts to ${esc(sym(f.rcv))} on Textile FX at the due-date rate (fee about 0.02%).` : `Paid in ${esc(sym(f.pay))}, so no conversion is needed.`}</span></div>`;
+  } else {
+    body = `
+      <div class="q">Who is it with, and when is it due?</div>
+      <label class="l">Your name</label><input class="field" id="mn" placeholder="e.g. Chrysolite" value="${esc(f.meName)}" oninput="S.f.meName=this.value">
+      <label class="l">${f.role === "lend" ? "Borrower's" : "Lender's"} name</label><input class="field" id="on" placeholder="e.g. Tunde" value="${esc(f.otherName)}" oninput="S.f.otherName=this.value">
+      <label class="l">Their Celo wallet</label><input class="field" id="oa" placeholder="0x…" value="${esc(f.other)}" oninput="S.f.other=this.value" autocomplete="off" spellcheck="false">
+      <label class="l">Due date</label><input class="field" id="dd" type="date" min="${plusDays(1)}" value="${esc(f.due)}" onchange="S.f.due=this.value">
+      <label class="l">What is it for? <span class="faint">(optional)</span></label><input class="field" id="nt" placeholder="e.g. Rent" value="${esc(f.note)}" oninput="S.f.note=this.value">`;
+  }
+  return `<main class="narrow">${topbar("Create loan slip", S.step > 1 ? "stepBack()" : "tab('home')")}
+    ${steps}${body}<div class="err" id="err"></div>
+    <div class="sticky"><button class="btn" onclick="stepNext()">${S.step < 3 ? "Continue" : "Review slip"} ${I.arrow}</button></div>
+  </main>`;
+}
+function eqHtml() {
+  const f = S.f, r = rateFor(f.local), amt = Number(String(f.amount).replace(/,/g, "")) || 0;
+  if (!r || !amt) return "";
+  const to = counter(f.give, f.local);
+  return `<div class="equiv"><span class="muted">Worth today</span><span><b>≈ ${money(conv(amt, f.give, to, r), to)}</b><br><span class="tiny muted">at $1 = ${money(r, f.local, TOK[f.local].dp ? 2 : 0)}</span></span></div>`;
+}
+function refreshEq() { const el = $("#eq"); if (el) el.innerHTML = eqHtml(); }
+
+function slipCard(a) {
+  const t = terms(a, rateFor(a.local) || a.rate), to = counter(a.unit, a.local);
+  return `<div class="slip"><span class="notch l"></span><span class="notch r"></span>
+    <div style="display:flex;justify-content:space-between;align-items:center">${statusPill(a)}<span style="color:var(--green)">${I.doc}</span></div>
+    <div class="big" style="margin-top:14px">${money(t.value, a.unit)}</div>
+    <div class="muted">≈ ${money(conv(t.value, a.unit, to, a.rate), to)} at the agreed rate</div>
+    <div class="foot"><span>Loan slip #${a.id}</span><span>${nice(a.due)}</span></div>
+  </div>`;
+}
+function slipDetails(a) {
+  const t = terms(a, rateFor(a.local) || a.rate), lc = TOK[a.local];
+  const av = (n, me) => `<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:${me ? "var(--green)" : "#2a4a3c"};color:${me ? "#04130b" : "var(--ink)"}">${esc(initials(n))}</span>${esc(n)}</span>`;
+  const table = t.moves ? `
+    <div class="card"><h2 style="margin-bottom:6px">If the ${esc(lc.name)} moves</h2>
+      <p class="small muted" style="margin:0 0 6px">You can see here who carries the exchange-rate risk. ${a.unit === "USD" ? "The debt is fixed in dollars." : "The debt is fixed in " + esc(lc.name) + " value."}</p>
+      <table><tr><th></th><th>Borrower pays</th><th>Lender gets</th></tr>
+      ${t.scen.map((s) => `<tr><td>${esc(s.label)}<div class="tiny faint">$1 = ${money(s.r, a.local, lc.dp ? 2 : 0)}</div></td><td>${money(s.pay, a.pay)}</td><td>${money(s.recv, a.rcv)}</td></tr>`).join("")}</table></div>
+    <div class="card" style="border-color:rgba(242,193,78,.35);background:linear-gradient(160deg,rgba(242,193,78,.08),var(--card))"><div class="small muted">Most the borrower could pay</div><div class="mid" style="color:var(--gold)">${money(t.worst, a.pay)}</div><div class="small muted">If the ${esc(lc.name)} moves ${MOVE * 100}% the wrong way. This becomes the agent's spending limit.</div></div>`
+    : `<div class="info">${I.shield}<span>The debt, the payment and the receipt are all in ${a.unit === "USD" ? "dollars" : esc(lc.name)}, so the exchange rate can't change anything. Even still records the agreed terms and repays on time.</span></div>`;
+  return `
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span class="k">${I.user}Lender</span><span class="v">${av(lender(a), a.role === "lend")}</span></div>
+      <div class="row"><span class="k">${I.user}Borrower</span><span class="v">${av(borrower(a), a.role === "borrow")}</span></div>
+      <div class="row"><span class="k">${I.doc}Handed over</span><span class="v">${money(a.amount, a.give)} ${esc(sym(a.give))}</span></div>
+      <div class="row"><span class="k">${I.shield}Measured in</span><span class="v">${esc(unitName(a))}</span></div>
+      <div class="row"><span class="k">${I.wallet}Lender receives</span><span class="v">${esc(sym(a.rcv))}</span></div>
+      <div class="row"><span class="k">${I.wallet}Borrower pays with</span><span class="v">${esc(sym(a.pay))}</span></div>
+      <div class="row"><span class="k">${I.swap}Agreed rate</span><span class="v">$1 = ${money(a.rate, a.local, lc.dp ? 2 : 0)}</span></div>
+      <div class="row"><span class="k">${I.cal}Due date</span><span class="v">${nice(a.due)}</span></div>
+      ${a.note ? `<div class="row"><span class="k">${I.doc}For</span><span class="v">${esc(a.note)}</span></div>` : ""}
+    </div>
+    ${table}
+    <div class="info">${I.agent}<span>Repayment is made by <b style="color:var(--ink)">Even Agent</b>, only within the limits the borrower approves.${t.needsFx ? " Conversion via <b style='color:var(--ink)'>Textile FX</b> on Celo." : ""}</span></div>`;
+}
+
+function vReview() {
+  const a = S.cur;
+  return `<main class="narrow">${topbar("Review slip", "S.view='create';render()")}
+    ${slipCard(a)}${slipDetails(a)}
+    <div class="sticky"><button class="btn" onclick="createLoan()">Create agreement ${I.arrow}</button></div></main>`;
+}
+
+function vSuccess() {
+  const a = S.cur, t = terms(a, a.rate);
+  return `<main class="narrow" style="text-align:center">
+    <div class="burst">${I.check}</div>
+    <h1>Loan slip created</h1>
+    <p class="muted">Send it to ${esc(a.otherName || "the other person")} to confirm. Nothing moves until they do.</p>
+    <div class="card" style="text-align:left;margin-top:18px">
+      <div class="row"><span class="k">Agreed value</span><span class="v">${money(t.value, a.unit)}</span></div>
+      <div class="row"><span class="k">${a.role === "lend" ? "You lend" : "You borrow"}</span><span class="v">${money(a.amount, a.give)} ${esc(sym(a.give))}</span></div>
+      <div class="row"><span class="k">Lender receives</span><span class="v">${esc(sym(a.rcv))}</span></div>
+      <div class="row"><span class="k">Due</span><span class="v">${nice(a.due)}</span></div>
+    </div>
+    <div style="display:grid;gap:10px;margin-top:18px">
+      <button class="btn" onclick="shareSlip()">${I.share} Send slip to ${esc(a.otherName || "them")}</button>
+      <button class="btn ghost" onclick="openSlip(0)">View slip</button>
+    </div></main>`;
+}
+
+function vSlip() {
+  const a = S.cur, i = load().findIndex((x) => x.id === a.id);
+  return `<main>${topbar("Loan slip", "tab('loans')")}
+    <div class="cols"><div>${slipCard(a)}${slipDetails(a)}</div>
+    <div><div class="card" style="margin-top:12px"><h2 style="margin-bottom:14px">Even Agent activity</h2>${timeline(a)}</div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn ghost" onclick="shareSlip()">${I.share} Share</button>
+      ${a.status === "active" ? `<button class="btn ghost" onclick="markRepaid(${i})">${I.check} Mark as repaid</button>` : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div></div></div>
+  </main>`;
+}
+function timeline(a) {
+  const who = a.otherName || (a.role === "lend" ? "Borrower" : "Lender");
+  const st = [
+    { t: "Loan slip created", s: new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), done: true },
+    { t: who + " confirms", s: a.confirmedAt ? new Date(a.confirmedAt).toLocaleDateString("en-GB") : "Waiting for confirmation", done: a.status !== "waiting" },
+    { t: "Borrower approves the agent's limits", s: "A limited, revocable key on Celo", done: false },
+    { t: "Agent converts on Textile FX", s: a.pay !== a.rcv ? "At the due-date rate" : "Not needed for this loan", done: false },
+    { t: "Lender repaid", s: nice(a.due), done: a.status === "repaid" },
+  ];
+  let nowSet = false;
+  return `<div class="tl">${st.map((x) => { let c = x.done ? "done" : ""; if (!x.done && !nowSet) { c = "now"; nowSet = true; }
+    return `<div class="st ${c}"><span class="dot">${x.done ? I.check : I.clock}</span><div><b>${esc(x.t)}</b><span class="small muted">${esc(x.s)}</span></div></div>`; }).join("")}</div>`;
+}
+
+function vShared() {
+  const a = S.shared;
+  return `<main class="narrow">${topbar("Loan slip for you")}
+    <p class="muted" style="margin:4px 0 12px">${esc(a.fromName || "Someone")} sent you this loan slip. Check it before you confirm.</p>
+    ${slipCard(a)}${slipDetails(a)}
+    <div class="sticky btnrow"><button class="btn ghost" onclick="location.hash='';S.shared=null;tab('home')">Not now</button><button class="btn" onclick="acceptShared()">Confirm ${I.check}</button></div>
+  </main>`;
+}
+
+function vAgent() {
+  const proof = S.proof;
+  return `<main>${topbar("Even Agent")}
+    <div class="cols"><div>
+      <div class="card hero" style="text-align:center;padding:26px 18px">
+        <div class="bot">${I.agent}</div>
+        <h2 style="font-size:20px">Pays only what was agreed</h2>
+        <p class="small muted" style="margin:6px 0 0">An agent wallet on Celo that repays loans at the agreed value, converting on Textile FX when needed.</p>
+      </div>
+      <div class="card"><h2 style="margin-bottom:8px">Its limits, enforced on Celo</h2>
+        <div class="row"><span class="k">${I.key}Session key</span><span class="v">Granted by the borrower</span></div>
+        <div class="row"><span class="k">${I.doc}Can call</span><span class="v">USD₮, cNGN, Textile FX only</span></div>
+        <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">Per token, per day</span></div>
+        <div class="row"><span class="k">${I.clock}Expiry</span><span class="v">Set at grant</span></div>
+        <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction, any time</span></div>
+      </div>
+      <div class="card"><div class="small muted">Agent wallet · ERC-8004 identity</div>
+        <a class="hash" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">${AGENT} ↗</a></div>
+    </div>
+    <div><div class="sechead" style="margin-top:12px"><h2>Real activity on Celo</h2></div>
+      <div class="card">${proof === null ? `<p class="muted">Loading…</p>` : proof.length ? proof.map((p, n) => `
+        <a href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;gap:12px;padding:12px 0;${n ? "border-top:1px solid var(--line)" : ""}">
+          <span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#04130b;flex:none">${small(I.check, 16).replace("vertical-align:-3px", "")}</span>
+          <span style="min-width:0"><b style="display:block">${esc(p.label)}</b><span class="hash">${p.hash.slice(0, 12)}…${p.hash.slice(-8)} ↗</span>
+          ${p.codes ? `<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${p.codes.map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span>` : ""}</span></a>`).join("")
+        : `<p class="muted">No activity published yet.</p>`}</div></div></div>
+  </main>`;
+}
+
+function vWallet() {
+  const b = S.bal;
+  const totalUsd = b ? Object.keys(TOK).reduce((s, k) => s + (k === "USD" ? b.USD : (rateFor(k) ? b[k] / rateFor(k) : 0)), 0) : null;
+  const rows = b ? Object.keys(TOK).filter((k) => k === "USD" || k === "NGN" || b[k] > 0).map((k) =>
+    `<div class="row"><span class="k"><span class="pill grey">${esc(TOK[k].sym)}</span></span><span class="v">${money(b[k], k, 2)}</span></div>`).join("") : "";
+  return `<main class="narrow">${topbar("Wallet")}
+    ${!S.wallet ? `<div class="card empty" style="margin-top:8px"><div class="ic">${I.wallet}</div><h2>Connect your Celo wallet</h2><p class="muted small" style="margin:6px 0 16px">Even never holds your money. Your wallet stays yours.</p><button class="btn" onclick="connect()">Connect wallet</button></div>`
+    : S.chain !== CELO_ID ? `<div class="card empty"><h2>Wrong network</h2><p class="muted small" style="margin:6px 0 16px">Even runs on Celo.</p><button class="btn" onclick="toCelo()">Switch to Celo</button></div>`
+    : `<div class="card hero"><div class="small muted">Available balance</div>
+        <div class="big">${b ? money(totalUsd, "USD") : "…"}</div>
+        <div class="small muted">${b ? "All stablecoins, at live Textile rates" : ""}</div></div>
+      <div class="card">${rows || '<p class="muted">Loading…</p>'}</div>
+      <div class="card"><div class="small muted">Your address</div><div class="hash" style="margin:6px 0 12px">${S.wallet}</div>
+        <div class="btnrow"><button class="btn ghost" onclick="copy(S.wallet)">${I.copy} Copy</button><a class="btn ghost" style="text-decoration:none" href="https://celoscan.io/address/${S.wallet}" target="_blank" rel="noopener">${I.link} Celoscan</a></div></div>`}
+  </main>`;
+}
+
+// ---------------- navigation & actions ----------------
+function nav() {
+  const items = [["home", "Home", I.home], ["loans", "Loans", I.loans], ["agent", "Agent", I.agent], ["wallet", "Wallet", I.wallet]];
+  const side = `<aside class="side"><div class="logo"><span class="mark">=</span>Even</div>
+    ${items.map(([k, l, i2]) => `<button class="navi ${S.tab === k ? "on" : ""}" onclick="tab('${k}')">${i2}${l}</button>`).join("")}
+    <button class="btn newbtn" onclick="newLoan()">${I.plus} New loan slip</button>
+    <div class="foot">Even Loans · Even Agent<br>Celo · Textile FX · Altana</div></aside>`;
+  const dk = (k, l, i2) => `<button class="${S.tab === k ? "on" : ""}" onclick="tab('${k}')">${i2}${l}</button>`;
+  const dock = `<nav class="dock">${dk("home", "Home", I.home)}${dk("loans", "Loans", I.loans)}<button class="plus" onclick="newLoan()" aria-label="New loan slip">${I.plus}</button>${dk("agent", "Agent", I.agent)}${dk("wallet", "Wallet", I.wallet)}</nav>`;
+  return side + dock;
+}
+function tab(t) { S.tab = t; S.view = t; render(); scrollTo(0, 0); }
+function start() { flag("even.welcomed", "1"); tab("home"); }
+function newLoan() {
+  const l = prefLocal();
+  S.f = { role: "lend", amount: "", local: l, give: "USD", unit: l, rcv: "USD", pay: "USD", otherName: "", other: "", due: plusDays(30), note: "", meName: flag("even.name") || "" };
+  S.step = 1; S.tab = "new"; S.view = "create"; render(); scrollTo(0, 0);
+}
+function setF(k, v) {
+  const f = S.f;
+  if (k === "local") { const old = f.local; ["give", "unit", "rcv", "pay"].forEach((x) => { if (f[x] === old) f[x] = v; }); f.local = v; flag("even.local", v); }
+  else if (k === "give") { f.give = v; f.rcv = v; f.pay = v; }
+  else f[k] = v;
+  render();
+}
+function stepBack() { S.step--; render(); }
+function stepNext() {
+  const f = S.f, amt = Number(String(f.amount).replace(/,/g, "")), e = (m) => { $("#err").textContent = m; };
+  if (S.step === 1) { if (!(amt > 0)) return e("Enter the amount."); if (!rateFor(f.local)) return e("Waiting for the live rate…"); S.step = 2; return render(); }
+  if (S.step === 2) { S.step = 3; return render(); }
+  if (!f.meName.trim()) return e("Add your name, so they know who sent the slip.");
+  if (!f.otherName.trim()) return e("Add their name.");
+  if (!isAddr(f.other)) return e("Enter their Celo wallet: 0x followed by 40 characters.");
+  if (S.wallet && f.other.trim().toLowerCase() === S.wallet.toLowerCase()) return e("Their wallet can't be your own.");
+  if (!f.due) return e("Pick a due date.");
+  flag("even.name", f.meName.trim());
+  S.cur = { ...f, amount: amt, other: f.other.trim(), otherName: f.otherName.trim(), id: newId(), rate: rateFor(f.local), me: S.wallet, status: "waiting", createdAt: new Date().toISOString() };
+  S.view = "review"; render(); scrollTo(0, 0);
+}
+function createLoan() { const l = load(); l.unshift(S.cur); if (!store(l)) toast("This browser would not save it. Use a normal window."); S.view = "success"; render(); scrollTo(0, 0); }
+function openSlip(i) { S.cur = load()[i]; S.view = "slip"; S.tab = "loans"; render(); scrollTo(0, 0); }
+function markRepaid(i) { const l = load(); l[i].status = "repaid"; store(l); S.cur = l[i]; render(); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Copied"); } catch { toast("Copy failed"); } }
+async function shareSlip() {
+  const a = S.cur;
+  const payload = { id: a.id, role: a.role === "lend" ? "borrow" : "lend", amount: a.amount, local: a.local, give: a.give, unit: a.unit, rcv: a.rcv, pay: a.pay, due: a.due, note: a.note, rate: a.rate, other: a.me || "", otherName: a.meName || "", fromName: a.meName || "", createdAt: a.createdAt, status: "waiting" };
+  const url = location.origin + "/app#slip=" + b64e(payload);
+  if (navigator.share) { try { await navigator.share({ title: "Even loan slip " + a.id, text: "Please check and confirm our loan slip on Even.", url }); return; } catch {} }
+  copy(url);
+}
+function acceptShared() {
+  const a = { ...S.shared, status: "active", confirmedAt: new Date().toISOString(), me: S.wallet };
+  const l = load(); if (!l.some((x) => x.id === a.id)) l.unshift(a); store(l);
+  location.hash = ""; S.shared = null; toast("Confirmed. Saved to your loans."); tab("loans");
+}
+
+// ---------------- render ----------------
+function render() {
+  const v = S.view;
+  let html;
+  const welcome = !S.shared && !flag("even.welcomed") && !load().length;
+  if (S.shared) html = vShared();
+  else if (welcome) html = vWelcome();
+  else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip()
+    : v === "loans" ? vLoans() : v === "agent" ? vAgent() : v === "wallet" ? vWallet() : vHome();
+  $("#root").innerHTML = (welcome ? "" : nav()) + html + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : "");
+}
+
+if (location.hash.startsWith("#slip=")) { try { S.shared = norm(b64d(location.hash.slice(6))); } catch { S.shared = null; } }
+render(); loadRate(); loadProof(); setInterval(loadRate, 60000);
+if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then(async (a) => { if (a && a[0]) { S.wallet = a[0]; S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances(); } }).catch(() => {});
+</script>
+</body>
+</html>

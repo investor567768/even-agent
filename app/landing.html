@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07130e">
+<title>Even</title>
+<meta name="description" content="Agree what the money is worth before you lend it. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
+<style>
+:root{
+  --bg:#07130e; --bg2:#0b1c15; --card:#0f241b; --card2:#132d22; --line:#1f3d30; --ink:#eef6f1; --muted:#93ad9f;
+  --green:#2fe08a; --green2:#18b86a; --gold:#f2c14e; --red:#ff7b6b; --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.glow{position:fixed;top:-20%;right:0;width:70vw;height:70vw;max-width:900px;max-height:900px;
+  background:radial-gradient(closest-side,rgba(47,224,138,.18),transparent);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px}
+nav.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;font-weight:900;font-size:20px;box-shadow:0 6px 24px rgba(47,224,138,.35)}
+.links{display:flex;gap:22px;align-items:center}
+.links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:800;text-decoration:none;font-size:16px;border:0;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;box-shadow:0 10px 30px rgba(47,224,138,.28)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:10px 16px;font-size:14px;border-radius:12px}
+
+/* ticker */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(15,36,27,.7);overflow:hidden;white-space:nowrap;position:relative;z-index:1}
+.track{display:inline-flex;gap:44px;padding:12px 0;animation:scroll 32s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.tick{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.tick b{color:var(--ink);font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:56px 0 40px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--green);background:rgba(47,224,138,.08);border:1px solid rgba(47,224,138,.25);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(38px,5.6vw,64px);line-height:1.03;letter-spacing:-.035em;margin:18px 0 16px}
+h1 em{font-style:normal;background:linear-gradient(135deg,var(--green),#b8f5d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:560px;margin:0 0 26px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14px}
+.trust span{display:inline-flex;gap:8px;align-items:center}
+
+/* phone */
+.phone{justify-self:center;width:330px;max-width:100%;border-radius:42px;padding:12px;background:linear-gradient(160deg,#1c3a2d,#08140f);border:1px solid #2a4a3c;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset}
+.screen{border-radius:32px;background:linear-gradient(180deg,#0c1d16,#081510);padding:18px 16px 16px;min-height:560px;display:flex;flex-direction:column;gap:12px}
+.sbar{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 6px}
+.ptitle{display:flex;align-items:center;gap:8px;font-weight:800;padding:4px 6px}
+.pcard{background:linear-gradient(145deg,#173a2b,#0f261c);border:1px solid var(--line);border-radius:20px;padding:16px}
+.pcard small{color:var(--muted);font-size:12px}
+.pbig{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:700;color:var(--green);background:rgba(47,224,138,.1);border:1px solid rgba(47,224,138,.25);padding:4px 8px;border-radius:999px}
+.prow{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.prow span:first-child{color:var(--muted)}
+.pbtn{margin-top:auto;text-align:center;padding:13px;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;font-weight:800}
+.pnav{display:flex;justify-content:space-around;font-size:10px;color:var(--muted);padding-top:6px}
+.pnav span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pnav i{width:18px;height:18px;border-radius:6px;background:#1d3a2e;display:block}
+.pnav .on{color:var(--green)} .pnav .on i{background:var(--green)}
+
+/* sections */
+section{padding:72px 0;position:relative;z-index:1}
+.kicker{color:var(--green);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.03em;margin:10px 0 14px}
+.sub{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 30px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card h3{margin:12px 0 8px;font-size:20px;letter-spacing:-.01em}
+.card p{color:var(--muted);margin:0}
+.num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:rgba(47,224,138,.12);color:var(--green);border:1px solid rgba(47,224,138,.3)}
+.loss{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.loss.red{color:var(--red)} .loss.green{color:var(--green)}
+.example{font-size:13px;color:var(--muted);margin-top:14px}
+.proof a{display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;padding:16px 0;border-top:1px solid var(--line)}
+.proof a:first-child{border-top:0}
+.proof a:hover .hash{color:var(--green)}
+.hash{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--muted)}
+.codes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.limits li{color:var(--muted);margin:8px 0}
+.limits li b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:30px 0 120px;color:var(--muted);font-size:14px;position:relative;z-index:1}
+footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* bottom menu (phones) */
+.dock{display:none}
+@media (max-width:860px){
+  .links{display:none}
+  .hero{grid-template-columns:1fr;gap:36px;padding-top:34px;text-align:left}
+  .grid3,.grid2{grid-template-columns:1fr}
+  section{padding:52px 0}
+  .dock{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;
+    justify-content:space-around;align-items:center;padding:8px;border-radius:20px;background:rgba(11,28,21,.92);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .dock a{text-decoration:none;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px}
+  .dock a.open{background:linear-gradient(135deg,var(--green),var(--green2));color:#04130b;border-radius:14px;padding:10px 16px;font-size:13px}
+  .dock svg{width:20px;height:20px}
+}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div class="wrap">
+  <nav class="top">
+    <a class="logo" href="/"><span class="mark">=</span>Even</a>
+    <div class="links">
+      <a href="#problem">The problem</a><a href="#how">How it works</a><a href="#proof">Proof on Celo</a>
+      <a class="btn primary sm" href="/app">Open the app</a>
+    </div>
+  </nav>
+</div>
+
+<div class="ticker" aria-label="Live rates"><div class="track" id="track"><span class="tick"><span class="dot"></span>Loading live rates from Textile FX…</span></div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Live on Celo mainnet</span>
+      <h1>Agree what the money is <em>worth</em> before you lend it.</h1>
+      <p class="lead">Lend to a friend in dollars, they think in naira. Even fixes the value today, and an agent repays exactly that on the due date, whatever the exchange rate does.</p>
+      <p class="lead" style="margin-top:-6px;color:var(--ink)">Know exactly what you’ll get back, and how its value will be calculated.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/app">Open the app →</a>
+        <a class="btn ghost" href="#proof">See it on Celo</a>
+      </div>
+      <div class="trust">
+        <span>✓ Converts on Textile FX</span><span>✓ Agent under a revocable Altana session key</span><span>✓ Every action tagged onchain</span>
+      </div>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="sbar"><span>9:41</span><span>Celo</span></div>
+        <div class="ptitle"><span class="mark" style="width:24px;height:24px;font-size:14px;border-radius:8px">=</span>Agreement</div>
+        <div class="pcard">
+          <span class="tag">● Measured in naira</span>
+          <div style="margin-top:10px"><small>Agreed value</small></div>
+          <div class="pbig" id="pValue">₦—</div>
+          <small id="pGive">You lend $100.00 today</small>
+        </div>
+        <div class="pcard">
+          <div class="prow"><span>Borrower</span><span>Tunde</span></div>
+          <div class="prow"><span>Due</span><span id="pDue">—</span></div>
+          <div class="prow"><span>Rate today</span><span id="pRate">—</span></div>
+          <div class="prow"><span>Most Tunde could pay</span><span id="pWorst" style="color:var(--gold)">—</span></div>
+        </div>
+        <div class="pcard" style="padding:12px 16px">
+          <small>Repays via</small>
+          <div style="font-weight:800">Textile FX · within his limits</div>
+        </div>
+        <div class="pbtn">Agree</div>
+        <div class="pnav"><span class="on"><i></i>Home</span><span><i></i>Loans</span><span><i></i>New</span><span><i></i>Wallet</span><span><i></i>Activity</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="problem"><div class="wrap">
+  <div class="kicker">The problem</div>
+  <h2>You agreed on the amount. Did you agree on its value?</h2>
+  <p class="sub">Between friends, trust isn’t the problem. Value is. The money changes value while it’s out, and one honest person ends up losing.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="kicker" style="color:var(--muted)">If the naira strengthens to ₦1,400</div>
+      <div class="loss red">Lender loses ₦10,000</div>
+      <p>The $100 repaid is now worth only ₦140,000.</p>
+    </div>
+    <div class="card">
+      <div class="kicker" style="color:var(--muted)">If the naira weakens to ₦1,600</div>
+      <div class="loss red">Borrower loses ₦10,000</div>
+      <p>Someone who earns in naira must find ₦160,000 to buy back $100.</p>
+    </div>
+  </div>
+  <p class="example">Example: $100 lent when $1 = ₦1,500, so it felt like ₦150,000.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="kicker">How Even fixes it</div>
+  <h2>Fix the value. Let the agent do the rest.</h2>
+  <p class="sub">Both people choose what the debt is measured in, dollars or a local currency, before the money moves.</p>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>Agree the value</h3><p>Lend or ask to borrow. Pick dollars or local currency. Both see today’s rate and the most the borrower could ever pay.</p></div>
+    <div class="card"><div class="num">2</div><h3>Give the agent a limited key</h3><p>The borrower grants an Altana session key: only named contracts, a daily spend cap, an expiry. Revocable in one transaction.</p></div>
+    <div class="card"><div class="num">3</div><h3>Repaid on the due date</h3><p>The agent converts on Textile FX if needed and pays the lender exactly the agreed value. Both get a receipt with Celoscan links.</p></div>
+  </div>
+</div></section>
+
+<section id="example"><div class="wrap">
+  <div class="kicker">A worked example</div>
+  <h2>Lend $100 at ₦1,400. What comes back?</h2>
+  <p class="sub">The loan is worth ₦140,000 today. What matters is what you both agreed the debt is measured in.</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">A · Fixed naira value</h3><p style="margin-bottom:10px">Lender always gets ₦140,000. The borrower carries the rate risk.</p>
+      <table style="width:100%;font-size:15px"><tr><th style="text-align:left">Rate</th><th>Borrower pays</th><th>Lender gets</th></tr>
+      <tr><td>₦1,600</td><td>87.50 USD₮</td><td>₦140,000</td></tr><tr><td>₦1,400</td><td>100.00 USD₮</td><td>₦140,000</td></tr><tr><td>₦1,200</td><td>116.67 USD₮</td><td>₦140,000</td></tr></table></div>
+    <div class="card"><h3 style="margin-top:0">B · Fixed dollar value</h3><p style="margin-bottom:10px">Borrower always pays 100 USD₮. The lender carries the rate risk.</p>
+      <table style="width:100%;font-size:15px"><tr><th style="text-align:left">Rate</th><th>Borrower pays</th><th>Lender gets</th></tr>
+      <tr><td>₦1,600</td><td>100 USD₮</td><td>₦160,000</td></tr><tr><td>₦1,400</td><td>100 USD₮</td><td>₦140,000</td></tr><tr><td>₦1,200</td><td>100 USD₮</td><td>₦120,000</td></tr></table></div>
+  </div>
+  <p class="sub" style="margin-top:16px">Even doesn’t lock a rate. It fixes what the debt is measured in, so nobody is surprised on the due date.</p>
+</div></section>
+
+<section id="parts"><div class="wrap">
+  <div class="kicker">One app, two parts</div>
+  <h2>Even Loans and Even Agent.</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Even Loans</h3><p>Lets two people who trust each other agree what a loan is worth in their own currency before the money moves, so it’s repaid at exactly that value, whatever the exchange rate does.</p></div>
+    <div class="card"><h3 style="margin-top:0">Even Agent</h3><p>The repayment agent. It repays on the due date within limits the borrower approves, converting on Textile FX when needed.</p></div>
+  </div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <div class="kicker">Proof, not promises</div>
+  <h2>Already running on Celo mainnet.</h2>
+  <p class="sub">Every action by the agent carries our attribution tag. Click any line to check it on Celoscan.</p>
+  <div class="grid2">
+    <div class="card proof" id="proofList"><p>Loading proof…</p></div>
+    <div class="card">
+      <h3 style="margin-top:0">The agent</h3>
+      <p>An Altana smart wallet with an ERC-8004 agent identity, acting under a session key the borrower controls.</p>
+      <p style="margin-top:14px"><a class="hash" href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783 ↗</a></p>
+      <div class="codes" style="margin-top:14px"><span class="tag">Textile FX</span><span class="tag">Altana</span><span class="tag">ERC-8004</span><span class="tag">ERC-8021 tag</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap grid2">
+  <div>
+    <div class="kicker">Who it’s for</div>
+    <h2>People who save in dollars and live in a local currency.</h2>
+    <p class="sub" style="margin:0">Crypto users in Nigeria lending to friends and family. The same flow works for any currency Textile FX supports on Celo. Naira first, built for any local currency Textile FX supports. We only claim a currency after a real test.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">What Even does, and doesn’t do</h3>
+    <ul class="limits">
+      <li><b>It fixes the value, not trust.</b> Even makes the terms clear; it can’t guarantee someone will repay.</li>
+      <li><b>“Local currency” means a stablecoin on Celo</b>, such as cNGN for naira, not bank money.</li>
+      <li><b>Even doesn’t remove exchange-rate risk.</b> It makes the risk explicit and puts it where you both agreed.</li>
+      <li><b>Same currency for the debt and the payment?</b> No conversion is needed. Even still records the agreed terms and repays on time.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer><div class="wrap row">
+  <div><span class="logo" style="font-size:18px"><span class="mark" style="width:26px;height:26px;font-size:15px">=</span>Even</span>
+    <p style="margin:10px 0 0">Built for Celo “Agents Open for Business”: Stablecoin Corridors and Altana Agent Wallets.</p></div>
+  <div style="text-align:right"><a href="/app">Open the app</a><br>Even Loans · Even Agent<br><span class="mono">tag celo_ebbe2cd69837</span></div>
+</div></footer>
+
+<nav class="dock">
+  <a href="#problem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Problem</a>
+  <a href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>How</a>
+  <a class="open" href="/app">Open app</a>
+  <a href="#proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Proof</a>
+  <a href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>Agent</a>
+</nav>
+
+<script>
+const fmt = (n, sign, dp) => sign + Number(n).toLocaleString("en-NG", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function loadRates() {
+  try {
+    const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    const t = new Date(j.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const items = j.rates.map((x) => `<span class="tick"><span class="dot"></span>USD₮ → ${esc(x.symbol)} <b>$1 = ${fmt(x.perUsd, x.sign + " ", x.perUsd > 100 ? 2 : 4)}</b> ${esc(x.name)}</span>`)
+      .concat([`<span class="tick">Live from Textile FX on Celo · ${t}</span>`]).join("");
+    document.getElementById("track").innerHTML = items + items;
+    const ngn = j.rates.find((x) => x.code === "NGN");
+    if (ngn) {
+      const r0 = ngn.perUsd, value = 100 * r0;
+      document.getElementById("pValue").textContent = fmt(value, "₦", 0);
+      document.getElementById("pRate").textContent = fmt(r0, "₦", 2);
+      document.getElementById("pWorst").textContent = fmt(value / (r0 * 0.9), "$", 2);
+    }
+  } catch (e) {
+    document.getElementById("track").innerHTML = `<span class="tick">Live rates unavailable right now</span>`;
+  }
+}
+async function loadProof() {
+  const el = document.getElementById("proofList");
+  try {
+    const r = await fetch("/api/proof", { cache: "no-store" }); const j = await r.json();
+    if (!j.proof || !j.proof.length) { el.innerHTML = `<p>Proof links appear here once published.</p>`; return; }
+    el.innerHTML = j.proof.map((p) => `<a href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener">
+      <div><div style="font-weight:700">${esc(p.label)}</div><div class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-8)}</div>
+      ${p.codes ? `<div class="codes">${p.codes.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}</div><span>↗</span></a>`).join("");
+  } catch { el.innerHTML = `<p>Proof unavailable right now.</p>`; }
+}
+const due = new Date(); due.setDate(due.getDate() + 30);
+document.getElementById("pDue").textContent = due.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+loadRates(); loadProof(); setInterval(loadRates, 60000);
+</script>
+</body>
+</html>
