@@ -151,6 +151,39 @@ h2{font-weight:700}
   transform:rotate(-14deg);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;color:#1f5a3d}
 .stamp::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid currentColor}
 @media (max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding-top:32px}.slip{transform:rotate(0)}}
+
+/* ===== Calm layout pass ===== */
+h1,h2,h3{text-wrap:balance}
+h1{font-weight:600;font-size:clamp(30px,8.4vw,54px);line-height:1.1;letter-spacing:-.02em;margin:16px 0 14px}
+h2{font-weight:600;font-size:clamp(24px,6.4vw,36px);line-height:1.18;letter-spacing:-.015em;margin:0 0 20px;max-width:22em}
+.card h3{font-weight:600;font-size:18px;letter-spacing:0}
+.logo{font-weight:700;letter-spacing:-.01em}
+.lead{font-size:17px;line-height:1.6;font-weight:400;max-width:34em;color:var(--muted)}
+.sub{font-size:16px;font-weight:400}
+.hero{padding:40px 0 32px;gap:32px}
+.hero .ctas{align-items:center;gap:20px}
+.textlink{color:var(--ink);font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.textlink:hover{text-decoration-color:var(--ink)}
+section{padding:36px 0}
+.card{padding:20px}
+.loss{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:6px 0 0}
+.kicker{font-size:14px;font-weight:500}
+.example{margin:14px 0 0}
+.num{font-weight:600}
+table th{font-weight:600}
+table td{font-weight:400}
+.rc-amt{font-size:38px;font-weight:600;letter-spacing:-.02em}
+.rc-line{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px dotted #b9c2b6}
+.rc-line i{display:none}
+.rc-line b{font-weight:600;text-align:left}
+.rc-line:last-child{border-bottom:0}
+.stamp{font-weight:600}
+@media (min-width:861px){
+  .hero{padding:64px 0 56px;gap:56px}
+  section{padding:64px 0}
+  .loss{font-size:26px}
+  h1{font-size:clamp(40px,4.6vw,54px)}
+}
 </style>
 </head>
 <body>
@@ -173,10 +206,10 @@ h2{font-weight:700}
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span>Live on Celo mainnet</p>
       <h1>Agree on the value before the money moves.</h1>
-      <p class="lead">Money moves. Its value shouldn’t be a mystery. Even Loans records what a loan is worth in your currency. Even Agent coordinates repayment according to your agreement.</p>
+      <p class="lead">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
       <div class="ctas">
         <a class="btn primary" href="/app">Open the app</a>
-        <a class="btn ghost" href="#proof">See it on Celo</a>
+        <a class="textlink" href="#proof">See the proof on Celo</a>
       </div>
     </div>
     <div class="slip" aria-label="Example loan slip">

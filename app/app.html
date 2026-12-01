@@ -265,6 +265,28 @@ body::before{display:none}
 .stamp.ok{color:#1f5a3d} .stamp.wait{color:#9a6b05} .stamp.paid{color:#1f5a3d;background:rgba(201,238,90,.45)}
 @media (max-width:420px){.stamp{width:72px;height:72px;font-size:10.5px}}
 .welcome .slipart{width:260px;transform:rotate(-3deg)}
+
+/* ===== Calm layout pass ===== */
+h1,.q{text-wrap:balance}
+.q{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.015em;margin:4px 0 8px}
+h1{font-weight:600;letter-spacing:-.02em;line-height:1.15}
+label.l{font-weight:500;font-size:14px;margin:16px 0 6px}
+.big{font-weight:600}
+.mid,.stat .n,.loan .amt{font-weight:600}
+.opt .t,.titlebar,.logo{font-weight:600}
+.dock button{font-weight:500}
+.field{min-height:54px;font-family:inherit;font-weight:400}
+.field[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block;font-family:inherit}
+.field[type=date]::-webkit-date-and-time-value{text-align:left;font-family:inherit}
+main{padding-bottom:150px}
+.sticky{bottom:calc(112px + env(safe-area-inset-bottom))}
+@media (min-width:960px){.sticky{bottom:20px}main{padding-bottom:60px}}
+.rc-amt{font-size:36px;font-weight:600;letter-spacing:-.02em}
+.rc-line{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px dotted #b9c2b6}
+.rc-line i{display:none}
+.rc-line b{font-weight:600;text-align:left}
+.rc-line:last-child{border-bottom:0}
+.stamp{font-weight:600}
 </style>
 </head>
 <body>
@@ -451,8 +473,8 @@ function vWelcome() {
   return `${themeBtn("welcome-theme")}<main class="narrow"><div class="welcome">
     <div class="logo" style="justify-content:center;font-size:30px">${mark("width:48px;height:48px;border-radius:13px")}Even</div>
     <div class="slipart">${slipCard({ id: "EV-0001", local: "NGN", unit: "NGN", give: "USD", rcv: "NGN", pay: "USD", amount: 100, rate: 1500, due: plusDays(30), status: "active", role: "lend", otherName: "Tunde" })}</div>
-    <h1 style="text-align:center;font-size:30px">Agree on the value before the money moves.</h1>
-    <p class="muted" style="text-align:center;margin:0 0 10px">Even Loans records the value in your currency. Even Agent coordinates repayment according to your agreement.</p>
+    <h1 style="text-align:center;font-size:28px">Agree on the value before the money moves.</h1>
+    <p class="muted" style="text-align:center;margin:0 0 10px">A loan’s value changes with the exchange rate. Even lets you both agree what it’s worth, in your local currency or in dollars.</p>
     <button class="btn light" onclick="start()">Get started</button>
     <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
     <p class="tiny faint" style="text-align:center">No account. Your Celo wallet is your sign-in.</p>
@@ -538,10 +560,10 @@ function vCreate() {
   } else {
     body = `
       <div class="q">Who is it with, and when is it due?</div>
-      <label class="l">Your name</label><input class="field" id="mn" placeholder="e.g. Chrysolite" value="${esc(f.meName)}" oninput="S.f.meName=this.value">
       <label class="l">${f.role === "lend" ? "Borrower's" : "Lender's"} name</label><input class="field" id="on" placeholder="e.g. Tunde" value="${esc(f.otherName)}" oninput="S.f.otherName=this.value">
       <label class="l">Their Celo wallet</label><input class="field" id="oa" placeholder="0x…" value="${esc(f.other)}" oninput="S.f.other=this.value" autocomplete="off" spellcheck="false">
       <label class="l">Due date</label><input class="field" id="dd" type="date" min="${plusDays(1)}" value="${esc(f.due)}" onchange="S.f.due=this.value">
+      <label class="l">Your name</label><input class="field" id="mn" placeholder="e.g. Chrysolite" value="${esc(f.meName)}" oninput="S.f.meName=this.value">
       <label class="l">What is it for? <span class="faint">(optional)</span></label><input class="field" id="nt" placeholder="e.g. Rent" value="${esc(f.note)}" oninput="S.f.note=this.value">`;
   }
   return `<main class="narrow">${topbar("Create loan slip", S.step > 1 ? "stepBack()" : "tab('home')")}
@@ -737,11 +759,11 @@ function stepNext() {
   const f = S.f, amt = Number(String(f.amount).replace(/,/g, "")), e = (m) => { $("#err").textContent = m; };
   if (S.step === 1) { if (!(amt > 0)) return e("Enter the amount."); if (!rateFor(f.local)) return e("Waiting for the live rate…"); S.step = 2; return render(); }
   if (S.step === 2) { S.step = 3; return render(); }
-  if (!f.meName.trim()) return e("Add your name, so they know who sent the slip.");
   if (!f.otherName.trim()) return e("Add their name.");
   if (!isAddr(f.other)) return e("Enter their Celo wallet: 0x followed by 40 characters.");
   if (S.wallet && f.other.trim().toLowerCase() === S.wallet.toLowerCase()) return e("Their wallet can't be your own.");
   if (!f.due) return e("Pick a due date.");
+  if (!f.meName.trim()) return e("Add your name, so they know who sent the slip.");
   if (!S.wallet) return e("Connect your wallet first (top right), so the slip records your address.");
   flag("even.name", f.meName.trim());
   S.cur = { ...f, amount: amt, other: f.other.trim(), otherName: f.otherName.trim(), id: newId(), rate: rateFor(f.local), me: S.wallet, status: "waiting", createdAt: new Date().toISOString() };
