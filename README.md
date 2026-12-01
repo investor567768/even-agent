@@ -1,8 +1,12 @@
-# Even
+# Even Loans
 
 **Agree what the money is worth before you lend it.**
 
-Even is an app on Celo where two people agree what a loan is worth before the money moves, and an agent repays it at exactly that value, whatever the exchange rate does in between.
+Even Loans lets two people who trust each other agree what a loan is worth in their own currency before the money moves, so it's repaid at exactly that value, whatever the exchange rate does.
+
+**Even Agent** is the repayment agent. On the due date it repays the agreed value within limits the borrower approves, converting on Textile FX when needed.
+
+Both live in one app, **Even**, on Celo.
 
 > Status: work in progress for the Celo "Agents Open for Business" hackathon. Nothing below is claimed as working until it is linked to a mainnet transaction.
 
@@ -10,51 +14,81 @@ Even is an app on Celo where two people agree what a loan is worth before the mo
 
 Lending to a friend or family member has no trust problem. You know they will pay you back.
 
-The problem is that the money changes value while it is out. USD₮ is stable, but its value in local currency is not. The naira, rupiah, pesos and real all move against it, some of them sharply.
+The problem is that the money changes value while it is out. USD₮ is stable, but its value in local currency is not. The naira, rupiah, peso and real all move against it, some of them sharply.
 
 You lend 100 USD₮ when the rate is ₦1,500, so it feels like ₦150,000. Nobody says whether the debt is "100 dollars" or "₦150,000". At repayment:
 
 - If the rate falls to ₦1,400, the 100 USD₮ repaid is worth only ₦140,000. The lender loses ₦10,000.
 - If the rate rises to ₦1,600, a borrower who earns in naira must pay ₦160,000 to buy back 100 USD₮. The borrower loses ₦10,000.
 
-It also happens the other way. A lender who saves in dollars lends ₦150,000 when it equals $100. Repaid ₦150,000 after the rate rises to ₦1,600, it is worth $93.75.
+Both people acted honestly, and one of them still feels cheated.
 
-Both people acted honestly, and one of them still feels cheated. Nobody asks "pay back what?" when a friend is short of cash. The first question is always "when will you pay me back?"
+## How Even Loans fixes it
 
-## What Even is, and is not
+Even Loans does not lock an exchange rate. Before the money moves, both people choose **what the debt is measured in**:
 
-Even is **not** a trust product. It does not hold collateral, score borrowers or protect against someone not paying. It is built for people who already trust each other.
+- **Fixed local-currency value:** the lender always gets the same amount of local currency. The borrower carries the exchange-rate risk.
+- **Fixed dollar value:** the borrower always pays the same number of dollars. The lender carries the exchange-rate risk.
 
-Even fixes **what the debt is worth**. Before the money moves, both people choose what the debt is measured in: dollars, or local currency. On the due date, the agent repays exactly that value, converting on Textile FX when needed.
+Today's rate only works out the agreed value. Repayment uses the live Textile FX rate on the due date.
+
+### Worked example: lend $100 at ₦1,400 (₦140,000 today)
+
+| Rate on due date | A. Fixed naira value: borrower pays | A. Lender gets | B. Fixed dollar value: borrower pays | B. Lender gets |
+|---|---|---|---|---|
+| ₦1,600 | 87.50 USD₮ | ₦140,000 | 100 USD₮ | ₦160,000 |
+| ₦1,400 | 100.00 USD₮ | ₦140,000 | 100 USD₮ | ₦140,000 |
+| ₦1,200 | 116.67 USD₮ | ₦140,000 | 100 USD₮ | ₦120,000 |
+
+The lender chooses what they **receive** (USD₮ or the local stablecoin). The borrower pays with whichever stablecoin they hold. If the two differ, Even Agent converts on Textile FX (fee about 0.02%).
 
 ## How it works
 
-1. The lender creates an agreement: amount, due date, and what the debt is measured in.
-2. The borrower confirms, and sees the maximum they could pay in the worst case.
-3. The borrower grants the agent a limited permission (an Altana session key). Onchain, it is limited to named contracts and methods (USD₮ and cNGN transfers and approvals, and the Textile FX contract), a spend cap per token per day, and an expiry. The borrower can revoke it in one transaction.
-4. On the due date, the agent converts on Textile FX and pays the lender exactly the agreed value.
-5. Both receive a receipt with the Celoscan links.
+1. **Even Loans:** one person creates a loan slip: amount, local currency, what the debt is measured in, what the lender receives, what the borrower pays with, and the due date.
+2. The other person opens the link and confirms. Both see the most the borrower could pay if the rate moves 10% the wrong way.
+3. **Even Agent:** the borrower grants the agent a limited permission (an Altana session key). Onchain, it is limited to named contracts and methods (USD₮ and cNGN transfers and approvals, and the Textile FX contract), a spend cap per token per day, and an expiry. The borrower can revoke it in one transaction.
+4. On the due date, Even Agent converts on Textile FX if needed and pays the lender exactly the agreed value.
+5. Every agent transaction carries Even's attribution tag, with Celoscan links for both people.
 
-The agent never decides anything on its own. It carries out only what both people agreed: paying only the agreed lender is enforced by Even's own logic, and the onchain permission above bounds the worst case.
+The agent never decides anything on its own. It carries out only what both people agreed. Paying only the agreed lender is enforced by Even's own logic, and the onchain permission above bounds the worst case.
 
-## An app, not a paper slip
+## Already running on Celo mainnet
 
-Even is an app you use on your phone, with your Celo wallet: create an agreement, both confirm, repay on the due date, and keep the receipt with its onchain proof.
+- Even Agent's wallet (an Altana EIP-7702 wallet) with an ERC-8004 identity: `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`
+- A session key granted to the agent, limited as described above.
+- A tagged payment sent by the agent under its session key.
+- A tagged Textile FX conversion, USD₮ to cNGN, sent by the agent under its session key.
+
+The transaction links will be listed in [SUBMISSION.md](SUBMISSION.md), copied from the agent's saved evidence files rather than typed by hand.
+
+## Currencies
+
+Naira first, built for any local currency Textile FX supports on Celo (for example IDRX for the Indonesian rupiah, and wARS and wBRL for the Argentine peso and Brazilian real). We only claim a currency after a real test. So far, only **USD₮ to cNGN** has been tested by Even.
 
 ## Who it is for
 
-Crypto users in Nigeria who save in dollars but live in naira, and lend to friends and family. Textile FX also supports the Indonesian rupiah (IDRX) and the Argentine peso, Brazilian real, Mexican peso and Colombian peso (Ripio wFIAT), so the same flow can work in those currencies. Naira is the first we prove.
+People who save in dollars but live in a local currency, and lend to friends and family. Crypto users in Nigeria first.
 
 Named user: _to be added_.
 
+## Run it
+
+Needs Node.js 18 or later. No packages to install.
+
+```
+node app/server.mjs
+```
+
+Then open `http://localhost:3000` for the landing page and `http://localhost:3000/app` for the app.
+
 ## Honest limits
 
-- It settles the argument about value; it does not stop someone from defaulting.
-- "Naira" in Even means cNGN, the naira stablecoin on Celo, not bank naira. A loan sent by bank transfer can be recorded but not settled by the agent.
-- A naira loan repaid in naira, between two people who both think in naira, has no exchange-rate gap. Even adds nothing there.
-- Only currencies tested with a real loan are claimed as working.
-- Altana's session permission cannot pin a recipient address. The agreed lender is enforced by Even's own logic. The onchain spend cap and expiry are what limit the damage if the agent were misused.
-- _To be completed as we build._
+- It fixes the value, not trust. It does not stop someone from defaulting, and it holds no collateral.
+- Even doesn't remove exchange-rate risk. It makes the risk explicit and puts it where both people agreed.
+- "Local currency" means a stablecoin on Celo (such as cNGN), not bank money. A loan sent by bank transfer can be recorded but not settled by the agent.
+- A loan measured, paid and received in the same currency has no exchange-rate gap. Even still records the terms and repays on time.
+- Loan slips are currently stored in the browser and in share links, not onchain.
+- Altana's session permission cannot pin a recipient address. The agreed lender is enforced by Even's own logic; the onchain spend cap and expiry limit the damage if the agent were misused.
 
 ## Tracks
 
