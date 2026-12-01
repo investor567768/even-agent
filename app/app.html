@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eef1ea">
 <title>Even</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
 try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
@@ -178,7 +178,7 @@ td:last-child{text-align:right;font-weight:800}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
 .empty{text-align:center;padding:28px 18px}
 .empty .ic{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:var(--card2);color:var(--green)}
-.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.hash{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;padding:6px 0}
 .cchips{display:flex;flex-wrap:wrap;gap:8px}
 .cchip{padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--muted)}
@@ -201,7 +201,7 @@ table td:not(:first-child){text-align:right;font-weight:800}
   --green:#c9ee5a; --green2:#c9ee5a; --gold:#e6c15a; --red:#f08a76; --blue:#c9ee5a; --mint:#24412f; --lime:#c9ee5a; --serial:#b83a26;
   --onp:#13211a; --glass:#182a21; --side:#182a21; --soft:#24382d; --glowc:transparent; --paper:#f7f8f2; --paperInk:#1d2420; --rule:#e3e8df;
 }
-html,body{font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
+html,body{font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
 body::before{display:none}
 .big,.mid,.amt,.q,h1{letter-spacing:-.02em}
 .big{font-weight:700} .mid,.stat .n,.loan .amt,.q{font-weight:700}
@@ -297,7 +297,7 @@ h1{font-size:27px}
 .titlebar{font-size:17px}
 .btn{font-size:16px}
 .toast{font-size:14px;font-weight:400!important;padding:10px 16px;border-radius:12px;max-width:80vw;line-height:1.4;text-align:center}
-#oa{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:-.01em}
+#oa{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:-.01em}
 main{padding-bottom:140px}
 /* navigation */
 .dock{padding:6px 8px;border-radius:20px;box-shadow:none;border:1px solid var(--line);background:var(--card);backdrop-filter:none}
@@ -312,7 +312,7 @@ main{padding-bottom:140px}
 .slip{padding:28px 22px 26px}
 .slip::after{display:block;content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;
   background:radial-gradient(circle at 6px 6px,var(--bg) 4px,transparent 4.5px) 0 0/14px 12px repeat-x}
-.serial{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
+.serial{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
 .rc-amt{font-size:34px;letter-spacing:-.02em;margin:18px 0 4px}
 .rc-sub{font-size:12.5px;line-height:1.45}
 .rc-perf{position:relative;margin:18px -22px 4px;border-top:1.5px dashed #b9c2b6;height:0}
@@ -321,8 +321,54 @@ main{padding-bottom:140px}
 .rc-lines{margin-top:6px}
 .rc-line{padding:8px 0;font-size:13.5px}
 .rc-line:nth-child(n+5) span:first-child,.rc-line:nth-child(n+5) b{font-size:12px}
-.rc-line:nth-child(n+5) b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400!important}
+.rc-line:nth-child(n+5) b{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400!important}
 .rc-sign{margin-top:12px}
+
+/* ===== Geist type scale and the create form ===== */
+html,body{font-size:15px;line-height:1.55}
+.q{font-size:21px!important;line-height:1.28;margin:2px 0 4px}
+h1{font-size:26px}
+.big{font-size:30px} .mid{font-size:20px}
+.small{font-size:13px} .tiny{font-size:12px}
+label.l{font-size:13px;margin:14px 0 6px;color:var(--muted)}
+.field{min-height:46px;height:46px;padding:0 14px;border-radius:12px;font-size:15px}
+.btn{min-height:48px;padding:12px 20px;font-size:15px}
+.chip{font-size:12.5px;padding:8px 12px}
+.iconbtn{width:38px;height:38px;border-radius:999px;flex:none}
+.iconbtn svg{width:18px;height:18px}
+.themebtn{width:38px;height:38px;border-radius:999px;font-size:15px}
+.top{padding:12px 0 6px}
+.titlebar{font-size:16px;min-width:0;gap:10px}
+.titlebar .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{text-decoration:none;font-size:17px}
+.mark{background:#1f5a3d!important}
+.logo .mark{width:28px;height:28px;border-radius:8px}
+.stepl{font-size:12px;color:var(--muted);margin:4px 0 6px}
+.steps{margin:0 0 16px;gap:6px}
+.steps i{height:3px}
+.opt{padding:14px;border-radius:14px}
+.opt .t{font-size:15px} .opt .s{font-size:12.5px}
+.amountbox{border-radius:14px}
+.amountbox input{font-size:30px}
+.tok button{font-size:13px}
+.cchip{font-size:13px;border-radius:999px;padding:8px 14px}
+.info{font-size:13px;border-radius:12px;padding:12px 14px}
+.err{font-size:13px}
+.card,.loan{border-radius:14px}
+main.create{padding-bottom:28px}
+.sticky.free{bottom:calc(12px + env(safe-area-inset-bottom))}
+.walletwarn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted);margin:0 0 12px}
+.mini{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:999px;background:var(--green);color:var(--onp);font-size:13px;flex:none}
+.fieldwrap{position:relative}
+.fieldwrap .paste{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:34px;padding:0 14px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#oa{padding-right:84px}
+.okline{font-size:12px;color:var(--green);min-height:0;margin-top:4px}
+.okline:empty{display:none}
+.duechips{display:flex;gap:6px;flex-wrap:wrap}
+.dchip{height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink)}
+.dchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.addnote{margin-top:14px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
+:root[data-theme="dark"]{--bg:#161714;--bg2:#1d1e1a;--card:#1f201c;--card2:#1f201c;--line:#2e2f2a;--ink:#ecebe6;--muted:#a3a39b;--faint:#77776f;--glass:#1f201c;--side:#1b1c18;--soft:#262722;--mint:#2a3320;--onp:#161714}
 </style>
 </head>
 <body>
@@ -432,7 +478,7 @@ async function loadProof() {
   render();
 }
 async function connect() {
-  if (!window.ethereum) { toast("No wallet found. Open Even in MiniPay or a browser with a Celo wallet."); return; }
+  if (!window.ethereum) { toast("No wallet found. Open Even in MiniPay or a wallet browser."); return; }
   try {
     const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
     S.wallet = a; S.chain = await window.ethereum.request({ method: "eth_chainId" });
@@ -473,7 +519,7 @@ function toggleTheme() {
   const n = curTheme() === "light" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", n);
   try { localStorage.setItem("even.theme", n); } catch {}
-  const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = n === "light" ? "#eef1ea" : "#13211a";
+  const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = n === "light" ? "#eef1ea" : "#161714";
   render();
 }
 
@@ -484,8 +530,8 @@ function walletChip() {
   return `<span class="chip"><span class="d"></span>${short(S.wallet)}</span>`;
 }
 function topbar(title, backTo) {
-  if (title) return `<div class="top"><div class="titlebar">${backTo ? `<button class="iconbtn" onclick="${backTo}">${I.back}</button>` : ""}${esc(title)}</div><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
-  return `<div class="top"><div class="logo">${mark()}Even</div><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
+  if (title) return `<div class="top"><div class="titlebar">${backTo ? `<button class="iconbtn" onclick="${backTo}" aria-label="Back">${I.back}</button>` : ""}<span class="tt">${esc(title)}</span></div><div class="topr">${S.wallet ? walletChip() : `<button class="iconbtn" onclick="connect()" aria-label="Connect wallet">${I.wallet}</button>`}${themeBtn()}</div></div>`;
+  return `<div class="top"><a class="logo" href="/" aria-label="Even home">${mark()}Even</a><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
 }
 function loanCard(a, i) {
   const t = terms(a, rateFor(a.local) || a.rate), d = daysTo(a.due);
@@ -507,8 +553,8 @@ function ratesRow() {
 // ---------------- views ----------------
 function vWelcome() {
   return `${themeBtn("welcome-theme")}<main class="narrow"><div class="welcome">
-    <div class="logo" style="justify-content:center;font-size:30px">${mark("width:48px;height:48px;border-radius:13px")}Even</div>
-    <h1 style="text-align:center;font-size:27px;margin-top:6px">Agree on the value before the money moves.</h1>
+    <a class="logo" href="/" aria-label="Even home" style="justify-content:center;font-size:24px">${mark("width:40px;height:40px;border-radius:11px")}Even</a>
+    <h1 style="text-align:center;font-size:26px;margin-top:6px">Agree on the value before the money moves.</h1>
     <p class="muted" style="text-align:center;margin:0 0 10px">A loan’s value changes with the exchange rate. Even lets you both agree what it’s worth, in your local currency or in dollars.</p>
     <button class="btn light" onclick="start()">Get started</button>
     <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
@@ -565,7 +611,7 @@ function tokPick(key, f) {
 }
 function vCreate() {
   const f = S.f, r = rateFor(f.local), amt = Number(String(f.amount).replace(/,/g, "")) || 0, lc = TOK[f.local];
-  const steps = `<div class="steps"><i class="on"></i><i class="${S.step >= 2 ? "on" : ""}"></i><i class="${S.step >= 3 ? "on" : ""}"></i></div>`;
+  const steps = `<div class="stepl">Step ${S.step} of 3</div><div class="steps"><i class="on"></i><i class="${S.step >= 2 ? "on" : ""}"></i><i class="${S.step >= 3 ? "on" : ""}"></i></div>`;
   let body = "";
   if (S.step === 1) {
     const chips = availLocals().map((c) => `<button class="cchip ${f.local === c ? "on" : ""}" onclick="setF('local','${c}')">${esc(TOK[c].word)}${TOK[c].proven ? ' <span class="ok">✓ tested</span>' : ""}</button>`).join("");
@@ -593,17 +639,27 @@ function vCreate() {
       <label class="l">Borrower pays with</label>${tokPick("pay", f)}
       <div class="info">${I.shield}<span>${val ? `${f.role === "lend" ? "You're" : "The lender is"} owed <b style="color:var(--ink)">${money(val, f.unit)}</b> in value. ` : ""}${f.pay !== f.rcv ? `The borrower pays in ${esc(sym(f.pay))}; the agent converts to ${esc(sym(f.rcv))} on Textile FX at the due-date rate (fee about 0.02%).` : `Paid in ${esc(sym(f.pay))}, so no conversion is needed.`}</span></div>`;
   } else {
+    const dues = [[7, "1 week"], [14, "2 weeks"], [30, "1 month"]];
+    const preset = dues.some(([d]) => plusDays(d) === f.due);
+    const picking = S.pickDate || !preset;
+    const okAddr = isAddr(f.other);
     body = `
+      ${S.wallet ? "" : `<div class="walletwarn"><span>Connect your wallet to send this slip.</span><button class="mini" onclick="connect()">Connect</button></div>`}
       <div class="q">Who is it with, and when is it due?</div>
-      <label class="l">${f.role === "lend" ? "Borrower's" : "Lender's"} name</label><input class="field" id="on" placeholder="e.g. Tunde" value="${esc(f.otherName)}" oninput="S.f.otherName=this.value">
-      <label class="l">Their Celo wallet</label><input class="field" id="oa" placeholder="0x…" value="${esc(f.other)}" oninput="S.f.other=this.value" autocomplete="off" spellcheck="false">
-      <label class="l">Due date</label><input class="field" id="dd" type="date" min="${plusDays(1)}" value="${esc(f.due)}" onchange="S.f.due=this.value">
-      <label class="l">Your name</label><input class="field" id="mn" placeholder="e.g. Chrysolite" value="${esc(f.meName)}" oninput="S.f.meName=this.value">
-      <label class="l">What is it for? <span class="faint">(optional)</span></label><input class="field" id="nt" placeholder="e.g. Rent" value="${esc(f.note)}" oninput="S.f.note=this.value">`;
+      <label class="l" for="on">${f.role === "lend" ? "Borrower's" : "Lender's"} name</label><input class="field" id="on" placeholder="e.g. Tunde" value="${esc(f.otherName)}" oninput="S.f.otherName=this.value">
+      <label class="l" for="oa">Their Celo wallet</label>
+      <div class="fieldwrap"><input class="field" id="oa" placeholder="0x…" value="${esc(f.other)}" oninput="S.f.other=this.value;addrHint()" autocomplete="off" spellcheck="false"><button class="paste" type="button" onclick="pasteAddr()">Paste</button></div>
+      <div class="okline" id="oaok">${okAddr ? "✓ " + esc(short(f.other.trim())) : ""}</div>
+      <label class="l">Due</label>
+      <div class="duechips">${dues.map(([d, l]) => `<button type="button" class="dchip ${!S.pickDate && plusDays(d) === f.due ? "on" : ""}" onclick="setDue(${d})">${l}</button>`).join("")}<button type="button" class="dchip ${picking ? "on" : ""}" onclick="S.pickDate=true;render()">${picking ? nice(f.due) : "Pick date"}</button></div>
+      ${picking ? `<input class="field" style="margin-top:8px" id="dd" type="date" min="${plusDays(1)}" value="${esc(f.due)}" onchange="S.f.due=this.value;render()" aria-label="Due date">` : ""}
+      <label class="l" for="mn">Your name</label><input class="field" id="mn" placeholder="e.g. Chrysolite" value="${esc(f.meName)}" oninput="S.f.meName=this.value">
+      ${S.showNote || f.note ? `<label class="l" for="nt">What is it for? <span class="faint">(optional)</span></label><input class="field" id="nt" placeholder="e.g. Rent" value="${esc(f.note)}" oninput="S.f.note=this.value">`
+        : `<button type="button" class="addnote" onclick="S.showNote=true;render()">+ Add a note (optional)</button>`}`;
   }
-  return `<main class="narrow">${topbar("Create loan slip", S.step > 1 ? "stepBack()" : "tab('home')")}
+  return `<main class="narrow create">${topbar("New loan slip", S.step > 1 ? "stepBack()" : "tab('home')")}
     ${steps}${body}<div class="err" id="err"></div>
-    <div class="sticky"><button class="btn" onclick="stepNext()">${S.step < 3 ? "Continue" : "Review slip"}</button></div>
+    <div class="sticky free"><button class="btn" onclick="stepNext()">${S.step < 3 ? "Continue" : "Review slip"}</button></div>
   </main>`;
 }
 function eqHtml() {
@@ -770,20 +826,20 @@ function vWallet() {
 // ---------------- navigation & actions ----------------
 function nav() {
   const items = [["home", "Home", I.home], ["loans", "Loans", I.loans], ["agent", "Agent", I.agent], ["wallet", "Wallet", I.wallet]];
-  const side = `<aside class="side"><div class="logo">${mark()}Even</div>
+  const side = `<aside class="side"><a class="logo" href="/" aria-label="Even home">${mark()}Even</a>
     ${items.map(([k, l, i2]) => `<button class="navi ${S.tab === k ? "on" : ""}" onclick="tab('${k}')">${i2}${l}</button>`).join("")}
     <button class="btn newbtn" onclick="newLoan()">${I.plus} New loan slip</button>
     <div class="foot">Even Loans · Even Agent<br>Celo · Textile FX · Altana</div></aside>`;
   const dk = (k, l, i2) => `<button class="${S.tab === k ? "on" : ""}" onclick="tab('${k}')">${i2}${l}</button>`;
   const dock = `<nav class="dock">${dk("home", "Home", I.home)}${dk("loans", "Loans", I.loans)}<button class="plus" onclick="newLoan()" aria-label="New loan slip">${I.plus}</button>${dk("agent", "Agent", I.agent)}${dk("wallet", "Wallet", I.wallet)}</nav>`;
-  return side + dock;
+  return side + (S.view === "create" ? "" : dock);
 }
 function tab(t) { S.tab = t; S.view = t; render(); scrollTo(0, 0); }
 function start() { flag("even.welcomed", "1"); tab("home"); }
 function newLoan() {
   const l = prefLocal();
   S.f = { role: "lend", amount: "", local: l, give: "USD", unit: l, rcv: "USD", pay: "USD", otherName: "", other: "", due: plusDays(30), note: "", meName: flag("even.name") || "" };
-  S.step = 1; S.tab = "new"; S.view = "create"; render(); scrollTo(0, 0);
+  S.step = 1; S.tab = "new"; S.view = "create"; S.pickDate = false; S.showNote = false; render(); scrollTo(0, 0);
 }
 function setF(k, v) {
   const f = S.f;
@@ -793,6 +849,12 @@ function setF(k, v) {
   render();
 }
 function stepBack() { S.step--; render(); }
+function setDue(d) { S.f.due = plusDays(d); S.pickDate = false; render(); }
+function addrHint() { const el = $("#oaok"); if (el) el.textContent = isAddr(S.f.other) ? "✓ " + short(S.f.other.trim()) : ""; }
+async function pasteAddr() {
+  try { const t = (await navigator.clipboard.readText()).trim(); if (!t) return toast("Nothing to paste"); S.f.other = t; render(); if (!isAddr(t)) toast("That doesn't look like a Celo wallet address"); }
+  catch { toast("Paste blocked. Long-press the field to paste."); }
+}
 function stepNext() {
   const f = S.f, amt = Number(String(f.amount).replace(/,/g, "")), e = (m) => { $("#err").textContent = m; };
   if (S.step === 1) { if (!(amt > 0)) return e("Enter the amount."); if (!rateFor(f.local)) return e("Waiting for the live rate…"); S.step = 2; return render(); }

@@ -7,122 +7,141 @@
 <title>Even</title>
 <meta name="description" content="Agree on the value before the money moves. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
 document.documentElement.classList.add("js");
 try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
 <style>
+/* Even: one type scale (13 / 15 / 22 / 32-48), one spacing scale (8 / 12 / 16 / 24 / 40), one left edge */
 :root,:root[data-theme="light"]{
-  --bg:#eef1ea; --ink:#1d2420; --muted:#5b6660; --line:#cdd5ca; --green:#1f5a3d; --onp:#fbfcf8; --red:#b83a26;
+  --bg:#eef1ea; --ink:#1d2420; --muted:#626d66; --faint:#8a948e; --line:#d3dbd0; --green:#1f5a3d; --onp:#fbfcf8; --up:#1f5a3d; --down:#b83a26;
 }
 :root[data-theme="dark"]{
-  --bg:#13211a; --ink:#e9efe9; --muted:#a3b2a9; --line:#2c4236; --green:#c9ee5a; --onp:#13211a; --red:#f08a76;
+  --bg:#161714; --ink:#ecebe6; --muted:#a3a39b; --faint:#77776f; --line:#2c2d28; --green:#c9ee5a; --onp:#161714; --up:#c9ee5a; --down:#f08a76;
 }
 *{box-sizing:border-box}
 html{overflow-x:hidden;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 h1,h2,h3{font-weight:500;text-wrap:balance;margin:0}
 p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
 
-/* scroll reveal: content is always visible without JavaScript */
-.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+/* scroll reveal: everything is visible without JavaScript, and for people who turn motion off */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .js .rv.in{opacity:1;transform:none}
 .js .rule{transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rule.in{transform:scaleX(1)}
-@media (prefers-reduced-motion:reduce){
-  .js .rv,.js .rule{opacity:1;transform:none;transition:none}
-  html{scroll-behavior:auto}
-}
+@media (prefers-reduced-motion:reduce){.js .rv,.js .rule{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 /* nav */
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:500;font-size:20px;text-decoration:none}
-.mark{width:30px;height:30px;border-radius:8px;background:#1f5a3d;display:grid;place-items:center}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:17px;text-decoration:none;letter-spacing:-.01em}
+.mark{width:26px;height:26px;border-radius:7px;background:#1f5a3d;display:grid;place-items:center;flex:none}
 .mark svg{width:100%;height:100%}
-.navr{display:flex;align-items:center;gap:22px}
-.navr a{text-decoration:none;font-size:15px;color:var(--muted)}
+.navr{display:flex;align-items:center;gap:24px}
+.navr a{text-decoration:none;font-size:14px;color:var(--muted)}
 .navr a:hover{color:var(--ink)}
-.theme{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center}
+.theme{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;cursor:pointer;padding:0;display:grid;place-items:center}
 @media (max-width:760px){.navr .lnk{display:none}}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:999px;background:var(--green);color:var(--onp);font:500 16px "Sora",system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
-.textlink{font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;background:var(--green);color:var(--onp);font:500 15px "Geist",system-ui,sans-serif;text-decoration:none}
+.textlink{font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
 .textlink:hover{text-decoration-color:var(--ink)}
-:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding:36px 0 44px}
-h1{font-size:clamp(30px,8.4vw,46px);line-height:1.12;letter-spacing:-.02em}
-.lead{margin-top:16px;font-size:17px;color:var(--muted);max-width:32em}
-.ctas{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
-@media (min-width:900px){
-  .hero{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:64px;align-items:center;padding:64px 0}
-  h1{font-size:46px}
-}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding:32px 0 40px}
+h1{font-size:32px;line-height:1.12;letter-spacing:-.025em}
+.lead{margin-top:14px;font-size:15px;color:var(--muted);max-width:31em}
+.ctas{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:22px}
 
 /* demo */
-.demo{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);padding:18px 0 20px}
-.demo .hd{font-size:14px;color:var(--muted)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
-.chip{font:400 14px "Sora",system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.demo{border-top:1px solid var(--ink);padding-top:16px}
+.demo .hd{font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.chip{font:400 13px "Geist",system-ui,sans-serif;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;font-size:15px}
-.row b{font-weight:500}
-.slider{margin:14px 0 4px}
-.slider label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);margin-bottom:8px}
-.slider label b{color:var(--ink);font-weight:500;text-align:right}
-input[type=range]{width:100%;accent-color:var(--green);margin:0}
-.cols{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--line)}
-.col{padding:14px 14px 4px 0}
-.col+.col{padding:14px 0 4px 16px;border-left:1px solid var(--line)}
-.col h3{font-size:14px;color:var(--muted);margin-bottom:6px}
-.col .r{display:flex;flex-direction:column;margin-bottom:10px}
-.col .r span{font-size:13px;color:var(--muted)}
-.col .r b{font-weight:500;font-size:19px;letter-spacing:-.01em}
-.note{font-size:13px;color:var(--muted);margin-top:10px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-weight:500}
+.kv em{font-style:normal;font-size:13px;color:var(--muted);margin-left:8px}
+.rng{padding:10px 0 4px}
+input[type=range]{width:100%;accent-color:var(--green);margin:0;display:block}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border-top:1px solid var(--line)}
+.col{padding:14px 14px 0 0}
+.col+.col{padding:14px 0 0 14px;border-left:1px solid var(--line)}
+.col h3{font-size:13px;color:var(--muted);font-weight:400;margin-bottom:10px}
+.col .r{margin-bottom:10px}
+.col .r span{display:block;font-size:12px;color:var(--muted)}
+.col .r b{display:block;font-weight:500;font-size:18px;letter-spacing:-.01em;line-height:1.3}
+.col .r i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.col .r i.up{color:var(--up)} .col .r i.down{color:var(--down)}
+.verdict{font-size:13px;line-height:1.45;padding-top:10px;border-top:1px dashed var(--line);margin-top:4px}
+.verdict span{display:block;color:var(--muted)}
+.note{font-size:12px;color:var(--faint);margin-top:14px}
 
 /* sections */
-section{padding:40px 0 36px;position:relative}
-section>.rule{position:absolute;top:0;left:0;right:0;height:1px;background:var(--line);max-width:1000px;margin:0 auto}
-h2{font-size:clamp(23px,6vw,32px);line-height:1.2;letter-spacing:-.015em;margin-bottom:18px;max-width:20em}
-.two{display:grid;grid-template-columns:1fr;gap:20px}
-.big{font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--red)}
+section{padding:28px 0;position:relative}
+.split>:first-child{margin-bottom:16px}
+section>.rule{position:absolute;top:0;left:20px;right:20px;height:1px;background:var(--line);max-width:1000px;margin:0 auto}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin-bottom:14px;max-width:22em}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+.loss span{display:block;font-size:13px;color:var(--muted)}
+.loss b{display:block;font-weight:500;font-size:18px;color:var(--down)}
 .steps{list-style:none;margin:0;padding:0}
-.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .steps li:first-child{border-top:0;padding-top:0}
-.steps .n{color:var(--muted);font-size:14px;padding-top:3px}
-.steps h3{font-size:18px}
-.steps p{color:var(--muted);margin-top:2px}
-.proof a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;padding:14px 0;border-top:1px solid var(--line)}
-.proof a:first-child{border-top:0;padding-top:0}
-.proof .t{font-weight:500}
-.hash{font:400 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.steps .n{color:var(--faint);font-size:13px;padding-top:1px}
+.steps h3{font-size:15px}
+.steps p{color:var(--muted);font-size:14px}
+.ledger{border-top:1px solid var(--line)}
+.ledger a,.ledger .row{display:grid;grid-template-columns:6.8em minmax(0,1fr) auto 14px;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:14px}
+.ledger a:hover .h{color:var(--ink)}
+.ledger .k{color:var(--muted)}
+.ledger .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger .h{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.ledger .ar{color:var(--faint);font-size:12px}
 .limits{margin:0;padding:0;list-style:none}
-.limits li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted)}
+.limits li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .limits li:first-child{border-top:0;padding-top:0}
 .limits b{color:var(--ink);font-weight:500}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
-footer .row2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:32px 0 28px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px}
+.fgrid .about{grid-column:1/-1}
+.fgrid .about p{color:var(--muted);margin-top:10px;max-width:24em}
+.fgrid h4{font-weight:400;font-size:13px;color:var(--faint);margin:0 0 10px}
+.fgrid a{display:block;text-decoration:none;padding:3px 0}
+.fgrid a:hover{color:var(--muted)}
+.fgrid a.logo{display:inline-flex;padding:0}
+.fbase{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;color:var(--faint);font-size:12px}
+
 @media (min-width:900px){
-  section{padding:56px 0 52px}
-  .two{grid-template-columns:1fr 1fr;gap:56px}
-  .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
-  .split h2{margin-bottom:0}
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:72px;align-items:center;padding:64px 0 60px}
+  h1{font-size:48px}
+  .lead{font-size:16px}
+  section{padding:56px 0}
+  h2{font-size:28px}
+  .two{grid-template-columns:1fr 1fr;gap:48px}
+  .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+  .split h2{margin-bottom:8px}
+  .split>:first-child{margin-bottom:0}
+  .fgrid{grid-template-columns:1.6fr 1fr 1fr}
+  .fgrid .about{grid-column:auto}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="/"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
+    <a class="logo" href="/" aria-label="Even home"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
     <div class="navr">
       <a class="lnk" href="#how">How it works</a><a class="lnk" href="#proof">Proof on Celo</a><a class="lnk" href="/app">Open the app</a>
       <button class="theme" id="theme" type="button" aria-label="Switch between dark and light mode"></button>
@@ -132,25 +151,28 @@ footer .row2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="hero">
     <div>
       <h1 class="rv">Agree on the value before the money moves.</h1>
-      <p class="lead rv" style="--d:.1s">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
-      <div class="ctas rv" style="--d:.2s"><a class="btn" href="/app">Open the app</a><a class="textlink" href="#proof">See the proof on Celo</a></div>
+      <p class="lead rv" style="--d:.08s">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
+      <div class="ctas rv" style="--d:.16s"><a class="btn" href="/app">Open the app</a><a class="textlink" href="#proof">See the proof on Celo</a></div>
     </div>
 
-    <div class="demo rv" style="--d:.3s" id="demo" aria-label="Try the exchange rate">
-      <div class="hd">Try it: a $100 loan, then the rate moves.</div>
+    <div class="demo rv" style="--d:.24s" id="demo" aria-label="Exchange rate example">
+      <p class="hd">You lend $100 today. Drag to change the rate on the due date.</p>
       <div class="chips" id="chips" role="group" aria-label="Currency"></div>
-      <div class="row"><span class="muted">Rate when lent</span><b id="r0">…</b></div>
-      <div class="slider">
-        <label for="mv"><span>Rate on the due date</span><b id="r1">…</b></label>
-        <input id="mv" type="range" min="-20" max="20" step="1" value="10">
+      <div class="kv"><span>Agreed today</span><b id="agreed">…</b></div>
+      <div class="kv"><span>Rate on the due date</span><b><span id="r1">…</span><em id="pct"></em></b></div>
+      <div class="rng">
+        <input id="mv" type="range" min="-20" max="20" step="1" value="10" aria-label="Change in the exchange rate by the due date">
+        <div class="ends"><span id="eL">Naira stronger</span><span id="eR">Naira weaker</span></div>
       </div>
       <div class="cols">
         <div class="col"><h3 id="hA">Fixed in naira</h3>
           <div class="r"><span>Borrower pays</span><b id="aPay">…</b></div>
-          <div class="r"><span>Lender gets</span><b id="aGet">…</b></div></div>
+          <div class="r"><span>Lender gets</span><b id="aGet">…</b><i>same value</i></div>
+          <p class="verdict">Lender protected.<span>Borrower carries the risk.</span></p></div>
         <div class="col"><h3>Fixed in dollars</h3>
           <div class="r"><span>Borrower pays</span><b id="bPay">…</b></div>
-          <div class="r"><span>Lender gets</span><b id="bGet">…</b></div></div>
+          <div class="r"><span>Lender gets</span><b id="bGet">…</b><i id="bDiff"></i></div>
+          <p class="verdict">Borrower protected.<span>Lender carries the risk.</span></p></div>
       </div>
       <p class="note" id="note">Naira is the first currency we have proven on Celo.</p>
     </div>
@@ -160,33 +182,25 @@ footer .row2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <section id="problem"><i class="rule"></i><div class="wrap">
   <h2 class="rv">You agreed on the amount. Did you agree on its value?</h2>
   <div class="two">
-    <div class="rv" style="--d:.05s"><p class="muted">The naira strengthens from ₦1,500 to ₦1,400 on a $100 loan.</p><p class="big">Lender loses ₦10,000</p></div>
-    <div class="rv" style="--d:.15s"><p class="muted">The naira weakens from ₦1,500 to ₦1,600 on the same loan.</p><p class="big">Borrower loses ₦10,000</p></div>
+    <p class="loss rv"><span>$100 lent at ₦1,500. The naira strengthens to ₦1,400.</span><b>Lender loses ₦10,000</b></p>
+    <p class="loss rv" style="--d:.1s"><span>Same loan. The naira weakens to ₦1,600.</span><b>Borrower loses ₦10,000</b></p>
   </div>
-  <p class="note rv" style="--d:.2s">The same thing happens with any currency that moves against the dollar.</p>
 </div></section>
 
 <section id="how"><i class="rule"></i><div class="wrap split">
-  <h2 class="rv">How Even works</h2>
+  <div class="rv"><h2>How Even works</h2><p class="muted small">Even Loans records the agreement. Even Agent settles it.</p></div>
   <ol class="steps">
-    <li class="rv"><span class="n">1</span><div><h3>Agree the value</h3><p>Choose the currency that determines your repayment obligation.</p></div></li>
-    <li class="rv" style="--d:.12s"><span class="n">2</span><div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div></li>
-    <li class="rv" style="--d:.24s"><span class="n">3</span><div><h3>Settle</h3><p>The lender receives the agreed repayment, subject to the settlement and conversion terms.</p></div></li>
+    <li class="rv"><span class="n">1</span><div><h3>Agree the value</h3><p>Choose the currency that determines the repayment.</p></div></li>
+    <li class="rv" style="--d:.1s"><span class="n">2</span><div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div></li>
+    <li class="rv" style="--d:.2s"><span class="n">3</span><div><h3>Settle</h3><p>Even Agent converts on Textile FX if needed and pays the lender the agreed value.</p></div></li>
   </ol>
 </div></section>
 
-<section><i class="rule"></i><div class="wrap two">
-  <div class="rv"><h3>Even Loans</h3><p class="muted">Know what you lend and what comes back.</p></div>
-  <div class="rv" style="--d:.1s"><h3>Even Agent</h3><p class="muted">Coordinates repayment according to your agreement.</p></div>
-</div></section>
-
 <section id="proof"><i class="rule"></i><div class="wrap split">
-  <div class="rv"><h2>Proof, not promises.</h2><p class="muted">Already running on Celo mainnet. Tap a line to check it on Celoscan.</p></div>
+  <div class="rv"><h2>Proof on Celo</h2><p class="muted small">Already running on mainnet. Tap a line to check it on Celoscan.</p></div>
   <div class="rv" style="--d:.1s">
-    <div class="proof" id="proofList"><p class="muted">Loading proof…</p></div>
-    <p class="muted" style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">The agent is an Altana wallet with an ERC-8004 identity.<br>
-      <a class="hash" href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783 ↗</a></p>
-    <div class="tags"><span class="tag">Textile FX</span><span class="tag">Altana</span><span class="tag">ERC-8004</span><span class="tag">ERC-8021 tag</span></div>
+    <div class="ledger" id="proofList"><div class="row"><span class="k">Loading</span><span class="d"></span><span></span><span></span></div></div>
+    <p class="note" id="tagNote"></p>
   </div>
 </div></section>
 
@@ -194,20 +208,26 @@ footer .row2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <h2 class="rv">What Even doesn’t do</h2>
   <ul class="limits rv" style="--d:.1s">
     <li><b>It can’t make anyone repay.</b> It fixes the value, not trust.</li>
-    <li><b>Starting with Nigeria.</b> Built to support more currencies and markets.</li>
+    <li><b>It doesn’t remove exchange-rate risk.</b> It makes clear who carries it.</li>
+    <li><b>Starting with Nigeria.</b> Built for more currencies and markets.</li>
   </ul>
 </div></section>
 
-<footer><div class="wrap row2">
-  <div><span class="logo" style="font-size:17px"><span class="mark" style="width:24px;height:24px;border-radius:7px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</span>
-    <p style="margin-top:10px">Built for Celo “Agents Open for Business”: Stablecoin Corridors and Altana Agent Wallets.</p></div>
-  <div style="text-align:right"><a href="/app">Open the app</a><br>Even Loans and Even Agent<br><span class="mono">tag celo_ebbe2cd69837</span></div>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="about"><a class="logo" href="/" aria-label="Even home"><span class="mark" style="width:22px;height:22px;border-radius:6px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
+      <p>Loans between people who trust each other, repaid at the value they agreed.</p></div>
+    <div><h4>Product</h4><a href="/app">Open the app</a><a href="#how">How it works</a><a href="#problem">The problem</a></div>
+    <div><h4>Proof</h4><a href="#proof">Transactions</a><a href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">Agent on Celoscan ↗</a></div>
+  </div>
+  <p class="fbase">Built on Celo for Agents Open for Business. Attribution tag <span class="mono">celo_ebbe2cd69837</span>.</p>
 </div></footer>
 
 <script>
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
-// example rates are used only if live rates cannot be loaded
+const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
+// example rates, used only if live rates cannot be loaded
 const CUR = {
   NGN: { name: "naira", label: "Naira", sign: "₦", dp: 0, rate: 1450 },
   IDR: { name: "rupiah", label: "Rupiah", sign: "Rp", dp: 0, rate: 16000 },
@@ -218,21 +238,24 @@ let cur = "NGN", live = false, touched = false;
 const n = (v, dp) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 const loc = (v, c) => CUR[c].sign + n(v, CUR[c].dp);
 const usd = (v) => n(v, 2) + " USD₮";
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function paint() {
   const c = CUR[cur], pct = Number($("mv").value), r0 = c.rate, r1 = r0 * (1 + pct / 100);
-  const value = 100 * r0; // what $100 was worth in local currency when lent
-  $("r0").textContent = "$1 = " + loc(r0, cur);
-  const dir = pct === 0 ? "no change" : pct > 0 ? c.name + " weaker by " + pct + "%" : c.name + " stronger by " + Math.abs(pct) + "%";
-  $("r1").textContent = "$1 = " + loc(r1, cur) + " (" + dir + ")";
+  const value = 100 * r0;                       // what $100 is worth in local currency today
+  $("agreed").textContent = "$100 = " + loc(value, cur);
+  $("r1").textContent = "$1 = " + loc(r1, cur);
+  $("pct").textContent = pct === 0 ? "no change" : (pct > 0 ? "+" : "−") + Math.abs(pct) + "%";
+  $("eL").textContent = cap(c.name) + " stronger"; $("eR").textContent = cap(c.name) + " weaker";
   $("hA").textContent = "Fixed in " + c.name;
   $("aPay").textContent = usd(value / r1);
   $("aGet").textContent = loc(value, cur);
   $("bPay").textContent = usd(100);
   $("bGet").textContent = loc(100 * r1, cur);
-  $("note").textContent = (cur === "NGN"
-    ? "Naira is the first currency we have proven on Celo."
-    : c.label + " is supported by Textile FX, and not yet tested by us.") + (live ? "" : " Example rate shown.");
+  const diff = 100 * r1 - value, d = $("bDiff");
+  d.textContent = Math.abs(diff) < Math.pow(10, -c.dp) ? "same value" : (diff > 0 ? "+" : "−") + loc(Math.abs(diff), cur);
+  d.className = Math.abs(diff) < Math.pow(10, -c.dp) ? "" : diff > 0 ? "up" : "down";
+  $("note").textContent = (cur === "NGN" ? "Naira is the first currency we have proven on Celo." : c.label + " is supported by Textile FX, not yet tested by us.") + (live ? " Live Textile FX rate." : " Example rate.");
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
 }
 function buildChips() {
@@ -248,22 +271,33 @@ async function loadRates() {
   } catch (e) { live = false; }
   paint();
 }
+// short, one-line names for each kind of proof
+function kind(label) {
+  const conv = /conversion:\s*(\S+)\s+to\s+([^,\s]+)/i.exec(label);
+  if (conv) return ["Conversion", conv[1] + " → " + conv[2]];
+  if (/session key granted/i.test(label)) return ["Session key", "Granted"];
+  if (/repayment sent/i.test(label)) return ["Repayment", "Borrower → agent"];
+  if (/paid the lender/i.test(label)) return ["Settlement", "Agent → lender"];
+  if (/payment sent by the agent/i.test(label)) return ["Payment", "Agent → wallet"];
+  return ["Transaction", label];
+}
+const row = (href, k, d, h) => `<a href="${href}" target="_blank" rel="noopener" title="${esc(d)}"><span class="k">${esc(k)}</span><span class="d">${esc(d)}</span><span class="h">${esc(h)}</span><span class="ar">↗</span></a>`;
 async function loadProof() {
-  const el = $("proofList");
+  const el = $("proofList"), agentRow = row("https://celoscan.io/address/" + AGENT, "Agent wallet", "ID 10189", AGENT.slice(0, 6) + "…" + AGENT.slice(-4));
   try {
     const r = await fetch("/api/proof", { cache: "no-store" }); const j = await r.json();
-    if (!j.proof || !j.proof.length) { el.innerHTML = `<p class="muted">Proof links appear here once published.</p>`; return; }
-    el.innerHTML = j.proof.map((p) => `<a href="https://celoscan.io/tx/${esc(p.hash)}" target="_blank" rel="noopener">
-      <div><div class="t">${esc(p.label)}</div><div class="hash">${esc(p.hash.slice(0, 10))}…${esc(p.hash.slice(-8))}</div>
-      ${p.codes ? `<div class="tags">${p.codes.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}</div><span>↗</span></a>`).join("");
-  } catch { el.innerHTML = `<p class="muted">Proof unavailable right now.</p>`; }
+    const list = Array.isArray(j.proof) ? j.proof : [];
+    el.innerHTML = list.map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + agentRow;
+    const tagged = list.filter((p) => Array.isArray(p.codes) && p.codes.length).length;
+    $("tagNote").textContent = tagged ? `${tagged} of these carry Even’s attribution tag, celo_ebbe2cd69837.` : "";
+  } catch { el.innerHTML = agentRow; }
 }
 const themeBtn = $("theme");
 const curTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#eef1ea" : "#13211a"; };
+const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#eef1ea" : "#161714"; };
 themeBtn.onclick = () => { const nx = curTheme() === "light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", nx); try { localStorage.setItem("even.theme", nx); } catch (e) {} paintTheme(); };
 
-// scroll reveal (one pass, each element once)
+// scroll reveal, once per element
 const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const targets = document.querySelectorAll(".rv,.rule");
 if (calm || !("IntersectionObserver" in window)) targets.forEach((el) => el.classList.add("in"));
@@ -271,10 +305,9 @@ else {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   targets.forEach((el) => io.observe(el));
 }
-// the demo moves its own slider once when it appears, so the effect is seen without touching anything
+// the demo moves its own slider once when it first appears
 function playDemo() {
-  if (calm) return;
-  const s = $("mv"); const to = Number(s.value); let t0 = null;
+  const s = $("mv"), to = Number(s.value); let t0 = null;
   s.value = 0; paint();
   const step = (t) => { if (touched) return; if (t0 === null) t0 = t; const k = Math.min(1, (t - t0) / 1400); s.value = Math.round(to * (1 - Math.pow(1 - k, 3))); paint(); if (k < 1) requestAnimationFrame(step); };
   setTimeout(() => requestAnimationFrame(step), 500);
