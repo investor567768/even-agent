@@ -1,10 +1,10 @@
 # Even Loans
 
-**Agree what the money is worth before you lend it.**
+**Agree on the value before the money moves.**
 
 Even Loans lets two people who trust each other agree what a loan is worth in their own currency before the money moves, so it's repaid at exactly that value, whatever the exchange rate does.
 
-**Even Agent** is the repayment agent. On the due date it repays the agreed value within limits the borrower approves, converting on Textile FX when needed.
+**Even Agent** coordinates repayment according to your agreement. When the borrower repays, it converts on Textile FX if needed and pays the lender the agreed repayment, subject to the settlement and conversion terms. It can't make anyone repay.
 
 Both live in one app, **Even**, on Celo.
 
@@ -65,7 +65,7 @@ The transaction links will be listed in [SUBMISSION.md](SUBMISSION.md), copied f
 
 ## Currencies
 
-Naira first, built for any local currency Textile FX supports on Celo (for example IDRX for the Indonesian rupiah, and wARS and wBRL for the Argentine peso and Brazilian real). We only claim a currency after a real test. So far, only **USD₮ to cNGN** has been tested by Even.
+Starting with Nigeria. Built to support more currencies and markets, using the local currencies Textile FX supports on Celo (for example IDRX for the Indonesian rupiah, and wARS and wBRL for the Argentine peso and Brazilian real). We only claim a currency after a real test. So far, only **USD₮ to cNGN** has been tested by Even.
 
 ## Who it is for
 

@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07130e">
+<meta name="theme-color" content="#eef1ea">
 <title>Even</title>
-<meta name="description" content="Agree what the money is worth before you lend it. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
+<meta name="description" content="Agree on the value before the money moves. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-try{var t=localStorage.getItem("even.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
 <style>
 :root{
@@ -96,6 +98,59 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .grid3,.grid2{grid-template-columns:1fr}
   section{padding:52px 0}
 }
+
+/* ===== Even identity ===== */
+:root,:root[data-theme="light"]{
+  --bg:#eef1ea; --bg2:#e4e9e1; --card:#fbfcf8; --card2:#fbfcf8; --line:#d6ddd3; --ink:#1d2420; --muted:#5b6660;
+  --green:#1f5a3d; --green2:#1f5a3d; --gold:#9a6b05; --red:#b83a26; --mint:#d4ebdd; --lime:#c9ee5a;
+  --onp:#fbfcf8; --tick:#e4e9e1; --ghost:transparent; --glowc:transparent; --paper:#fbfcf8;
+}
+:root[data-theme="dark"]{
+  --bg:#13211a; --bg2:#182a21; --card:#1b2d24; --card2:#1b2d24; --line:#2c4236; --ink:#e9efe9; --muted:#a3b2a9;
+  --green:#c9ee5a; --green2:#c9ee5a; --gold:#e6c15a; --red:#f08a76; --mint:#24412f; --lime:#c9ee5a;
+  --onp:#13211a; --tick:#182a21; --ghost:transparent; --glowc:transparent; --paper:#f7f8f2;
+}
+body{font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
+.glow{display:none}
+.mark{background:#1f5a3d;box-shadow:none;border-radius:9px;padding:0}
+.mark svg{width:100%;height:100%}
+.btn{border-radius:999px;font-weight:600}
+.btn.primary{background:var(--green);color:var(--onp);box-shadow:none}
+.btn.ghost{border:1px solid var(--line)}
+.eyebrow{background:var(--mint);border:0;color:var(--green);font-weight:600;margin:0}
+.dot{box-shadow:none}
+h1{font-weight:700;letter-spacing:-.035em;font-size:clamp(36px,5vw,60px)}
+h2{font-weight:700}
+.hero{max-width:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding:64px 0 56px}
+.hero .lead{margin:0 0 26px}
+.hero .ctas{justify-content:flex-start}
+.card{background:var(--card);border-radius:16px}
+.num{background:var(--mint);border:0;color:var(--green)}
+.tag{background:var(--mint);border:0;color:var(--green)}
+.loss.red{color:var(--red)}
+.kicker{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+.ticker{background:var(--tick)}
+/* receipt */
+.slip{position:relative;border-radius:6px;background:var(--paper);color:#1d2420;padding:30px 24px 24px;transform:rotate(1.5deg);
+  box-shadow:0 1px 0 rgba(29,36,32,.06),0 18px 40px rgba(29,36,32,.14);max-width:400px;justify-self:center;width:100%}
+.slip::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 6px 6px,var(--bg) 4px,transparent 4.5px) 0 0/14px 12px repeat-x}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.rc-brand{display:flex;align-items:center;gap:8px}
+.rc-brand .mark{width:22px;height:22px;border-radius:6px}
+.serial{color:#b83a26;font-weight:600}
+.rc-amt{font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:22px 0 4px}
+.rc-sub{font-size:13px;color:#5b6660}
+.rc-lines{margin-top:18px}
+.rc-line{display:flex;align-items:baseline;gap:8px;font-size:14px;padding:6px 0}
+.rc-line span:first-child{color:#5b6660}
+.rc-line i{flex:1;border-bottom:1.5px dotted #b9c2b6;transform:translateY(-4px)}
+.rc-line b{font-weight:600}
+.rc-sign{display:flex;flex-direction:column;gap:4px;padding-right:90px;margin-top:16px;padding-top:12px;border-top:1.5px dashed #b9c2b6;font-size:13px;color:#5b6660}
+.rc-sign b{color:#1f5a3d;font-weight:600}
+.stamp{position:absolute;right:18px;bottom:16px;width:84px;height:84px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;
+  transform:rotate(-14deg);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;color:#1f5a3d}
+.stamp::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid currentColor}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding-top:32px}.slip{transform:rotate(0)}}
 </style>
 </head>
 <body>
@@ -103,7 +158,7 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <div class="wrap">
   <nav class="top">
-    <a class="logo" href="/"><span class="mark">=</span>Even</a>
+    <a class="logo" href="/"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
     <div class="navr"><div class="links">
       <a href="#problem">The problem</a><a href="#how">How it works</a><a href="#proof">Proof on Celo</a>
       <a class="btn primary sm" href="/app">Open the app</a>
@@ -115,24 +170,32 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <div class="wrap">
   <div class="hero">
-    <div>
-      <span class="eyebrow"><span class="dot"></span>Live on Celo mainnet</span>
-      <h1>Agree what the money is <em>worth</em> before you lend it.</h1>
-      <p class="lead">Agree what a loan is worth before the money moves. An agent repays exactly that.</p>
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>Live on Celo mainnet</p>
+      <h1>Agree on the value before the money moves.</h1>
+      <p class="lead">Money moves. Its value shouldn’t be a mystery. Even Loans records what a loan is worth in your currency. Even Agent coordinates repayment according to your agreement.</p>
       <div class="ctas">
-        <a class="btn primary" href="/app">Open the app →</a>
+        <a class="btn primary" href="/app">Open the app</a>
         <a class="btn ghost" href="#proof">See it on Celo</a>
       </div>
-      <div class="trust">
-        <span>✓ Textile FX</span><span>✓ Altana agent</span><span>✓ Onchain proof</span>
-      </div>
     </div>
-
-</div>
+    <div class="slip" aria-label="Example loan slip">
+      <div class="rc-head"><span class="rc-brand"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even Loans</span><span class="serial">No. EV-0001</span></div>
+      <div class="rc-amt" id="hAmt">₦145,000</div>
+      <div class="rc-sub" id="hSub">Repayment value, fixed in naira. Lent as $100.00.</div>
+      <div class="rc-lines">
+        <div class="rc-line"><span>Lender</span><i></i><b>Ada</b></div>
+        <div class="rc-line"><span>Borrower</span><i></i><b>Tunde</b></div>
+        <div class="rc-line"><span>Lender receives</span><i></i><b>cNGN</b></div>
+        <div class="rc-line"><span>Due</span><i></i><b id="hDue">in 30 days</b></div>
+      </div>
+      <div class="rc-sign"><span>Lender <b>accepted</b></span><span>Borrower <b>accepted</b></span><span>Terms <b>locked</b></span></div>
+      <div class="stamp ok">Agreed</div>
+    </div>
+  </div>
 </div>
 
 <section id="problem"><div class="wrap">
-  <div class="kicker">The problem</div>
   <h2>You agreed on the amount. Did you agree on its value?</h2>
   <div class="grid2">
     <div class="card">
@@ -144,41 +207,38 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <div class="loss red">Borrower loses ₦10,000</div>
     </div>
   </div>
-  <p class="example">On a $100 loan made at $1 = ₦1,500.</p>
+  <p class="example">On a $100 loan made when $1 was ₦1,500.</p>
 </div></section>
 
 <section id="how"><div class="wrap">
-  <div class="kicker">How Even fixes it</div>
-  <h2>Agree the value first.</h2>
+  <h2>How Even works</h2>
   <div class="grid3">
-    <div class="card"><div class="num">1</div><h3>Agree</h3><p>Pick what the loan is worth: dollars or local currency.</p></div>
-    <div class="card"><div class="num">2</div><h3>Repay</h3><p>The borrower sends the repayment to Even Agent.</p></div>
-    <div class="card"><div class="num">3</div><h3>Get exactly that</h3><p>The lender receives the agreed value. Proof is on Celoscan.</p></div>
+    <div class="card"><div class="num">1</div><h3>Agree the value</h3><p>Choose the currency that determines your repayment obligation.</p></div>
+    <div class="card"><div class="num">2</div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div>
+    <div class="card"><div class="num">3</div><h3>Settle</h3><p>The lender receives the agreed repayment, subject to the settlement and conversion terms.</p></div>
   </div>
 </div></section>
 
 <section id="example"><div class="wrap">
-  <div class="kicker">Example</div>
-  <h2>$100 lent at ₦1,400 is ₦140,000.</h2>
+  <h2>$100 lent at ₦1,400 is ₦140,000. What comes back?</h2>
   <div class="card">
     <table style="width:100%;font-size:15px"><tr><th style="text-align:left">Rate at repayment</th><th>Fixed in naira: borrower pays</th><th>Fixed in dollars: lender gets</th></tr>
     <tr><td>₦1,600</td><td>87.50 USD₮</td><td>₦160,000</td></tr>
     <tr><td>₦1,400</td><td>100.00 USD₮</td><td>₦140,000</td></tr>
     <tr><td>₦1,200</td><td>116.67 USD₮</td><td>₦120,000</td></tr></table>
   </div>
-  <p class="sub" style="margin-top:14px">You choose who carries the rate risk. Even doesn’t remove it.</p>
+  <p class="sub" style="margin-top:14px">You choose who carries the exchange-rate risk. Even makes it clear; it doesn’t remove it.</p>
 </div></section>
 
 <section id="parts"><div class="wrap">
   <div class="grid2">
-    <div class="card"><h3 style="margin-top:0">Even Loans</h3><p>Agree what a loan is worth before the money moves.</p></div>
-    <div class="card"><h3 style="margin-top:0">Even Agent</h3><p>Repays the agreed value, converting on Textile FX.</p></div>
+    <div class="card"><h3 style="margin-top:0">Even Loans</h3><p>Know what you lend and what comes back.</p></div>
+    <div class="card"><h3 style="margin-top:0">Even Agent</h3><p>Coordinates repayment according to your agreement.</p></div>
   </div>
 </div></section>
 
 <section id="proof"><div class="wrap">
-  <div class="kicker">Proof, not promises</div>
-  <h2>Already running on Celo mainnet.</h2>
+  <h2>Proof, not promises: already running on Celo mainnet.</h2>
   <p class="sub">Tap a line to check it on Celoscan.</p>
   <div class="grid2">
     <div class="card proof" id="proofList"><p>Loading proof…</p></div>
@@ -195,16 +255,16 @@ footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="card">
     <h3 style="margin-top:0">What Even doesn’t do</h3>
     <ul class="limits">
-      <li><b>It fixes the value, not trust.</b></li>
-      <li><b>Naira first.</b> Other currencies only after a real test.</li>
+      <li><b>It can’t make anyone repay.</b> It fixes the value, not trust.</li>
+      <li><b>Starting with Nigeria.</b> Built to support more currencies and markets.</li>
     </ul>
   </div>
 </div></section>
 
 <footer><div class="wrap row">
-  <div><span class="logo" style="font-size:18px"><span class="mark" style="width:26px;height:26px;font-size:15px">=</span>Even</span>
+  <div><span class="logo" style="font-size:18px"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</span>
     <p style="margin:10px 0 0">Built for Celo “Agents Open for Business”: Stablecoin Corridors and Altana Agent Wallets.</p></div>
-  <div style="text-align:right"><a href="/app">Open the app</a><br>Even Loans · Even Agent<br><span class="mono">tag celo_ebbe2cd69837</span></div>
+  <div style="text-align:right"><a href="/app">Open the app</a><br>Even Loans and Even Agent<br><span class="mono">tag celo_ebbe2cd69837</span></div>
 </div></footer>
 
 
@@ -219,8 +279,10 @@ async function loadRates() {
     if (!r.ok) throw new Error(j.error);
     const t = new Date(j.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const items = j.rates.map((x) => `<span class="tick"><span class="dot"></span>USD₮ → ${esc(x.symbol)} <b>$1 = ${fmt(x.perUsd, x.sign + " ", x.perUsd > 100 ? 2 : 4)}</b> ${esc(x.name)}</span>`)
-      .concat([`<span class="tick">Live from Textile FX on Celo · ${t}</span>`]).join("");
+      .concat([`<span class="tick">Live from Textile FX on Celo, ${t}</span>`]).join("");
     document.getElementById("track").innerHTML = items + items;
+    const ngn = j.rates.find((x) => x.code === "NGN");
+    if (ngn) { document.getElementById("hAmt").textContent = fmt(Math.round(100 * ngn.perUsd), "₦", 0); document.getElementById("hSub").textContent = "Repayment value, fixed in naira. Lent as $100.00 at today’s Textile FX rate."; }
   } catch (e) {
     document.getElementById("track").innerHTML = `<span class="tick">Live rates unavailable right now</span>`;
   }
@@ -236,8 +298,8 @@ async function loadProof() {
   } catch { el.innerHTML = `<p>Proof unavailable right now.</p>`; }
 }
 const themeBtn = document.getElementById("theme");
-const curTheme = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#f4f8f5" : "#07130e"; };
+const curTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#eef1ea" : "#13211a"; };
 themeBtn.onclick = () => { const n = curTheme() === "light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", n); try { localStorage.setItem("even.theme", n); } catch (e) {} paintTheme(); };
 paintTheme();
 loadRates(); loadProof(); setInterval(loadRates, 60000);

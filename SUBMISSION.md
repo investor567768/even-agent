@@ -4,7 +4,7 @@ Draft only. Nothing here is submitted. Fill each field as the facts arrive.
 
 ## Entry fields
 - Project name: Even (Even Loans · Even Agent)
-- Tagline: Agree what the money is worth before you lend it.
+- Tagline: Agree on the value before the money moves.
 - One-liner: Even Loans lets two people who trust each other agree what a loan is worth in their own currency before the money moves, so it's repaid at exactly that value, whatever the exchange rate does.
 - Repo: https://github.com/investor567768/even-agent (make public per the organisers' rule)
 - Tracks: Stablecoin Corridors (Textile FX), Altana Agent Wallets

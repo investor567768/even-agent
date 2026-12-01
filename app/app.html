@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07130e">
+<meta name="theme-color" content="#eef1ea">
 <title>Even</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-try{var t=localStorage.getItem("even.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
 <style>
 :root{
@@ -187,6 +189,82 @@ td:last-child{text-align:right;font-weight:800}
 th{font-size:12px;color:var(--faint);font-weight:700;text-align:right;padding:0 0 6px}
 th:first-child{text-align:left}
 table td:not(:first-child){text-align:right;font-weight:800}
+
+/* ===== Even identity: the carbon-copy receipt book ===== */
+:root,:root[data-theme="light"]{
+  --bg:#eef1ea; --bg2:#e4e9e1; --card:#fbfcf8; --card2:#fbfcf8; --line:#d6ddd3; --ink:#1d2420; --muted:#5b6660; --faint:#8a948e;
+  --green:#1f5a3d; --green2:#1f5a3d; --gold:#9a6b05; --red:#b83a26; --blue:#1f5a3d; --mint:#d4ebdd; --lime:#c9ee5a; --serial:#b83a26;
+  --onp:#fbfcf8; --glass:#fbfcf8; --side:#e4e9e1; --soft:#e4e9e1; --glowc:transparent; --paper:#fbfcf8; --paperInk:#1d2420; --rule:#e3e8df;
+}
+:root[data-theme="dark"]{
+  --bg:#13211a; --bg2:#182a21; --card:#1b2d24; --card2:#1b2d24; --line:#2c4236; --ink:#e9efe9; --muted:#a3b2a9; --faint:#76877d;
+  --green:#c9ee5a; --green2:#c9ee5a; --gold:#e6c15a; --red:#f08a76; --blue:#c9ee5a; --mint:#24412f; --lime:#c9ee5a; --serial:#b83a26;
+  --onp:#13211a; --glass:#182a21; --side:#182a21; --soft:#24382d; --glowc:transparent; --paper:#f7f8f2; --paperInk:#1d2420; --rule:#e3e8df;
+}
+html,body{font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1}
+body::before{display:none}
+.big,.mid,.amt,.q,h1{letter-spacing:-.02em}
+.big{font-weight:700} .mid,.stat .n,.loan .amt,.q{font-weight:700}
+.card,.loan,.stat,.opt,.cchip,.field,.amountbox,.equiv,.info,.iconbtn,.themebtn,.chip{background:var(--card);box-shadow:none}
+.card,.loan{border-radius:16px}
+.hero{background:var(--card);border:1px solid var(--line)}
+.hero .big{color:var(--ink)}
+.loan:hover{border-color:var(--green)}
+.btn{border-radius:999px;background:var(--green);color:var(--onp);box-shadow:none;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.light{background:var(--green);color:var(--onp)}
+.pill{background:var(--mint);color:var(--green);border:0;font-weight:600}
+:root[data-theme="dark"] .pill{color:var(--lime)}
+.pill.gold{background:transparent;color:var(--gold);border:1px dashed var(--gold)}
+.pill.grey{background:var(--soft);color:var(--muted)}
+.chip .d{box-shadow:none}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--green);box-shadow:none;padding:0}
+.mark svg{width:100%;height:100%}
+.steps i.on{background:var(--green)}
+.opt.on,.cchip.on{background:var(--mint);border-color:var(--green)}
+.opt.on .ic{background:var(--green);color:var(--onp)}
+.cchip .ok{color:var(--green)}
+.stat .ic,.empty .ic{background:var(--mint);color:var(--green)}
+.info svg{color:var(--green)}
+.tl .done .dot{background:var(--green);border-color:var(--green);color:var(--onp)}
+.tl .now .dot{border-color:var(--green);color:var(--green)}
+.bot{background:var(--mint);border:0;box-shadow:none}
+.bot svg{color:var(--green)}
+.burst{background:var(--green);color:var(--onp);box-shadow:0 0 0 12px var(--mint)}
+.dock{box-shadow:0 8px 24px rgba(29,36,32,.12)}
+.dock .plus{background:var(--green);color:var(--onp);box-shadow:none}
+.side button.navi.on{background:var(--card)}
+.top{background:var(--bg)}
+.sechead button{color:var(--green)}
+
+/* the receipt: always paper, even in dark mode */
+.slip{border-radius:6px;background:var(--paper);color:var(--paperInk);border:0;padding:30px 22px 22px;overflow:visible;
+  box-shadow:0 1px 0 rgba(29,36,32,.06),0 10px 30px rgba(29,36,32,.10)}
+.slip::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;
+  background:radial-gradient(circle at 6px 6px,var(--bg) 4px,transparent 4.5px) 0 0/14px 12px repeat-x}
+.slip::after{display:none}
+.slip .notch{display:none}
+.slip .muted,.slip .small{color:#5b6660}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.rc-brand{display:flex;align-items:center;gap:8px}
+.rc-brand .mark{width:22px;height:22px;border-radius:6px;background:#1f5a3d}
+.serial{color:var(--serial);font-weight:600;letter-spacing:.02em}
+.rc-amt{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:22px 0 4px}
+.rc-sub{font-size:13px;color:#5b6660}
+.rc-lines{margin-top:18px}
+.rc-line{display:flex;align-items:baseline;gap:8px;font-size:14px;padding:6px 0}
+.rc-line span:first-child{color:#5b6660}
+.rc-line i{flex:1;border-bottom:1.5px dotted #b9c2b6;transform:translateY(-4px)}
+.rc-line b{font-weight:600}
+.rc-sign{display:flex;flex-direction:column;gap:4px;padding-right:90px;margin-top:16px;padding-top:12px;border-top:1.5px dashed #b9c2b6;font-size:13px;color:#5b6660}
+.rc-sign b{color:#1f5a3d;font-weight:600}
+.rc-sign .no{color:#9a6b05}
+.stamp{position:absolute;right:16px;bottom:14px;width:84px;height:84px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;
+  transform:rotate(-14deg);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;text-align:center;line-height:1.1}
+.stamp::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid currentColor}
+.stamp.ok{color:#1f5a3d} .stamp.wait{color:#9a6b05} .stamp.paid{color:#1f5a3d;background:rgba(201,238,90,.45)}
+@media (max-width:420px){.stamp{width:72px;height:72px;font-size:10.5px}}
+.welcome .slipart{width:260px;transform:rotate(-3deg)}
 </style>
 </head>
 <body>
@@ -326,14 +404,18 @@ async function balances() {
   render();
 }
 
+// ---------------- mark: two balanced lines, bound on one side ----------------
+const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const mark = (st) => `<span class="mark"${st ? ` style="${st}"` : ""}>${MARK}</span>`;
+
 // ---------------- theme ----------------
-const curTheme = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+const curTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 const themeBtn = (cls) => `<button class="themebtn ${cls || ""}" onclick="toggleTheme()" aria-label="Switch between dark and light mode">${curTheme() === "light" ? "☾" : "☀"}</button>`;
 function toggleTheme() {
   const n = curTheme() === "light" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", n);
   try { localStorage.setItem("even.theme", n); } catch {}
-  const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = n === "light" ? "#f3f8f5" : "#07130e";
+  const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = n === "light" ? "#eef1ea" : "#13211a";
   render();
 }
 
@@ -345,7 +427,7 @@ function walletChip() {
 }
 function topbar(title, backTo) {
   if (title) return `<div class="top"><div class="titlebar">${backTo ? `<button class="iconbtn" onclick="${backTo}">${I.back}</button>` : ""}${esc(title)}</div><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
-  return `<div class="top"><div class="logo"><span class="mark">=</span>Even</div><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
+  return `<div class="top"><div class="logo">${mark()}Even</div><div class="topr">${walletChip()}${themeBtn()}</div></div>`;
 }
 function loanCard(a, i) {
   const t = terms(a, rateFor(a.local) || a.rate), d = daysTo(a.due);
@@ -367,13 +449,11 @@ function ratesRow() {
 // ---------------- views ----------------
 function vWelcome() {
   return `${themeBtn("welcome-theme")}<main class="narrow"><div class="welcome">
-    <div class="logo" style="justify-content:center;font-size:30px"><span class="mark" style="width:48px;height:48px;font-size:28px;border-radius:15px">=</span>Even</div>
-    <div class="slipart"><div class="slip" style="padding:18px"><span class="notch l"></span><span class="notch r"></span>
-      <span class="pill">● Fixed naira value</span><div class="big" style="font-size:28px;margin-top:12px">₦150,000</div>
-      <div class="small muted">Agreed before the money moved</div><div class="foot"><span>Loan slip</span><span>${small(I.check, 18).replace("<svg", '<svg')}</span></div></div></div>
-    <h1 style="text-align:center;font-size:32px">Loans that keep<br>their <span style="color:var(--green)">value</span>.</h1>
-    <p class="muted" style="text-align:center;margin:0 0 10px"><b style="color:var(--ink)">Even Loans</b> lets you agree what a loan is worth before the money moves. <b style="color:var(--ink)">Even Agent</b> repays exactly that on the due date.</p>
-    <button class="btn light" onclick="start()">Get started ${I.arrow}</button>
+    <div class="logo" style="justify-content:center;font-size:30px">${mark("width:48px;height:48px;border-radius:13px")}Even</div>
+    <div class="slipart">${slipCard({ id: "EV-0001", local: "NGN", unit: "NGN", give: "USD", rcv: "NGN", pay: "USD", amount: 100, rate: 1500, due: plusDays(30), status: "active", role: "lend", otherName: "Tunde" })}</div>
+    <h1 style="text-align:center;font-size:30px">Agree on the value before the money moves.</h1>
+    <p class="muted" style="text-align:center;margin:0 0 10px">Even Loans records the value in your currency. Even Agent coordinates repayment according to your agreement.</p>
+    <button class="btn light" onclick="start()">Get started</button>
     <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
     <p class="tiny faint" style="text-align:center">No account. Your Celo wallet is your sign-in.</p>
   </div></main>`;
@@ -446,8 +526,8 @@ function vCreate() {
   } else if (S.step === 2) {
     const val = r && amt ? conv(amt, f.give, f.unit, r) : null;
     body = `
-      <div class="q">What is the loan worth?</div>
-      <p class="muted small" style="margin:0 0 14px">Choose what the debt is measured in. This is the value ${f.role === "lend" ? "you get" : "the lender gets"} back, whatever the rate does.</p>
+      <div class="q">What sets the repayment?</div>
+      <p class="muted small" style="margin:0 0 14px">Choose the currency that determines your repayment obligation.</p>
       <div class="seg">
         <button class="opt ${f.unit === f.local ? "on" : ""}" onclick="setF('unit','${f.local}')"><span class="ic">${esc(lc.sign)}</span><span class="t">Fixed ${esc(lc.name)} value</span><span class="s">Repaid the same ${esc(lc.name)} value</span></button>
         <button class="opt ${f.unit === "USD" ? "on" : ""}" onclick="setF('unit','USD')"><span class="ic">$</span><span class="t">Fixed dollar value</span><span class="s">Repaid the same dollar value</span></button>
@@ -466,7 +546,7 @@ function vCreate() {
   }
   return `<main class="narrow">${topbar("Create loan slip", S.step > 1 ? "stepBack()" : "tab('home')")}
     ${steps}${body}<div class="err" id="err"></div>
-    <div class="sticky"><button class="btn" onclick="stepNext()">${S.step < 3 ? "Continue" : "Review slip"} ${I.arrow}</button></div>
+    <div class="sticky"><button class="btn" onclick="stepNext()">${S.step < 3 ? "Continue" : "Review slip"}</button></div>
   </main>`;
 }
 function eqHtml() {
@@ -478,12 +558,22 @@ function eqHtml() {
 function refreshEq() { const el = $("#eq"); if (el) el.innerHTML = eqHtml(); }
 
 function slipCard(a) {
-  const t = terms(a, rateFor(a.local) || a.rate), to = counter(a.unit, a.local);
-  return `<div class="slip"><span class="notch l"></span><span class="notch r"></span>
-    <div style="display:flex;justify-content:space-between;align-items:center">${statusPill(a)}<span style="color:var(--green)">${I.doc}</span></div>
-    <div class="big" style="margin-top:14px">${money(t.value, a.unit)}</div>
-    <div class="muted">≈ ${money(conv(t.value, a.unit, to, a.rate), to)} at the agreed rate</div>
-    <div class="foot"><span>Loan slip #${a.id}</span><span>${nice(a.due)}</span></div>
+  const t = terms(a, rateFor(a.local) || a.rate), to = counter(a.unit, a.local), lc = TOK[a.local];
+  const confirmed = a.status !== "waiting";
+  const stamp = a.status === "repaid" ? '<div class="stamp paid">Repaid</div>' : confirmed ? '<div class="stamp ok">Agreed</div>' : '<div class="stamp wait">Awaiting<br>signature</div>';
+  const line = (k, v) => `<div class="rc-line"><span>${k}</span><i></i><b>${v}</b></div>`;
+  return `<div class="slip">
+    <div class="rc-head"><span class="rc-brand">${mark()}Even Loans</span><span class="serial">No. ${esc(a.id)}</span></div>
+    ${stamp}
+    <div class="rc-amt">${money(t.value, a.unit)}</div>
+    <div class="rc-sub">Repayment value, fixed in ${a.unit === "USD" ? "dollars" : esc(lc.name)}. About ${money(conv(t.value, a.unit, to, a.rate), to)} at the agreed rate.</div>
+    <div class="rc-lines">
+      ${line("Lender", esc(lender(a)))}
+      ${line("Borrower", esc(borrower(a)))}
+      ${line("Lender receives", esc(sym(a.rcv)))}
+      ${line("Due", nice(a.due))}
+    </div>
+    <div class="rc-sign"><span>Lender <b>accepted</b></span><span>Borrower ${confirmed ? "<b>accepted</b>" : '<b class="no">not yet</b>'}</span><span>Terms ${confirmed ? "<b>locked</b>" : '<b class="no">open</b>'}</span></div>
   </div>`;
 }
 function slipDetails(a) {
@@ -516,7 +606,7 @@ function vReview() {
   const a = S.cur;
   return `<main class="narrow">${topbar("Review slip", "S.view='create';render()")}
     ${slipCard(a)}${slipDetails(a)}
-    <div class="sticky"><button class="btn" onclick="createLoan()">Create agreement ${I.arrow}</button></div></main>`;
+    <div class="sticky"><button class="btn" onclick="createLoan()">Create agreement</button></div></main>`;
 }
 
 function vSuccess() {
@@ -543,7 +633,7 @@ function vSlip() {
     <div class="cols"><div>${slipCard(a)}${slipDetails(a)}</div>
     <div><div class="card" style="margin-top:12px"><h2 style="margin-bottom:14px">Even Agent activity</h2>${timeline(a)}</div>
       <div class="btnrow" style="margin-top:12px"><button class="btn ghost" onclick="shareSlip()">${I.share} Share</button>
-      ${a.role === "borrow" && a.status !== "repaid" && !a.repayTx ? `<button class="btn" onclick="openRepay(${i})">${I.arrow} Repay now</button>`
+      ${a.role === "borrow" && a.status !== "repaid" && !a.repayTx ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
         : a.status === "active" || a.status === "sent" ? `<button class="btn ghost" onclick="markRepaid(${i})">${I.check} Mark as repaid</button>` : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div>
       ${a.repayTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Repayment sent to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.repayTx}" target="_blank" rel="noopener">${a.repayTx.slice(0, 14)}…${a.repayTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent pays the lender within a few minutes and returns anything extra. Check the lender's wallet or the agent's activity.</p></div>` : ""}</div></div>
   </main>`;
@@ -578,7 +668,7 @@ function vAgent() {
       <div class="card hero" style="text-align:center;padding:26px 18px">
         <div class="bot">${I.agent}</div>
         <h2 style="font-size:20px">Pays only what was agreed</h2>
-        <p class="small muted" style="margin:6px 0 0">An agent wallet on Celo that repays loans at the agreed value, converting on Textile FX when needed.</p>
+        <p class="small muted" style="margin:6px 0 0">An agent wallet on Celo. It settles the repayment the borrower sends, at the agreed value, converting on Textile FX when needed. It can’t make anyone repay.</p>
       </div>
       <div class="card"><h2 style="margin-bottom:8px">Its limits, enforced on Celo</h2>
         <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
@@ -620,7 +710,7 @@ function vWallet() {
 // ---------------- navigation & actions ----------------
 function nav() {
   const items = [["home", "Home", I.home], ["loans", "Loans", I.loans], ["agent", "Agent", I.agent], ["wallet", "Wallet", I.wallet]];
-  const side = `<aside class="side"><div class="logo"><span class="mark">=</span>Even</div>
+  const side = `<aside class="side"><div class="logo">${mark()}Even</div>
     ${items.map(([k, l, i2]) => `<button class="navi ${S.tab === k ? "on" : ""}" onclick="tab('${k}')">${i2}${l}</button>`).join("")}
     <button class="btn newbtn" onclick="newLoan()">${I.plus} New loan slip</button>
     <div class="foot">Even Loans · Even Agent<br>Celo · Textile FX · Altana</div></aside>`;
@@ -702,7 +792,7 @@ function vRepay() {
   const why = !S.wallet ? "Connect your wallet to repay." : S.chain !== CELO_ID ? "Switch to Celo to repay." : !S.tag ? "Loading Even's tag…" : !isAddr(lender || "") ? "This slip has no lender wallet, so it can't be repaid through Even Agent." : "";
   return `<main class="narrow">${topbar("Repay", "S.view='slip';render()")}
     <p class="muted" style="margin:4px 0 12px">Loan slip #${esc(a.id)} · due ${nice(a.due)}</p>${body}<div class="err" id="err">${esc(why)}</div>
-    <div class="sticky"><button class="btn" ${ready ? "" : "disabled"} onclick="sendRepay()">${I.arrow} Send to Even Agent</button></div></main>`;
+    <div class="sticky"><button class="btn" ${ready ? "" : "disabled"} onclick="sendRepay()">Send to Even Agent</button></div></main>`;
 }
 function openRepay(i) { S.cur = load()[i]; S.view = "repay"; render(); scrollTo(0, 0); }
 function hexAscii(s) { return Array.from(new TextEncoder().encode(s)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
