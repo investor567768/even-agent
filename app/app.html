@@ -368,6 +368,18 @@ main.create{padding-bottom:28px}
 .dchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .addnote{margin-top:14px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
 :root[data-theme="dark"]{--bg:#161714;--bg2:#1d1e1a;--card:#1f201c;--card2:#1f201c;--line:#2e2f2a;--ink:#ecebe6;--muted:#a3a39b;--faint:#77776f;--glass:#1f201c;--side:#1b1c18;--soft:#262722;--mint:#2a3320;--onp:#161714}
+/* Shorter slip: summary, collapsible rate table */
+#root .sumcard{margin-top:12px;padding:14px 16px}
+#root .sumcard p{margin:0}
+#root .sumcard p:first-child{font-size:14px;line-height:1.55}
+#root details.more{margin-top:12px;padding:0}
+#root details.more summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;font-size:14px}
+#root details.more summary::-webkit-details-marker{display:none}
+#root details.more summary i{flex:none;width:24px;height:24px;border-radius:999px;border:1px solid var(--line);position:relative;transition:transform .25s}
+#root details.more summary i::after{content:"";position:absolute;left:8px;top:7px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg)}
+#root details.more[open] summary i{transform:rotate(180deg)}
+#root details.more>:not(summary){margin-left:16px;margin-right:16px}
+#root details.more>:last-child{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -443,6 +455,37 @@ function store(list) { try { localStorage.setItem("even.v2", JSON.stringify(list
 function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
 function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(); }, 2600); }
 const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+// compact share link: the slip packed into bytes (about 100 characters instead of 500)
+const toB64u = (u8) => { let b = ""; u8.forEach((x) => { b += String.fromCharCode(x); }); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const fromB64u = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+function packSlip(p) {
+  const enc = new TextEncoder(), out = [], keys = Object.keys(LOCALS);
+  const flags = (p.role === "lend" ? 1 : 0) | (p.give === "USD" ? 2 : 0) | (p.unit === "USD" ? 4 : 0) | (p.rcv === "USD" ? 8 : 0) | (p.pay === "USD" ? 16 : 0) | (Math.max(0, keys.indexOf(p.local)) << 5);
+  const head = new DataView(new ArrayBuffer(24));
+  head.setUint8(0, 1); head.setUint8(1, flags);
+  head.setUint16(2, Math.round((Date.parse(p.due + "T00:00:00Z") - Date.UTC(2020, 0, 1)) / 864e5));
+  head.setUint32(4, Math.floor(Date.parse(p.createdAt) / 1000));
+  head.setFloat64(8, Number(p.amount)); head.setFloat64(16, Number(p.rate) || 0);
+  out.push(new Uint8Array(head.buffer));
+  const addr = String(p.other || "").replace(/^0x/, "").padEnd(40, "0"), ab = new Uint8Array(20);
+  for (let i = 0; i < 20; i++) ab[i] = parseInt(addr.slice(i * 2, i * 2 + 2), 16) || 0;
+  out.push(ab);
+  [p.id, p.otherName, p.note].forEach((v) => { const b = enc.encode(String(v || "").slice(0, 60)); out.push(Uint8Array.of(b.length), b); });
+  const all = new Uint8Array(out.reduce((n, x) => n + x.length, 0)); let o = 0; out.forEach((x) => { all.set(x, o); o += x.length; });
+  return toB64u(all);
+}
+function unpackSlip(str) {
+  const u = fromB64u(str), dv = new DataView(u.buffer, u.byteOffset, u.byteLength), dec = new TextDecoder(), keys = Object.keys(LOCALS);
+  if (u[0] !== 1) throw new Error("bad link");
+  const f = u[1], local = keys[f >> 5] || "NGN", U = (bit) => (f & bit ? "USD" : local);
+  const due = new Date(Date.UTC(2020, 0, 1) + dv.getUint16(2) * 864e5).toISOString().slice(0, 10);
+  const createdAt = new Date(dv.getUint32(4) * 1000).toISOString();
+  const amount = dv.getFloat64(8), rate = dv.getFloat64(16);
+  const other = "0x" + Array.from(u.slice(24, 44), (x) => x.toString(16).padStart(2, "0")).join("");
+  let o = 44; const rd = () => { const n = u[o++], s = dec.decode(u.slice(o, o + n)); o += n; return s; };
+  const id = rd(), name = rd(), note = rd();
+  return { id, role: f & 1 ? "lend" : "borrow", amount, local, give: U(2), unit: U(4), rcv: U(8), pay: U(16), due, note, rate: rate || undefined, other, otherName: name, fromName: name, createdAt, status: "waiting" };
+}
 const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
 
 // the core: the agreed value, and what repaying costs if the rate moves
@@ -606,7 +649,7 @@ function vLoans() {
 }
 
 function tokPick(key, f) {
-  return `<div class="tok"><button class="${f[key] === "USD" ? "on" : ""}" onclick="setF('${key}','USD')">USD₮</button><button class="${f[key] === f.local ? "on" : ""}" onclick="setF('${key}','${f.local}')">${esc(sym(f.local))}</button></div>`;
+  return `<div class="tok"><button class="${f[key] === "USD" ? "on" : ""}" onclick="${key !== "give" ? "S.f.t2=1;" : ""}setF('${key}','USD')">USD₮</button><button class="${f[key] === f.local ? "on" : ""}" onclick="${key !== "give" ? "S.f.t2=1;" : ""}setF('${key}','${f.local}')">${esc(sym(f.local))}</button></div>`;
 }
 function vCreate() {
   const f = S.f, r = rateFor(f.local), amt = Number(String(f.amount).replace(/,/g, "")) || 0, lc = TOK[f.local];
@@ -674,16 +717,18 @@ function slipCard(a) {
   const confirmed = a.status !== "waiting";
   const stamp = a.status === "repaid" ? '<div class="stamp paid">Repaid</div>' : confirmed ? '<div class="stamp ok">Agreed</div>' : '<div class="stamp wait">Awaiting<br>signature</div>';
   const line = (k, v) => `<div class="rc-line"><span>${k}</span><i></i><b>${v}</b></div>`;
+  const approx = a.rate ? " About " + money(conv(t.value, a.unit, to, a.rate), to) + " at the agreed rate." : "";
   return `<div class="slip">
     <div class="rc-head"><span class="rc-brand">${mark()}Even Loans</span><span class="serial">No. ${esc(a.id)}</span></div>
     ${stamp}
-    <div class="rc-amt">${money(t.value, a.unit)}</div>
-    <div class="rc-sub">Repayment value, fixed in ${a.unit === "USD" ? "dollars" : esc(lc.name)}. About ${money(conv(t.value, a.unit, to, a.rate), to)} at the agreed rate.</div>
+    <div class="rc-amt">${a.rate ? money(t.value, a.unit) : "—"}</div>
+    <div class="rc-sub">Repayment value, fixed in ${a.unit === "USD" ? "dollars" : esc(lc.name)}.${approx}</div>
     <div class="rc-perf"></div>
     <div class="rc-lines">
       ${line("Lender", esc(lender(a)))}
       ${line("Borrower", esc(borrower(a)))}
-      ${line("Lender receives", esc(sym(a.rcv)))}
+      ${line("Lender gets", esc(sym(a.rcv)))}
+      ${line("Borrower pays", esc(sym(a.pay)))}
       ${line("Due", nice(a.due))}
       ${a.rate ? line("Rate when agreed", "$1 = " + money(a.rate, a.local, lc.dp ? 2 : 0)) : ""}
       ${a.createdAt ? line("Agreed on", nice(String(a.createdAt).slice(0, 10))) : ""}
@@ -693,28 +738,18 @@ function slipCard(a) {
 }
 function slipDetails(a) {
   const t = terms(a, rateFor(a.local) || a.rate), lc = TOK[a.local];
-  const av = (n, me) => `<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:${me ? "var(--green)" : "#2a4a3c"};color:${me ? "var(--onp)" : "var(--ink)"}">${esc(initials(n))}</span>${esc(n)}</span>`;
-  const table = t.moves ? `
-    <div class="card"><h2 style="margin-bottom:6px">If the ${esc(lc.name)} moves</h2>
-      <p class="small muted" style="margin:0 0 6px">You can see here who carries the exchange-rate risk. ${a.unit === "USD" ? "The debt is fixed in dollars." : "The debt is fixed in " + esc(lc.name) + " value."}</p>
+  const B = borrower(a), L = lender(a);
+  const sentence = `${B === "You" ? "You repay" : esc(B) + " repays"} ${L === "You" ? "you" : esc(L)} <b>${money(t.value, a.unit)}</b> by ${nice(a.due)}. `
+    + (t.needsFx ? `Paid in ${esc(sym(a.pay))}. Even Agent converts it to ${esc(sym(a.rcv))} on Textile FX and pays the lender.` : `Paid in ${esc(sym(a.pay))}, so no conversion is needed.`);
+  const loan = `Loan: ${money(a.amount, a.give)} ${esc(sym(a.give))} handed over${a.note ? ". For: " + esc(a.note) : ""}.`;
+  const more = t.moves ? `
+    <details class="card more"><summary>What if the ${esc(lc.name)} moves?<i aria-hidden="true"></i></summary>
+      <p class="small muted" style="margin:10px 0 6px">${a.unit === "USD" ? "The debt is fixed in dollars." : "The debt is fixed in " + esc(lc.name) + " value."}</p>
       <table><tr><th></th><th>Borrower pays</th><th>Lender gets</th></tr>
-      ${t.scen.map((s) => `<tr><td>${esc(s.label)}<div class="tiny faint">$1 = ${money(s.r, a.local, lc.dp ? 2 : 0)}</div></td><td>${money(s.pay, a.pay)}</td><td>${money(s.recv, a.rcv)}</td></tr>`).join("")}</table></div>
-    <div class="card" style="border-color:rgba(242,193,78,.35);background:linear-gradient(160deg,rgba(242,193,78,.08),var(--card))"><div class="small muted">Most the borrower could pay</div><div class="mid" style="color:var(--gold)">${money(t.worst, a.pay)}</div><div class="small muted">If the ${esc(lc.name)} moves ${MOVE * 100}% the wrong way. This becomes the agent's spending limit.</div></div>`
-    : `<div class="info">${I.shield}<span>The debt, the payment and the receipt are all in ${a.unit === "USD" ? "dollars" : esc(lc.name)}, so the exchange rate can't change anything. Even still records the agreed terms and repays on time.</span></div>`;
-  return `
-    <div class="card" style="margin-top:12px">
-      <div class="row"><span class="k">${I.user}Lender</span><span class="v">${av(lender(a), a.role === "lend")}</span></div>
-      <div class="row"><span class="k">${I.user}Borrower</span><span class="v">${av(borrower(a), a.role === "borrow")}</span></div>
-      <div class="row"><span class="k">${I.doc}Handed over</span><span class="v">${money(a.amount, a.give)} ${esc(sym(a.give))}</span></div>
-      <div class="row"><span class="k">${I.shield}Measured in</span><span class="v">${esc(unitName(a))}</span></div>
-      <div class="row"><span class="k">${I.wallet}Lender receives</span><span class="v">${esc(sym(a.rcv))}</span></div>
-      <div class="row"><span class="k">${I.wallet}Borrower pays with</span><span class="v">${esc(sym(a.pay))}</span></div>
-      <div class="row"><span class="k">${I.swap}Agreed rate</span><span class="v">$1 = ${money(a.rate, a.local, lc.dp ? 2 : 0)}</span></div>
-      <div class="row"><span class="k">${I.cal}Due date</span><span class="v">${nice(a.due)}</span></div>
-      ${a.note ? `<div class="row"><span class="k">${I.doc}For</span><span class="v">${esc(a.note)}</span></div>` : ""}
-    </div>
-    ${table}
-    <div class="info">${I.agent}<span>The borrower repays through <b style="color:var(--ink)">Even Agent</b>. It pays the lender the agreed value and returns anything extra.${t.needsFx ? " Conversion via <b style='color:var(--ink)'>Textile FX</b> on Celo." : ""}</span></div>`;
+      ${t.scen.map((s) => `<tr><td>${esc(s.label)}<div class="tiny faint">$1 = ${money(s.r, a.local, lc.dp ? 2 : 0)}</div></td><td>${money(s.pay, a.pay)}</td><td>${money(s.recv, a.rcv)}</td></tr>`).join("")}</table>
+      <p class="small muted" style="margin:10px 0 0">The most the borrower could pay is <b>${money(t.worst, a.pay)}</b> if the ${esc(lc.name)} moves ${MOVE * 100}% the wrong way. This is the agent's spending limit.</p>
+    </details>` : "";
+  return `<div class="card sumcard"><p>${sentence}</p><p class="small muted" style="margin-top:8px">${loan}</p></div>${more}`;
 }
 
 function vReview() {
@@ -758,9 +793,8 @@ function timeline(a) {
   const st = [
     { t: "Loan slip created", s: new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), done: true },
     { t: who + " confirms", s: a.confirmedAt ? new Date(a.confirmedAt).toLocaleDateString("en-GB") : "Waiting for confirmation", done: a.status !== "waiting" },
-    { t: "Borrower sends the repayment", s: a.repayTx ? "Sent to Even Agent" : "From any Celo wallet, on the due date", done: !!a.repayTx },
-    { t: "Agent converts on Textile FX", s: a.pay !== a.rcv ? "At the due-date rate" : "Not needed for this loan", done: false },
-    { t: "Lender repaid", s: nice(a.due), done: a.status === "repaid" },
+    { t: "Borrower repays", s: a.repayTx ? "Sent to Even Agent" : "Sends it to Even Agent by " + nice(a.due), done: !!a.repayTx },
+    { t: "Lender receives " + sym(a.rcv), s: a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: a.status === "repaid" },
   ];
   let nowSet = false;
   return `<div class="tl">${st.map((x) => { let c = x.done ? "done" : ""; if (!x.done && !nowSet) { c = "now"; nowSet = true; }
@@ -816,7 +850,7 @@ function vWallet() {
     : `<div class="card hero"><div class="small muted">Available balance</div>
         <div class="big">${b ? money(totalUsd, "USD") : "…"}</div>
         <div class="small muted">${b ? "All stablecoins, at live Textile rates" : ""}</div></div>
-      <div class="card">${rows || '<p class="muted">Loading…</p>'}</div>
+      <div class="card">${rows || '<p class="muted">Loading…</p>'}<button class="btn ghost" style="margin-top:12px" onclick="openConvert()">${I.swap} Convert cNGN or USD₮</button></div>
       <div class="card"><div class="small muted">Your address</div><div class="hash" style="margin:6px 0 12px">${S.wallet}</div>
         <div class="btnrow"><button class="btn ghost" onclick="copy(S.wallet)">${I.copy} Copy</button><a class="btn ghost" style="text-decoration:none" href="https://celoscan.io/address/${S.wallet}" target="_blank" rel="noopener">${I.link} Celoscan</a></div></div>`}
   </main>`;
@@ -844,6 +878,7 @@ function setF(k, v) {
   const f = S.f;
   if (k === "local") { const old = f.local; ["give", "unit", "rcv", "pay"].forEach((x) => { if (f[x] === old) f[x] = v; }); f.local = v; flag("even.local", v); }
   else if (k === "give") { f.give = v; f.rcv = v; f.pay = v; }
+  else if (k === "unit" && !f.t2) { f.unit = v; f.rcv = v === "USD" ? "USD" : f.local; f.pay = "USD"; }
   else f[k] = v;
   render();
 }
@@ -856,7 +891,7 @@ async function pasteAddr() {
 }
 function stepNext() {
   const f = S.f, amt = Number(String(f.amount).replace(/,/g, "")), e = (m) => { $("#err").textContent = m; };
-  if (S.step === 1) { if (!(amt > 0)) return e("Enter the amount."); if (!rateFor(f.local)) return e("Waiting for the live rate…"); S.step = 2; return render(); }
+  if (S.step === 1) { if (!(amt > 0)) return e("Enter the amount."); if (!rateFor(f.local)) return e("Waiting for the live rate…"); if (!f.t2) { f.rcv = f.unit === "USD" ? "USD" : f.local; f.pay = "USD"; } S.step = 2; return render(); }
   if (S.step === 2) { S.step = 3; return render(); }
   if (!f.otherName.trim()) return e("Add their name.");
   if (!isAddr(f.other)) return e("Enter their Celo wallet: 0x followed by 40 characters.");
@@ -864,6 +899,7 @@ function stepNext() {
   if (!f.due) return e("Pick a due date.");
   if (!f.meName.trim()) return e("Add your name, so they know who sent the slip.");
   if (!S.wallet) return e("Connect your wallet first (top right), so the slip records your address.");
+  if (!(rateFor(f.local) > 0)) return e("The live rate has not loaded yet. Wait a moment and try again.");
   flag("even.name", f.meName.trim());
   S.cur = { ...f, amount: amt, other: f.other.trim(), otherName: f.otherName.trim(), id: newId(), rate: rateFor(f.local), me: S.wallet, status: "waiting", createdAt: new Date().toISOString() };
   S.view = "review"; render(); scrollTo(0, 0);
@@ -875,7 +911,7 @@ async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Co
 async function shareSlip() {
   const a = S.cur;
   const payload = { id: a.id, role: a.role === "lend" ? "borrow" : "lend", amount: a.amount, local: a.local, give: a.give, unit: a.unit, rcv: a.rcv, pay: a.pay, due: a.due, note: a.note, rate: a.rate, other: a.me || "", otherName: a.meName || "", fromName: a.meName || "", createdAt: a.createdAt, status: "waiting" };
-  const url = location.origin + "/app#slip=" + b64e(payload);
+  const url = location.origin + "/app#s=" + packSlip(payload);
   if (navigator.share) { try { await navigator.share({ title: "Even loan slip " + a.id, text: "Please check and confirm our loan slip on Even.", url }); return; } catch {} }
   copy(url);
 }
@@ -933,6 +969,48 @@ async function sendRepay() {
     S.view = "slip"; render(); toast("Sent to Even Agent");
   } catch (x) { e(x?.message || "Cancelled"); }
 }
+// ---------------- convert cNGN <-> USD₮ through Even Agent ----------------
+function openConvert() { S.cv = { sell: "NGN", amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
+function cvEst() {
+  const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", r = rateFor("NGN"), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
+  if (!r || !amt) return "";
+  return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : "NGN", buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, "NGN")}, minus a small fee</span></span></div>`;
+}
+function setCv(k, v) { S.cv[k] = v; if (k === "sell") S.cv.amt = ""; render(); }
+function maxCv() { const b = S.bal && S.bal[S.cv.sell]; if (b > 0) { S.cv.amt = String(Math.floor(b * 100) / 100); render(); } }
+function vConvert() {
+  const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", bal = S.bal && S.bal[c.sell];
+  return `<main class="narrow create">${topbar("Convert", "tab('wallet')")}
+    <div class="q">What do you want to convert?</div>
+    <p class="muted small" style="margin:0 0 12px">Even Agent converts on Textile FX and sends the result to this wallet.</p>
+    <div class="seg" style="margin-bottom:6px">
+      <button class="opt ${c.sell === "NGN" ? "on" : ""}" onclick="setCv('sell','NGN')"><span class="t">cNGN to USD₮</span><span class="s">Naira to dollars</span></button>
+      <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCv('sell','USD')"><span class="t">USD₮ to cNGN</span><span class="s">Dollars to naira</span></button>
+    </div>
+    <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
+    <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
+    <div id="cve">${cvEst()}</div>
+    <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
+    <div class="err" id="err"></div>
+    <div class="sticky free"><button class="btn" onclick="sendConvert()">Send to Even Agent</button></div>
+  </main>`;
+}
+async function sendConvert() {
+  const c = S.cv, e = (m) => { $("#err").textContent = m; }, amt = Number(String(c.amt).replace(/,/g, ""));
+  if (!(amt > 0)) return e("Enter an amount.");
+  if (!S.wallet) return e("Connect your wallet first.");
+  if (S.chain !== CELO_ID) return e("Switch to Celo first.");
+  if (!S.tag) return e("Still loading. Try again in a moment.");
+  if (S.bal && S.bal[c.sell] !== undefined && S.bal[c.sell] < amt) return e("Not enough " + sym(c.sell) + " in this wallet.");
+  const buy = c.sell === "USD" ? "NGN" : "USD", raw = BigInt(Math.round(amt * 1e6));
+  const termsText = ["EVENSWAP1", S.wallet, buy].join("|") + ";";
+  const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
+  try {
+    e("Confirm in your wallet…");
+    await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK[c.sell].addr, data }] });
+    tab("wallet"); toast("Sent to Even Agent. Your " + sym(buy) + " arrives when it runs.");
+  } catch (x) { e(x?.message || "Cancelled"); }
+}
 async function loadTag() { try { const r = await fetch("/tag.json", { cache: "no-store" }); const j = await r.json(); if (/^0x[0-9a-f]+$/i.test(j.suffix)) S.tag = j; } catch {} render(); }
 
 // ---------------- render ----------------
@@ -942,12 +1020,13 @@ function render() {
   const welcome = !S.shared && !flag("even.welcomed") && !load().length;
   if (S.shared) html = vShared();
   else if (welcome) html = vWelcome();
-  else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip() : v === "repay" ? vRepay()
+  else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip() : v === "repay" ? vRepay() : v === "convert" ? vConvert()
     : v === "loans" ? vLoans() : v === "agent" ? vAgent() : v === "wallet" ? vWallet() : vHome();
   $("#root").innerHTML = (welcome ? "" : nav()) + html + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : "");
 }
 
-if (location.hash.startsWith("#slip=")) { try { S.shared = norm(b64d(location.hash.slice(6))); } catch { S.shared = null; } }
+if (location.hash.startsWith("#s=")) { try { S.shared = norm(unpackSlip(location.hash.slice(3))); } catch { S.shared = null; } }
+else if (location.hash.startsWith("#slip=")) { try { S.shared = norm(b64d(location.hash.slice(6))); } catch { S.shared = null; } }
 render(); loadRate(); loadProof(); loadTag(); setInterval(loadRate, 60000);
 if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then(async (a) => { if (a && a[0]) { S.wallet = a[0]; S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances(); } }).catch(() => {});
 </script>

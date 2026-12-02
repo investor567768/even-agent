@@ -52,9 +52,19 @@ const save = () => writeFileSync(STATE, JSON.stringify(state, null, 2));
 // ---------- the loan terms, carried inside the borrower's own repayment transaction ----------
 // The app appends "EVEN1|id|lender|local|unit|value|rcv;" after the transfer data (the token ignores it).
 const MARK = Buffer.from("EVEN1|").toString("hex");
+const MARKS = Buffer.from("EVENSWAP1|").toString("hex");
 function readTerms(input) {
   const hex = input.slice(2).toLowerCase();
   if (!hex.startsWith("a9059cbb")) return null;
+  // a cash-out request: "EVENSWAP1|recipient|token-to-receive;" (convert everything sent, then send it to the recipient)
+  const j = hex.indexOf(MARKS, 136);
+  if (j >= 0) {
+    const t = Buffer.from(hex.slice(j), "hex").toString("latin1"), e2 = t.indexOf(";");
+    if (e2 < 0) return null;
+    const [v2, to, buy] = t.slice(0, e2).split("|");
+    if (v2 !== "EVENSWAP1" || !/^0x[0-9a-fA-F]{40}$/.test(to) || !TOK[buy]) return { bad: t.slice(0, e2) };
+    return { kind: "swap", to, buy };
+  }
   const i = hex.indexOf(MARK, 136);
   if (i < 0) return null;
   const text = Buffer.from(hex.slice(i), "hex").toString("latin1");
@@ -148,6 +158,34 @@ async function settle(p) {
   writeFileSync(`.evidence/celo-settle-${ts}.json`, plain({ loan: terms.id, transactionHash: hash, status: result.status, lender, paid: fmt(give, rcv), owed: fmt(need, rcv), rate: ngnPerUsd, steps: plan, rfqId: q ? q.d.rfqId : null, tag }) + "\n");
   return result.status === "success" || !!hash;
 }
+// ---------- cash-out: convert what was sent, send the result to the recipient ----------
+async function swapOut(p) {
+  const { terms, pay, R, borrower, inTx } = p, buy = terms.buy;
+  if (pay === buy) { console.log("Ignored: the cash-out asks for the same token.", inTx); return "ignore"; }
+  console.log(`\nCash-out: ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to ${terms.to}.`);
+  if (R > CAP[pay]) { console.log(`STOP: ${fmt(R, pay)} is above the agent's daily cap of ${fmt(CAP[pay], pay)}. Nothing sent. Return the money by hand.`); return false; }
+  let all; try { all = await preview(pay, buy, R); } catch (e) { console.log("Textile preview failed:", e instanceof Error ? e.message : String(e)); return false; }
+  const plan = [`convert ${fmt(R, pay)} to about ${fmt(all, buy)} on Textile FX`, `send it to ${terms.to}`];
+  if (!AUTO && !(await ask(plan))) return false;
+  let q; try { q = await quote(pay, buy, R); } catch (e) { console.log("Textile quote failed:", e instanceof Error ? e.message : String(e)); return false; }
+  if (q.buy > CAP[buy]) { await q.cancel(); console.log(`STOP: the result ${fmt(q.buy, buy)} is above the agent's daily cap. Nothing sent. Return the money by hand.`); return false; }
+  const calls = [
+    { to: TOK[pay], data: encodeFunctionData({ abi: erc20, functionName: "approve", args: [REACTOR, R] }) },
+    { to: q.swap.to, data: q.swap.data + sfx.slice(2) },
+    T(buy, terms.to, q.buy),
+  ];
+  console.log(`Sending in one transaction:\n  - convert ${fmt(R, pay)} to ${fmt(q.buy, buy)} on Textile FX (quote ${q.d.rfqId})\n  - send ${fmt(q.buy, buy)} to ${terms.to}`);
+  let result;
+  try { result = await client.execute({ session, calls, feeToken: NATIVE_TOKEN }); }
+  catch (e) { await q.cancel(); console.log("execute failed:", e instanceof Error ? e.message : String(e)); return false; }
+  const hash = result.transactionHash;
+  let tag = null; try { tag = await verifyTx({ client: pub, hash }); } catch (e) { tag = { error: String(e) }; }
+  if (hash) { try { await fetch(API + "/rfq/" + q.d.rfqId + "/submit", { method: "POST", headers: { "Content-Type": "application/json", "X-Rfq-Claim": q.d.claimToken }, body: JSON.stringify({ txHash: hash }) }); } catch {} }
+  console.log("status:", result.status, "| tagged:", !!(tag && tag.codes && tag.codes.includes(TAG)));
+  console.log("Even Agent's transaction: https://celoscan.io/tx/" + hash);
+  writeFileSync(`.evidence/celo-cashout-${Date.now()}.json`, plain({ transactionIn: inTx, transactionHash: hash, from: borrower, to: terms.to, sold: fmt(R, pay), received: fmt(q.buy, buy), rfqId: q.d.rfqId, status: result.status, tag }) + "\n");
+  return result.status === "success" || !!hash;
+}
 async function ask(plan) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const a = await rl.question("Plan:\n  - " + plan.join("\n  - ") + "\nType YES to go ahead: "); rl.close();
@@ -170,9 +208,12 @@ for (;;) {
         const tx = await pub.getTransaction({ hash: log.transactionHash });
         const terms = tx && same(tx.to, log.address) ? readTerms(tx.input) : null;
         if (!terms) continue;                                   // not an Even repayment (for example a Textile swap output)
+        if (terms.kind === "swap" && same(terms.to, AGENT)) { console.log("Ignored: cash-out to the agent itself.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
         if (terms.bad) { console.log("Ignored a repayment with unreadable terms:", log.transactionHash, terms.bad); state.done.push(log.transactionHash); save(); continue; }
-        if (same(terms.lender, AGENT) || same(terms.lender, log.args.from)) { console.log("Ignored: lender is the agent or the borrower.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
-        const ok = await settle({ terms, pay: codeOf(log.address), R: log.args.value, borrower: log.args.from, inTx: log.transactionHash });
+        if (!terms.kind && (same(terms.lender, AGENT) || same(terms.lender, log.args.from))) { console.log("Ignored: lender is the agent or the borrower.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
+        const ok = terms.kind === "swap"
+          ? await swapOut({ terms, pay: codeOf(log.address), R: log.args.value, borrower: log.args.from, inTx: log.transactionHash })
+          : await settle({ terms, pay: codeOf(log.address), R: log.args.value, borrower: log.args.from, inTx: log.transactionHash });
         if (ok) { state.done.push(log.transactionHash); save(); }
         else { console.log("Not settled. It will be offered again on the next pass."); stuck = Number(log.blockNumber); break; }
       }
