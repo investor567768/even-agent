@@ -158,6 +158,19 @@ async function settle(p) {
   writeFileSync(`.evidence/celo-settle-${ts}.json`, plain({ loan: terms.id, transactionHash: hash, status: result.status, lender, paid: fmt(give, rcv), owed: fmt(need, rcv), rate: ngnPerUsd, steps: plan, rfqId: q ? q.d.rfqId : null, tag }) + "\n");
   return result.status === "success" || !!hash;
 }
+// ---------- send the money back to the sender when it cannot be converted ----------
+async function refund(pay, R, to, inTx, why) {
+  console.log(`Returning ${fmt(R, pay)} to ${to} (${why}).`);
+  if (R > CAP[pay]) { console.log(`STOP: above the agent's daily cap of ${fmt(CAP[pay], pay)}. Return it by hand.`); return false; }
+  try {
+    const result = await client.execute({ session, calls: [T(pay, to, R)], feeToken: NATIVE_TOKEN });
+    console.log("status:", result.status);
+    console.log("Return transaction: https://celoscan.io/tx/" + result.transactionHash);
+    writeFileSync(`.evidence/celo-refund-${Date.now()}.json`, plain({ transactionIn: inTx, transactionHash: result.transactionHash, to, returned: fmt(R, pay), why, status: result.status }) + "\n");
+    return result.status === "success" || !!result.transactionHash;
+  } catch (e) { console.log("return failed:", e instanceof Error ? e.message : String(e)); return false; }
+}
+
 // ---------- cash-out: convert what was sent, send the result to the recipient ----------
 async function swapOut(p) {
   const { terms, pay, R, borrower, inTx } = p, buy = terms.buy;
@@ -167,7 +180,12 @@ async function swapOut(p) {
   let all; try { all = await preview(pay, buy, R); } catch (e) { console.log("Textile preview failed:", e instanceof Error ? e.message : String(e)); return false; }
   const plan = [`convert ${fmt(R, pay)} to about ${fmt(all, buy)} on Textile FX`, `send it to ${terms.to}`];
   if (!AUTO && !(await ask(plan))) return false;
-  let q; try { q = await quote(pay, buy, R); } catch (e) { console.log("Textile quote failed:", e instanceof Error ? e.message : String(e)); return false; }
+  let q; try { q = await quote(pay, buy, R); } catch (e) {
+    const m = e instanceof Error ? e.message : String(e);
+    console.log("Textile quote failed:", m);
+    if (/below the RFQ minimum/i.test(m)) return await refund(pay, R, borrower, inTx, "below Textile FX's minimum size");
+    return false;
+  }
   if (q.buy > CAP[buy]) { await q.cancel(); console.log(`STOP: the result ${fmt(q.buy, buy)} is above the agent's daily cap. Nothing sent. Return the money by hand.`); return false; }
   const calls = [
     { to: TOK[pay], data: encodeFunctionData({ abi: erc20, functionName: "approve", args: [REACTOR, R] }) },
