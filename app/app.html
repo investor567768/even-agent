@@ -388,6 +388,10 @@ main.create{padding-bottom:28px}
 // ---------------- constants ----------------
 const CELO_ID = "0xa4ec";
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
+const MAX_USD = 50; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
+const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor("NGN") || 1000));
+const overMax = (amt, code) => usdOf(amt, code) > MAX_USD;
+const MAX_MSG = "Beta limit: Even Agent takes at most $" + MAX_USD + " per transaction. Send a smaller amount.";
 const USDT = { sym: "USD₮", addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sign: "$", name: "dollar", word: "Dollars", dp: 2 };
 const LOCALS = {
   NGN: { sym: "cNGN", addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sign: "₦", name: "naira", word: "Naira", dp: 0, proven: true },
@@ -930,6 +934,7 @@ function repayPlan(a) {
   const need = conv(t.value, a.unit, a.rcv, r);                       // what the lender must receive
   const exact = a.pay === a.rcv && a.unit === a.rcv;
   const send = exact ? need : conv(need, a.rcv, a.pay, r) * 1.01;     // 1% buffer for rate moves; the agent returns the rest
+  if (overMax(Math.ceil(send * 1e6) / 1e6, a.pay)) return { err: MAX_MSG + " This repayment is larger than that, so it can't go through Even Agent yet." };
   return { r, t, need, send: Math.ceil(send * 1e6) / 1e6, exact };
 }
 function vRepay() {
@@ -979,7 +984,11 @@ function cvEst() {
 // Textile FX refuses swaps below about $1, so ask for a little more than that
 function cvMin() { const r = rateFor("NGN") || 1500; return S.cv.sell === "USD" ? 1.02 : Math.ceil(1.02 * r); }
 function setCv(k, v) { S.cv[k] = v; if (k === "sell") S.cv.amt = ""; render(); }
-function maxCv() { const b = S.bal && S.bal[S.cv.sell]; if (b > 0) { S.cv.amt = String(Math.floor(b * 100) / 100); render(); } }
+function maxCv() {
+  const b = S.bal && S.bal[S.cv.sell]; if (!(b > 0)) return;
+  const lim = S.cv.sell === "USD" ? MAX_USD : Math.floor(MAX_USD * (rateFor("NGN") || 1000));
+  S.cv.amt = String(Math.floor(Math.min(b, lim) * 100) / 100); render();
+}
 function vConvert() {
   const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", bal = S.bal && S.bal[c.sell];
   return `<main class="narrow create">${topbar("Convert", "tab('wallet')")}
@@ -992,7 +1001,7 @@ function vConvert() {
     <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 0)}.${rateFor("NGN") ? "" : " Loading the live rate…"}</p>
+    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 0)}. Maximum $${MAX_USD} (beta).${rateFor("NGN") ? "" : " Loading the live rate…"}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
     <div class="sticky free"><button class="btn" onclick="sendConvert()">Send to Even Agent</button></div>
@@ -1006,6 +1015,7 @@ async function sendConvert() {
   if (!S.tag) return e("Still loading. Try again in a moment.");
   if (S.bal && S.bal[c.sell] !== undefined && S.bal[c.sell] < amt) return e("Not enough " + sym(c.sell) + " in this wallet.");
   if (!rateFor("NGN")) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
+  if (overMax(amt, c.sell)) return e(MAX_MSG);
   const mn = cvMin(); if (mn && amt < mn) return e("Too small. Textile FX needs at least about " + money(mn, c.sell, 2) + ".");
   const buy = c.sell === "USD" ? "NGN" : "USD", raw = BigInt(Math.round(amt * 1e6));
   const termsText = ["EVENSWAP1", S.wallet, buy].join("|") + ";";

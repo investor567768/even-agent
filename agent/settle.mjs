@@ -21,7 +21,7 @@ const TAG = "celo_ebbe2cd69837";
 const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
 const TOK = { USD: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", NGN: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f" };
 const SYM = { USD: "USD₮", NGN: "cNGN" };
-const CAP = { USD: 20000000n, NGN: 30000000000n };      // session key daily caps (6 decimals)
+const CAP = { USD: 60000000n, NGN: 90000000000n };      // session key daily caps (6 decimals)
 const DUST = { USD: 10000n, NGN: 10000000n };            // refunds below 0.01 USD₮ / ₦10 are not worth a transfer
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const plain = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
