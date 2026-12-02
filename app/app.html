@@ -510,9 +510,9 @@ const statusPill = (a) => a.status === "repaid" ? '<span class="pill">' + I.chec
 async function loadRate() {
   try {
     const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
-    if (!r.ok || !j.rates) throw 0;
+    if (!r.ok || !j.rates || !j.rates.some((x) => x.code === "NGN")) throw 0;
     const m = {}; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at; S.rateErr = false;
-  } catch { S.rateErr = true; }
+  } catch { S.rateErr = true; setTimeout(loadRate, 4000); }
   render();
 }
 async function loadProof() {
@@ -970,14 +970,14 @@ async function sendRepay() {
   } catch (x) { e(x?.message || "Cancelled"); }
 }
 // ---------------- convert cNGN <-> USD₮ through Even Agent ----------------
-function openConvert() { S.cv = { sell: "NGN", amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
+function openConvert() { if (!S.rates) loadRate(); S.cv = { sell: "NGN", amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
 function cvEst() {
   const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", r = rateFor("NGN"), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
   if (!r || !amt) return "";
   return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : "NGN", buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, "NGN")}, minus a small fee</span></span></div>`;
 }
 // Textile FX refuses swaps below about $1, so ask for a little more than that
-function cvMin() { const r = rateFor("NGN"); if (!r) return 0; return S.cv.sell === "USD" ? 1.02 : Math.ceil(1.02 * r); }
+function cvMin() { const r = rateFor("NGN") || 1500; return S.cv.sell === "USD" ? 1.02 : Math.ceil(1.02 * r); }
 function setCv(k, v) { S.cv[k] = v; if (k === "sell") S.cv.amt = ""; render(); }
 function maxCv() { const b = S.bal && S.bal[S.cv.sell]; if (b > 0) { S.cv.amt = String(Math.floor(b * 100) / 100); render(); } }
 function vConvert() {
@@ -992,7 +992,7 @@ function vConvert() {
     <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 0)}.</p>
+    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 0)}.${rateFor("NGN") ? "" : " Loading the live rate…"}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
     <div class="sticky free"><button class="btn" onclick="sendConvert()">Send to Even Agent</button></div>
@@ -1005,6 +1005,7 @@ async function sendConvert() {
   if (S.chain !== CELO_ID) return e("Switch to Celo first.");
   if (!S.tag) return e("Still loading. Try again in a moment.");
   if (S.bal && S.bal[c.sell] !== undefined && S.bal[c.sell] < amt) return e("Not enough " + sym(c.sell) + " in this wallet.");
+  if (!rateFor("NGN")) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
   const mn = cvMin(); if (mn && amt < mn) return e("Too small. Textile FX needs at least about " + money(mn, c.sell, 2) + ".");
   const buy = c.sell === "USD" ? "NGN" : "USD", raw = BigInt(Math.round(amt * 1e6));
   const termsText = ["EVENSWAP1", S.wallet, buy].join("|") + ";";
