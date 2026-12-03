@@ -833,7 +833,7 @@ function vAgent() {
       </div>
       <div class="card"><h2 style="margin-bottom:8px">Its limits, enforced on Celo</h2>
         <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
-        <div class="row"><span class="k">${I.doc}Can call</span><span class="v">USD₮, cNGN, Textile FX only</span></div>
+        <div class="row"><span class="k">${I.doc}Can call</span><span class="v">${LIVE.map((k) => esc(TOK[k].sym)).join(", ")}, USD₮, Textile FX only</span></div>
         <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">Per token, per day</span></div>
         <div class="row"><span class="k">${I.clock}Expiry</span><span class="v">Set at grant</span></div>
         <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction, any time</span></div>
@@ -854,7 +854,7 @@ function vAgent() {
 function vWallet() {
   const b = S.bal;
   const totalUsd = b ? Object.keys(TOK).reduce((s, k) => s + (k === "USD" ? b.USD : (rateFor(k) ? b[k] / rateFor(k) : 0)), 0) : null;
-  const rows = b ? Object.keys(TOK).filter((k) => k === "USD" || k === "NGN" || b[k] > 0).map((k) =>
+  const rows = b ? Object.keys(TOK).filter((k) => k === "USD" || LIVE.includes(k) || b[k] > 0).map((k) =>
     `<div class="row"><span class="k"><span class="pill grey">${esc(TOK[k].sym)}</span></span><span class="v">${money(b[k], k, 2)}</span></div>`).join("") : "";
   return `<main class="narrow">${topbar("Wallet")}
     ${!S.wallet ? `<div class="card empty" style="margin-top:8px"><div class="ic">${I.wallet}</div><h2>Connect your Celo wallet</h2><p class="muted small" style="margin:6px 0 16px">Even never holds your money. Your wallet stays yours.</p><button class="btn" onclick="connect()">Connect wallet</button></div>`
@@ -862,7 +862,7 @@ function vWallet() {
     : `<div class="card hero"><div class="small muted">Available balance</div>
         <div class="big">${b ? money(totalUsd, "USD") : "…"}</div>
         <div class="small muted">${b ? "All stablecoins, at live Textile rates" : ""}</div></div>
-      <div class="card">${rows || '<p class="muted">Loading…</p>'}<button class="btn ghost" style="margin-top:12px" onclick="openConvert()">${I.swap} Convert cNGN or USD₮</button></div>
+      <div class="card">${rows || '<p class="muted">Loading…</p>'}<button class="btn ghost" style="margin-top:12px" onclick="openConvert()">${I.swap} Convert ${LIVE.map((k) => esc(TOK[k].sym)).join(", ")} and USD₮</button></div>
       <div class="card"><div class="small muted">Your address</div><div class="hash" style="margin:6px 0 12px">${S.wallet}</div>
         <div class="btnrow"><button class="btn ghost" onclick="copy(S.wallet)">${I.copy} Copy</button><a class="btn ghost" style="text-decoration:none" href="https://celoscan.io/address/${S.wallet}" target="_blank" rel="noopener">${I.link} Celoscan</a></div></div>`}
   </main>`;
@@ -970,7 +970,7 @@ async function sendRepay() {
   const a = S.cur, p = repayPlan(a), lender = lenderAddr(a), e = (m) => { $("#err").textContent = m; };
   if (p.err || !S.tag) return;
   const raw = rawOf(p.send, TOK[a.pay].dec);
-  if (S.bal && S.bal[a.pay] !== undefined && S.bal[a.pay] < p.send) return e("Not enough " + sym(a.pay) + " in this wallet.");
+  if (S.bal && S.bal[a.pay] !== undefined && S.bal[a.pay] < p.send) return e("Not enough " + sym(a.pay) + " in this wallet. You can convert from the Wallet tab first.");
   const value = (Math.round(p.t.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
   const termsText = ["EVEN1", a.id, lender, a.local, a.unit, value, a.rcv].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
@@ -999,7 +999,7 @@ function vLend() {
       <div class="big">${money(p.send, "USD", 2)} <span style="font-size:18px">USD₮</span></div>
       <div class="small muted">at $1 = ${money(p.r, a.local)} (live Textile FX rate)</div></div>
     <div class="card">
-      <div class="row"><span class="k">${I.user}Borrower gets</span><span class="v">about ${money(p.live * 0.99, a.local, 0)} ${esc(sym(a.local))}</span></div>
+      <div class="row"><span class="k">${I.user}Borrower gets</span><span class="v">about ${money(p.live * 0.99, a.local)} ${esc(sym(a.local))}</span></div>
       <div class="row"><span class="k">${I.shield}Agreed value</span><span class="v">${money(p.value, a.local)}</span></div>
       <div class="row"><span class="k">${I.swap}Conversion</span><span class="v">Textile FX, by Even Agent</span></div>
       <div class="row"><span class="k">${I.wallet}Borrower wallet</span><span class="v hash">${esc(short(a.other))}</span></div>
@@ -1028,51 +1028,56 @@ async function sendLend() {
     S.view = "slip"; render(); toast("Sent to Even Agent");
   } catch (x) { e(x?.message || "Cancelled"); }
 }
-// ---------------- convert cNGN <-> USD₮ through Even Agent ----------------
-function openConvert() { if (!S.rates) loadRate(); S.cv = { sell: "NGN", amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
+// ---------------- convert between USD₮ and a live local currency through Even Agent ----------------
+function openConvert() { if (!S.rates) loadRate(); const l = LIVE.includes(prefLocal()) ? prefLocal() : "NGN"; S.cv = { local: l, sell: l, amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
+const cvBuy = () => (S.cv.sell === "USD" ? S.cv.local : "USD");
 function cvEst() {
-  const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", r = rateFor("NGN"), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
+  const c = S.cv, buy = cvBuy(), r = rateFor(c.local), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
   if (!r || !amt) return "";
-  return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : "NGN", buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, "NGN")}, minus a small fee</span></span></div>`;
+  return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : c.local, buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, c.local, TOK[c.local].dp ? 2 : 0)}, minus a small fee</span></span></div>`;
 }
 // Textile FX refuses swaps below about $1, so ask for a little more than that
-function cvMin() { const r = rateFor("NGN") || 1500; return S.cv.sell === "USD" ? 1.02 : Math.ceil(1.02 * r); }
-function setCv(k, v) { S.cv[k] = v; if (k === "sell") S.cv.amt = ""; render(); }
+function cvMin() { const c = S.cv, r = rateFor(c.local) || 1500; return c.sell === "USD" ? 1.02 : Math.ceil(1.02 * r * 100) / 100; }
+function setCvLocal(code) { S.cv.local = code; if (S.cv.sell !== "USD") S.cv.sell = code; S.cv.amt = ""; render(); }
+function setCvSide(usd) { S.cv.sell = usd ? "USD" : S.cv.local; S.cv.amt = ""; render(); }
 function maxCv() {
   const b = S.bal && S.bal[S.cv.sell]; if (!(b > 0)) return;
-  const lim = S.cv.sell === "USD" ? MAX_USD : Math.floor(MAX_USD * (rateFor("NGN") || 1000));
+  const lim = S.cv.sell === "USD" ? MAX_USD : Math.floor(MAX_USD * (rateFor(S.cv.local) || 1));
   S.cv.amt = String(Math.floor(Math.min(b, lim) * 100) / 100); render();
 }
 function vConvert() {
-  const c = S.cv, buy = c.sell === "USD" ? "NGN" : "USD", bal = S.bal && S.bal[c.sell];
+  const c = S.cv, buy = cvBuy(), bal = S.bal && S.bal[c.sell], lc = TOK[c.local];
+  const chips = LIVE.length > 1 ? `<label class="l">Currency</label><div class="cchips">${LIVE.map((k) => `<button class="cchip ${c.local === k ? "on" : ""}" onclick="setCvLocal('${k}')">${esc(TOK[k].word)}</button>`).join("")}</div>` : "";
   return `<main class="narrow create">${topbar("Convert", "tab('wallet')")}
     <div class="q">What do you want to convert?</div>
     <p class="muted small" style="margin:0 0 12px">Even Agent converts on Textile FX and sends the result to this wallet.</p>
-    <div class="seg" style="margin-bottom:6px">
-      <button class="opt ${c.sell === "NGN" ? "on" : ""}" onclick="setCv('sell','NGN')"><span class="t">cNGN to USD₮</span><span class="s">Naira to dollars</span></button>
-      <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCv('sell','USD')"><span class="t">USD₮ to cNGN</span><span class="s">Dollars to naira</span></button>
+    ${chips}
+    <div class="seg" style="margin:10px 0 6px">
+      <button class="opt ${c.sell !== "USD" ? "on" : ""}" onclick="setCvSide(false)"><span class="t">${esc(lc.sym)} to USD₮</span><span class="s">${esc(cap(lc.name))} to dollars</span></button>
+      <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCvSide(true)"><span class="t">USD₮ to ${esc(lc.sym)}</span><span class="s">Dollars to ${esc(lc.name)}</span></button>
     </div>
     <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 0)}. Maximum $${MAX_USD} (beta).${rateFor("NGN") ? "" : " Loading the live rate…"}</p>
+    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 2)}. Maximum $${MAX_USD} (beta).${rateFor(c.local) ? "" : " Loading the live rate…"}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
     <div class="sticky free"><button class="btn" onclick="sendConvert()">Send to Even Agent</button></div>
   </main>`;
 }
 async function sendConvert() {
-  const c = S.cv, e = (m) => { $("#err").textContent = m; }, amt = Number(String(c.amt).replace(/,/g, ""));
+  const c = S.cv, e = (m) => { $("#err").textContent = m; }, amt = Number(String(c.amt).replace(/,/g, "")), buy = cvBuy();
   if (!(amt > 0)) return e("Enter an amount.");
   if (!S.wallet) return e("Connect your wallet first.");
   if (S.chain !== CELO_ID) return e("Switch to Celo first.");
   if (!S.tag) return e("Still loading. Try again in a moment.");
+  if (!LIVE.includes(c.local)) return e("That currency is not live yet.");
   if (S.bal && S.bal[c.sell] !== undefined && S.bal[c.sell] < amt) return e("Not enough " + sym(c.sell) + " in this wallet.");
-  if (!rateFor("NGN")) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
+  if (!rateFor(c.local)) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
   if (overMax(amt, c.sell)) return e(MAX_MSG);
   const mn = cvMin(); if (mn && amt < mn) return e("Too small. Textile FX needs at least about " + money(mn, c.sell, 2) + ".");
-  const buy = c.sell === "USD" ? "NGN" : "USD", raw = BigInt(Math.round(amt * 1e6));
-  const termsText = ["EVENSWAP1", S.wallet, buy].join("|") + ";";
+  const raw = rawOf(amt, TOK[c.sell].dec);
+  const termsText = ["EVENSWAP1", S.wallet, buy === "USD" ? "USD" : c.local].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
   try {
     e("Confirm in your wallet…");

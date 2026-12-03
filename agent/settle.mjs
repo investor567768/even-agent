@@ -180,7 +180,7 @@ async function settle(p) {
   console.log("status:", result.status, "| tagged:", !!(tag && tag.codes && tag.codes.includes(TAG)));
   console.log("Even Agent's transaction: https://celoscan.io/tx/" + hash);
   const ts = Date.now();
-  writeFileSync(`.evidence/celo-repay-in-${ts}.json`, plain({ loan: terms.id, transactionHash: inTx, borrower, token: SYM[pay], amount: formatUnits(R, 6), tag: inTag }) + "\n");
+  writeFileSync(`.evidence/celo-repay-in-${ts}.json`, plain({ loan: terms.id, transactionHash: inTx, borrower, token: SYM[pay], amount: formatUnits(R, TOKENS[pay].dec), tag: inTag }) + "\n");
   writeFileSync(`.evidence/celo-settle-${ts}.json`, plain({ loan: terms.id, transactionHash: hash, status: result.status, lender, paid: fmt(give, rcv), owed: fmt(need, rcv), rate, local: loc, steps: plan, rfqId: q ? q.d.rfqId : null, tag }) + "\n");
   return result.status === "success" || !!hash;
 }
@@ -201,7 +201,7 @@ async function refund(pay, R, to, inTx, why) {
 async function swapOut(p) {
   const { terms, pay, R, borrower, inTx } = p, buy = terms.buy, lend = terms.kind === "lend";
   if (pay === buy) { console.log("Ignored: the request asks for the same token.", inTx); return "ignore"; }
-  if (lend) console.log(`\nLoan ${terms.id}: lender ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to the borrower ${terms.to}. Agreed value: ${terms.value} naira.`);
+  if (lend) console.log(`\nLoan ${terms.id}: lender ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to the borrower ${terms.to}. Agreed value: ${terms.value} ${terms.buy}.`);
   else console.log(`\nCash-out: ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to ${terms.to}.`);
   if (R > CAP[pay]) { console.log(`STOP: ${fmt(R, pay)} is above the agent's daily cap of ${fmt(CAP[pay], pay)}. Nothing sent. Return the money by hand.`); return false; }
   let all; try { all = await preview(pay, buy, R); } catch (e) { console.log("Textile preview failed:", e instanceof Error ? e.message : String(e)); return false; }
