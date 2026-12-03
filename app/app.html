@@ -968,16 +968,19 @@ function vAgent() {
       <div class="card hero" style="text-align:center;padding:26px 18px">
         <div class="bot">${I.agent}</div>
         <h2 style="font-size:20px">Pays only what was agreed</h2>
-        <p class="small muted" style="margin:6px 0 0">An agent wallet on Celo. It settles the repayment the borrower sends, at the agreed value, converting on Textile FX when needed. It can’t make anyone repay.</p>
+        <p class="small muted" style="margin:6px 0 0">A neutral third party on Celo. The lender sends it the loan and the borrower sends it the repayment. It converts on Textile FX when needed and pays out at the agreed value. It can’t make anyone repay.</p>
       </div>
+      <div class="card"><h2 style="margin-bottom:12px">How the money moves</h2><div class="wsteps"><div class="ws"><span class="wi">${I.user}</span><b>Lender sends</b><small>to Even Agent</small></div><span class="wa">${I.arrow}</span><div class="ws"><span class="wi">${I.agent}</span><b>Agent converts</b><small>on Textile FX</small></div><span class="wa">${I.arrow}</span><div class="ws"><span class="wi">${I.wallet}</span><b>Borrower gets</b><small>local money or USD&#8366;</small></div></div><p class="wnote" style="margin-top:10px">Repayment works the same way, in reverse: the borrower sends to Even Agent, which pays the lender.</p></div>
       <div class="card"><h2 style="margin-bottom:8px">Its limits, enforced on Celo</h2>
         <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
         <div class="row"><span class="k">${I.doc}Can call</span><span class="v">${LIVE.map((k) => esc(TOK[k].sym)).join(", ")}, USD₮, Textile FX only</span></div>
-        <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">Per token, per day</span></div>
-        <div class="row"><span class="k">${I.clock}Expiry</span><span class="v">Set at grant</span></div>
+        <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">60 USD&#8366; a day, plus a daily cap on each local currency</span></div>
+        <div class="row"><span class="k">${I.clock}Expiry</span><span class="v">1 Jan 2027</span></div>
+        <div class="row"><span class="k">${I.shield}Gas allowance</span><span class="v">5 CELO a day</span></div>
         <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction, any time</span></div>
       </div>
       <div class="card"><div class="small muted">Agent wallet · ERC-8004 identity</div>
+        <div style="margin:6px 0 8px"><b>Even Agent</b> <span class="pill grey">Agent ID 10189</span></div>
         <a class="hash" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">${AGENT} ↗</a></div>
     </div>
     <div><div class="sechead" style="margin-top:12px"><h2>Real activity on Celo</h2></div>
