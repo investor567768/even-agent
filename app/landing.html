@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef1ea">
+<meta name="theme-color" content="#F4FBF6">
 <title>Even</title>
 <meta name="description" content="Agree on the value before the money moves. An agent on Celo repays loans at exactly the agreed value, converting on Textile FX.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
 document.documentElement.classList.add("js");
 try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
@@ -151,6 +151,80 @@ footer .mono{color:#c9ee5a}
   .fgrid{grid-template-columns:1.6fr 1fr 1fr}
   .fgrid .about{grid-column:auto}
 }
+
+/* ===== Even landing: sharp green, friendly type, tighter layout (style layer only; scroll animations untouched) ===== */
+:root,:root[data-theme="light"]{--bg:#F4FBF6;--ink:#10231A;--muted:#52675B;--faint:#8AA093;--line:#D7E8DD;--green:#08874A;--onp:#FFFFFF;--up:#08874A;--down:#C73A2B;--card:#FFFFFF;--soft:#E2F3E8;--shadow:0 14px 40px rgba(6,70,40,.09)}
+:root[data-theme="dark"]{--bg:#0C1F16;--ink:#EAF6EE;--muted:#9DB8A8;--faint:#6D8A79;--line:#244535;--green:#3DDC84;--onp:#0C1F16;--up:#3DDC84;--down:#FF8B7B;--card:#12281C;--soft:#173323;--shadow:0 14px 40px rgba(0,0,0,.35)}
+html,body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;font-feature-settings:normal}
+body{background-image:radial-gradient(900px 520px at 100% -6%,rgba(255,182,39,.20),transparent 62%),radial-gradient(800px 480px at -8% 4%,rgba(23,181,101,.13),transparent 60%);background-attachment:fixed}
+:root[data-theme="dark"] body{background-image:radial-gradient(900px 520px at 100% -6%,rgba(61,220,132,.12),transparent 62%)}
+h1,h2,h3{font-weight:800}
+.wrap{max-width:1240px;padding:0 18px}
+section>.rule{display:none}
+nav{padding:14px 0;border-bottom:0}
+.logo{font-weight:800;font-size:19px}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#17B565,#08874A);box-shadow:0 6px 16px rgba(8,135,74,.28)}
+.mark svg path{stroke:#fff}
+.navr a{font-weight:600}
+.theme{background:var(--card);border-color:var(--line)}
+/* hero */
+.hero{padding:20px 0 28px;gap:24px}
+h1{font-size:38px;line-height:1.06;letter-spacing:-.035em;background:linear-gradient(120deg,var(--ink) 55%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;max-width:32em}
+.ctas{margin-top:22px}
+.btn{height:52px;padding:0 26px;font:700 16px "Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(135deg,#17B565,#08874A);color:#fff;box-shadow:0 10px 22px rgba(8,135,74,.30);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(8,135,74,.36)}
+:root[data-theme="dark"] .btn{background:#3DDC84;color:#0C1F16;box-shadow:none}
+.textlink{font-weight:600;color:var(--green);text-decoration-color:var(--green)}
+/* demo card */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow)}
+.demo .hd{font-size:15px;font-weight:600}
+.chip{height:36px;padding:0 16px;font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;background:var(--card);border-color:var(--line)}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--onp);border-color:var(--green)}
+.kv b{font-weight:700}
+.cols{margin-top:16px}
+.col h3{font-weight:600}
+.col .r b{font-size:20px;font-weight:700}
+.verdict{font-size:13px}
+/* sections */
+section{padding:26px 0}
+h2{font-size:27px;letter-spacing:-.025em;margin-bottom:12px;max-width:20em}
+.loss{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--down);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.loss b{font-size:22px;font-weight:800;margin-top:6px}
+.steps{display:grid;grid-template-columns:1fr;gap:12px}
+.steps li,.steps li:first-child{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.steps .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--onp);font-weight:700;font-size:14px;margin-bottom:14px;padding:0}
+.steps h3{font-size:17px;margin-bottom:4px}
+.steps p{font-size:15px}
+.ledger{border-top:0;display:flex;flex-direction:column;gap:8px}
+.ledger a,.ledger .row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;transition:border-color .2s,background .2s}
+.ledger a:hover{border-color:var(--green)}
+.ledger .k{font-weight:600;color:var(--ink)}
+/* faq: lighter question text, cards */
+.faq{border-top:0;display:flex;flex-direction:column;gap:10px}
+.faq details{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:0 18px}
+.faq details[open]{box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.faq summary{padding:16px 0;font-size:16px;font-weight:500}
+.faq summary i{border:0;background:var(--soft)}
+.faq details[open] summary i{background:var(--green)}
+.faq details[open] summary i::after{border-color:var(--onp)}
+.faq details p{font-size:15px;padding:0 4px 18px 0}
+/* footer */
+footer{background:linear-gradient(160deg,#0B3B26,#08291A);border-radius:32px 32px 0 0;margin-top:28px;padding:40px 0 30px}
+.fgrid a:hover,footer .mono{color:#6BE6A4}
+@media (min-width:900px){
+  .wrap{padding:0 32px}
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding:36px 0 44px}
+  h1{font-size:60px}
+  .lead{font-size:18px}
+  section{padding:40px 0}
+  h2{font-size:36px}
+  .two{gap:20px}
+  .split{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:32px}
+  .split>:first-child{position:sticky;top:24px;align-self:start}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+
 </style>
 </head>
 <body>
@@ -316,7 +390,7 @@ async function loadProof() {
 }
 const themeBtn = $("theme");
 const curTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#eef1ea" : "#161714"; };
+const paintTheme = () => { themeBtn.textContent = curTheme() === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = curTheme() === "light" ? "#F4FBF6" : "#0C1F16"; };
 themeBtn.onclick = () => { const nx = curTheme() === "light" ? "dark" : "light"; document.documentElement.setAttribute("data-theme", nx); try { localStorage.setItem("even.theme", nx); } catch (e) {} paintTheme(); };
 
 // scroll reveal, once per element
