@@ -247,6 +247,14 @@ footer .mark{background:linear-gradient(135deg,#17B565,#08874A)}
 footer .mono{color:var(--green)}
 .fbase{border-top:1px solid var(--line);color:var(--muted)}
 
+
+/* ===== Even landing, round 4: single-column FAQ, four-step flow ===== */
+@media (min-width:1100px){
+  .faq{display:flex;flex-direction:column;gap:10px}
+}
+@media (min-width:900px){
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -285,7 +293,7 @@ footer .mono{color:var(--green)}
           <div class="r"><span>Lender gets</span><b id="bGet">…</b><i id="bDiff"></i></div>
           <p class="verdict"><span class="fx" id="vB1"></span><span id="vB2"></span></p></div>
       </div>
-      <p class="note" id="note">Naira is the first currency we have proven on Celo.</p>
+      <p class="note" id="note">Naira is proven on Celo, in both directions.</p>
     </div>
   </div>
 </div>
@@ -303,8 +311,8 @@ footer .mono{color:var(--green)}
   <div class="rv"><h2>How Even works</h2><p class="muted small">Even Loans records the agreement. Even Agent settles it.</p></div>
   <ol class="steps">
     <li class="rv"><span class="n">1</span><div><h3>Agree the value</h3><p>Choose the currency that determines the repayment.</p></div></li>
-    <li class="rv" style="--d:.1s"><span class="n">2</span><div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div></li>
-    <li class="rv" style="--d:.2s"><span class="n">3</span><div><h3>Settle</h3><p>Even Agent converts on Textile FX if needed and pays the lender the agreed value.</p></div></li>
+    <li class="rv" style="--d:.1s"><span class="n">2</span><div><h3>Lend</h3><p>The lender sends the loan to Even Agent. It pays the borrower in their local currency, or sends USD&#8366; as it is.</p></div></li><li class="rv" style="--d:.15s"><span class="n">3</span><div><h3>Repay</h3><p>On the due date, the borrower sends the repayment to Even Agent.</p></div></li>
+    <li class="rv" style="--d:.2s"><span class="n">4</span><div><h3>Settle</h3><p>Even Agent converts on Textile FX if needed and pays the lender the agreed value.</p></div></li>
   </ol>
 </div></section>
 
@@ -323,9 +331,9 @@ footer .mono{color:var(--green)}
     <details class="rv" style="--d:0.05s"><summary><span>Does Even remove exchange-rate risk?</span><i aria-hidden="true"></i></summary><p>No. The rate still moves. Even makes you decide in advance which side absorbs that movement: fix the debt in local currency and the dollars paid change, fix it in dollars and the local amount received changes.</p></details>
     <details class="rv" style="--d:0.10s"><summary><span>When does this matter?</span><i aria-hidden="true"></i></summary><p>When one of you earns or spends in a local currency. If you both live in dollars, the rate does not affect either of you and you do not need Even.</p></details>
     <details class="rv" style="--d:0.15s"><summary><span>What if the borrower doesn’t pay?</span><i aria-hidden="true"></i></summary><p>Even can’t make anyone repay. It fixes the value, not trust, so lend to people you already trust.</p></details>
-    <details class="rv" style="--d:0.20s"><summary><span>Who holds the money?</span><i aria-hidden="true"></i></summary><p>The loan goes directly between you. On repayment, the borrower sends funds to Even Agent, which converts if needed and pays the lender in one transaction. The agent works under a limited key with spending caps and an expiry, which its owner can revoke.</p></details>
+    <details class="rv" style="--d:0.20s"><summary><span>Who holds the money?</span><i aria-hidden="true"></i></summary><p>Even Agent does, as a neutral third party. The lender sends the loan to Even Agent, which converts it to the borrower's local currency if they want that, or sends USD&#8366; as it is. On repayment the borrower sends to Even Agent the same way, and it pays the lender the agreed value. The agent works under a limited key with spending caps and an expiry, which its owner can revoke.</p></details>
     <details class="rv" style="--d:0.20s"><summary><span>Where does the exchange rate come from?</span><i aria-hidden="true"></i></summary><p>Conversions run on Textile FX on Celo. The rate when you agree is recorded on the loan slip. Slips are kept in your browser and in share links, not onchain.</p></details>
-    <details class="rv" style="--d:0.20s"><summary><span>Which currencies work?</span><i aria-hidden="true"></i></summary><p>Naira is the one we have tested on Celo. Rupiah, peso and real are supported by Textile FX but not yet tested by us.</p></details>
+    <details class="rv" style="--d:0.20s"><summary><span>Which currencies work?</span><i aria-hidden="true"></i></summary><p>Naira, Brazilian real, Colombian peso, Argentine peso and Indonesian rupiah. Each is proven on Celo mainnet in both directions through Textile FX, and the transactions are listed under Proof. The minimum is about $1 per conversion.</p></details>
   </div>
 </div></section>
 
@@ -373,7 +381,7 @@ function paint() {
   d.className = Math.abs(diff) < Math.pow(10, -c.dp) ? "" : diff > 0 ? "up" : "down";
   $("vA1").textContent = "Stays fixed: " + loc(value, cur); $("vA2").textContent = "What moves: the dollars paid";
   $("vB1").textContent = "Stays fixed: $100"; $("vB2").textContent = "What moves: the " + c.name + " received";
-  $("note").textContent = (cur === "NGN" ? "Naira is the first currency we have proven on Celo." : c.label + " is supported by Textile FX, not yet tested by us.") + (live ? " Live Textile FX rate." : " Example rate.");
+  $("note").textContent = (c.label + " is proven on Celo, in both directions.") + (live ? " Live Textile FX rate." : " Example rate.");
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
 }
 function buildChips() {
