@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef1ea">
+<meta name="theme-color" content="#F4FBF6">
 <title>Even</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
 try{var t=localStorage.getItem("even.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}
 </script>
@@ -380,6 +380,136 @@ main.create{padding-bottom:28px}
 #root details.more[open] summary i{transform:rotate(180deg)}
 #root details.more>:not(summary){margin-left:16px;margin-right:16px}
 #root details.more>:last-child{margin-bottom:16px}
+
+/* ===== Even warm: sunrise palette, friendly type, soft shapes (design layer; logic untouched) ===== */
+:root,:root[data-theme="light"]{
+  --bg:#FFF6EC; --bg2:#FCEBD9; --card:#FFFFFF; --card2:#FFFFFF; --line:#F1DFCB; --ink:#2B1B3D; --muted:#6A5A7A; --faint:#9A8BA8;
+  --green:#D6401D; --green2:#B9330F; --ok:#16875A; --gold:#B26A00; --red:#C73A2B; --blue:#D6401D;
+  --mint:#FFE6D8; --lime:#FFB627; --serial:#D6401D; --onp:#FFFFFF; --glass:#FFFFFF; --side:#FFF0E0; --soft:#FCEBD9; --glowc:transparent;
+  --paper:#FFFDF8; --paperInk:#2B1B3D; --rule:#F1DFCB; --shadow:0 10px 30px rgba(43,27,61,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#1D1328; --bg2:#251A33; --card:#2C2040; --card2:#2C2040; --line:#44325C; --ink:#FFF3E6; --muted:#C4B5D2; --faint:#9486A6;
+  --green:#FF8A5C; --green2:#FF8A5C; --ok:#5BD6A0; --gold:#FFC857; --red:#FF8B7B; --blue:#FF8A5C;
+  --mint:#4A2E44; --lime:#FFC857; --serial:#FF8A5C; --onp:#2B1B3D; --glass:#2C2040; --side:#241A33; --soft:#33264A; --glowc:transparent;
+  --paper:#FFFDF8; --paperInk:#2B1B3D; --rule:#F1DFCB; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html,body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55;font-feature-settings:normal;
+  background:var(--bg);background-image:radial-gradient(900px 520px at 100% -8%,rgba(255,182,39,.24),transparent 62%),radial-gradient(760px 460px at -10% 2%,rgba(214,64,29,.10),transparent 60%);background-attachment:fixed}
+:root[data-theme="dark"] body{background-image:radial-gradient(900px 520px at 100% -8%,rgba(255,138,92,.16),transparent 62%),radial-gradient(760px 460px at -10% 2%,rgba(120,80,200,.18),transparent 60%)}
+#root h1,#root .q,#root .big,#root .mid,#root h2,#root h3,#root .titlebar,#root .logo,#root .rc-amt,#root .loan .amt,#root .stat .n{font-weight:800!important}
+#root .btn,#root .opt .t,#root .rc-line b,#root .serial,#root .rc-sign b,#root .stamp,#root .pill,#root .dock button,#root strong,#root th,#root .dchip,#root label.l,#root .chip,#root .cchip,#root .mini,#root .sechead button,#root .back{font-weight:600!important}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.q{font-size:24px!important;line-height:1.22;letter-spacing:-.015em}
+.big{font-size:38px;letter-spacing:-.025em} .mid{font-size:22px}
+.small{font-size:14px} .tiny{font-size:12.5px}
+label.l{font-size:14px;color:var(--ink)}
+.titlebar{font-size:18px} .logo{font-size:20px}
+.mark{background:linear-gradient(135deg,#FF8A5C,#D6401D)!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(214,64,29,.28)}
+.logo .mark{width:32px;height:32px}
+/* cards */
+.card,.loan,.stat{border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.hero{border:0;background:linear-gradient(150deg,#FFE0CC,#FFF0DC 58%,#FFE7B0)}
+:root[data-theme="dark"] .hero{background:linear-gradient(150deg,#5A3350,#3A2552 70%)}
+.loan:hover{border-color:var(--green)}
+.stat .ic,.empty .ic{background:var(--mint);color:var(--green);border-radius:14px}
+.info{border-radius:16px;background:var(--bg2);border:0;font-size:14px}
+.chip{background:var(--card);border:1px solid var(--line)}
+.chip .d{background:var(--ok)}
+.iconbtn,.themebtn{background:var(--card);border:1px solid var(--line);box-shadow:none}
+/* buttons */
+.btn,.btn.light{min-height:54px;border-radius:999px;font-size:16px;background:linear-gradient(135deg,#E8512B,#D6401D);color:#fff;box-shadow:0 10px 22px rgba(214,64,29,.28)}
+:root[data-theme="dark"] .btn,:root[data-theme="dark"] .btn.light{background:#FF8A5C;color:#2B1B3D;box-shadow:0 10px 22px rgba(255,138,92,.22)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.mini{background:var(--green);color:var(--onp)}
+.sechead button{color:var(--green)}
+.btn:active{transform:translateY(1px)}
+/* inputs */
+.field{height:54px;min-height:54px;border-radius:16px;border:1.5px solid var(--line);font-size:16px;background:var(--card)}
+.field:focus,.amountbox:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(214,64,29,.13)}
+.amountbox{border-radius:20px;border:1.5px solid var(--line)}
+.amountbox input{font-size:34px}
+.opt{border-radius:18px;border-width:1.5px;background:var(--card)}
+.opt.on,.cchip.on{background:var(--mint);border-color:var(--green)}
+.opt.on .ic{background:var(--green);color:var(--onp)}
+.cchip{border-radius:999px;font-size:14px}
+.dchip{background:var(--card)} .dchip.on{background:var(--green);color:var(--onp);border-color:var(--green)}
+.steps i{height:5px;background:var(--line)} .steps i.on{background:var(--green)}
+.tok{background:var(--bg2);border:0} .tok button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(43,27,61,.1)}
+/* meaning colours stay green for success */
+.pill{background:rgba(22,135,90,.12);color:var(--ok);border:0}
+:root[data-theme="dark"] .pill{background:rgba(91,214,160,.14);color:var(--ok)}
+.pill.gold{background:rgba(178,106,0,.1);color:var(--gold);border:1px dashed var(--gold)}
+.pill.grey{background:var(--soft);color:var(--muted);border:0}
+.tl .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl .st.done:not(:last-child)::before{background:var(--ok)}
+.tl .now .dot{border-color:var(--green);color:var(--green)}
+.burst{background:var(--ok);color:#fff;box-shadow:0 0 0 14px rgba(22,135,90,.14)}
+.okline,.cchip .ok{color:var(--ok)}
+.bot{background:var(--mint)} .bot svg{color:var(--green)}
+/* navigation */
+.dock{border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:8px 10px}
+.dock button{font-size:12px;color:var(--muted)}
+.dock button.on{color:var(--green)} .dock button.on::after{background:var(--green);height:3px;width:18px;margin-left:-9px;border-radius:3px}
+.dock .plus{width:54px;height:54px;border-radius:50%;margin-top:-28px;background:linear-gradient(135deg,#E8512B,#D6401D);color:#fff;box-shadow:0 10px 22px rgba(214,64,29,.35)}
+:root[data-theme="dark"] .dock .plus{background:#FF8A5C;color:#2B1B3D}
+.dock .plus svg{width:24px;height:24px}
+.side{background:var(--side)}
+.side button.navi{border-radius:16px;font-weight:600} .side button.navi.on{background:var(--mint);color:var(--green)}
+.top{background:linear-gradient(var(--bg) 70%,transparent)}
+.toast{border-radius:16px;font-size:14px}
+/* the receipt keeps its paper look, in warm ink */
+.slip{border-radius:10px;box-shadow:var(--shadow)}
+.slip .muted,.slip .small,.rc-sub,.rc-line span:first-child,.rc-sign{color:#6A5A7A}
+.rc-line{border-bottom-color:#EAD5BC} .rc-perf,.rc-sign{border-top-color:#E3CDB5}
+.rc-brand .mark{width:24px;height:24px;border-radius:7px!important}
+.rc-sign b,.stamp.ok{color:#16875A} .rc-sign .no,.stamp.wait{color:#B26A00}
+.stamp.paid{color:#16875A;background:rgba(22,135,90,.14)}
+/* welcome */
+main:has(.welcome){margin-left:auto;margin-right:auto;max-width:600px}
+.welcome{gap:18px}
+.wsteps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:6px;margin:6px 0 4px}
+.ws{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.ws .wi{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--mint);color:var(--green);margin-bottom:4px}
+.ws:nth-child(3) .wi{background:var(--green);color:var(--onp)}
+.ws b{font-size:14px} .ws small{font-size:12px;color:var(--muted);line-height:1.3}
+.wa{color:var(--faint);padding-top:16px}
+.wa svg{width:18px;height:18px}
+.wnote{text-align:center;font-size:13px;color:var(--muted);margin:0 0 6px}
+@media (min-width:960px){
+  .welcome{min-height:calc(100vh - 80px)}
+  h1{font-size:34px} .big{font-size:42px}
+  .hero{padding:24px}
+}
+
+/* fixes: list container name clash, plain top bar, welcome steps */
+div.mini{display:flex;flex-direction:column;gap:12px;height:auto;padding:0;background:none;border-radius:0;color:inherit;font-size:inherit}
+.top{position:static;background:transparent}
+#root b{font-weight:700!important}
+.wsteps{grid-template-columns:1fr 14px 1fr 14px 1fr;gap:2px}
+.ws b{font-size:13.5px;white-space:nowrap}
+.ws small{font-size:12px}
+.wa{padding-top:18px} .wa svg{width:14px;height:14px}
+#root .amountbox input{font-weight:800!important}
+
+/* sharp green */
+:root,:root[data-theme="light"]{--bg:#F4FBF6;--bg2:#E2F3E8;--line:#D2E8DA;--side:#E8F6EE;--soft:#E2F3E8;--green:#08874A;--green2:#066B3A;--blue:#08874A;--ok:#08874A;--mint:#D9F3E4;--serial:#08874A;--shadow:0 10px 30px rgba(6,70,40,.10)}
+:root[data-theme="dark"]{--bg:#0C1F16;--bg2:#12281C;--card:#173323;--card2:#173323;--line:#2A4B38;--side:#12281C;--soft:#173323;--green:#3DDC84;--green2:#3DDC84;--blue:#3DDC84;--ok:#3DDC84;--mint:#1F4A32;--serial:#3DDC84;--glass:#173323;--onp:#0C1F16}
+html,body{background-image:radial-gradient(900px 520px at 100% -8%,rgba(255,182,39,.20),transparent 62%),radial-gradient(760px 460px at -10% 2%,rgba(23,181,101,.13),transparent 60%)}
+:root[data-theme="dark"] body{background-image:radial-gradient(900px 520px at 100% -8%,rgba(61,220,132,.13),transparent 62%)}
+.mark{background:linear-gradient(135deg,#17B565,#08874A)!important;box-shadow:0 6px 16px rgba(8,135,74,.30)}
+.mark svg *{stroke:#fff}
+.btn,.btn.light,.dock .plus{background:linear-gradient(135deg,#17B565,#08874A);color:#fff;box-shadow:0 10px 22px rgba(8,135,74,.30)}
+:root[data-theme="dark"] .btn,:root[data-theme="dark"] .btn.light,:root[data-theme="dark"] .dock .plus{background:#3DDC84;color:#0C1F16;box-shadow:none}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none}
+.hero{background:linear-gradient(150deg,#CFF0DC,#EAF8EF 58%,#FFF0C2)}
+:root[data-theme="dark"] .hero{background:linear-gradient(150deg,#1F4A32,#173323 70%)}
+.field:focus,.amountbox:focus-within{box-shadow:0 0 0 4px rgba(8,135,74,.16)}
+.pill{background:rgba(8,135,74,.12);color:var(--ok)}
+.tl .done .dot{background:var(--ok)} .tl .st.done:not(:last-child)::before{background:var(--ok)}
+.burst{background:var(--ok);box-shadow:0 0 0 14px rgba(8,135,74,.14)}
+.rc-sign b,.stamp.ok{color:#08874A} .stamp.paid{color:#08874A;background:rgba(8,135,74,.14)}
+
 </style>
 </head>
 <body>
@@ -607,7 +737,15 @@ function vWelcome() {
   return `${themeBtn("welcome-theme")}<main class="narrow"><div class="welcome">
     <a class="logo" href="/" aria-label="Even home" style="justify-content:center;font-size:24px">${mark("width:40px;height:40px;border-radius:11px")}Even</a>
     <h1 style="text-align:center;font-size:26px;margin-top:6px">Agree on the value before the money moves.</h1>
-    <p class="muted" style="text-align:center;margin:0 0 10px">A loan’s value changes with the exchange rate. Even lets you both agree what it’s worth, in your local currency or in dollars.</p>
+    <p class="muted" style="text-align:center;margin:0 0 4px">Agree what a loan is worth in your local currency before the money moves. Even Agent settles it on Celo at exactly that value, converting on Textile FX.</p>
+    <div class="wsteps">
+      <div class="ws"><span class="wi">${I.user}</span><b>Lender sends</b><small>to Even Agent</small></div>
+      <span class="wa">${I.arrow}</span>
+      <div class="ws"><span class="wi">${I.agent}</span><b>Agent converts</b><small>on Textile FX</small></div>
+      <span class="wa">${I.arrow}</span>
+      <div class="ws"><span class="wi">${I.wallet}</span><b>Borrower gets</b><small>local money or USD₮</small></div>
+    </div>
+    <p class="wnote">Repayment works the same way, in reverse.</p>
     <button class="btn light" onclick="start()">Get started</button>
     <button class="btn ghost" onclick="connect().then(start)">${I.wallet} Connect wallet</button>
     <p class="tiny faint" style="text-align:center">No account. Your Celo wallet is your sign-in.</p>
