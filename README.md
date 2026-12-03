@@ -57,13 +57,27 @@ The lender chooses what they **receive** (USD₮ or the local stablecoin). The b
 
 ## How it works
 
-1. **Even Loans:** one person creates a loan slip: amount, local currency, what the debt is measured in, what the lender receives, what the borrower pays with, and the due date.
-2. The other person opens the link and confirms. Both see the most the borrower could pay if the rate moves 10% the wrong way.
-3. On the due date, the borrower taps **Repay** and sends the repayment from any Celo wallet (MiniPay included) to Even Agent. The loan terms travel inside that transaction, and it carries Even's attribution tag.
-4. **Even Agent** converts on Textile FX if needed, pays the lender exactly the agreed value and returns anything extra to the borrower, all in one transaction under its Altana session key. That key is limited onchain to named contracts and methods (approvals and transfers on USD₮, cNGN, wBRL, wCOP, wARS and IDRX, and the Textile FX contract), a spend cap per token per day, and an expiry.
-5. Every agent transaction carries Even's attribution tag, with Celoscan links for both people.
+Even Agent sits in the middle as a neutral third party. Money always goes through it, and it always follows the terms both people agreed.
 
-The agent never decides anything on its own. It only ever moves the money the borrower sent it, to the lender named in the borrower's own transaction, and returns the rest. The onchain permission above bounds the worst case.
+1. **Agree.** One person creates a loan slip: the amount, the local currency the debt is measured in, what each side receives, and the due date. The other person opens the link and confirms. Both see the most the borrower could pay if the rate moves 10% the wrong way.
+2. **Lend.** The lender sends the money to Even Agent, with the loan terms inside the transaction. If the borrower wants local currency, the agent converts it on Textile FX and sends it to the borrower. If the borrower wants USD₮, the agent sends the USD₮ as it is.
+3. **Repay.** On the due date the borrower sends the repayment to Even Agent from any Celo wallet (MiniPay included). The same rule applies: the agent converts on Textile FX if the lender wants local currency, or sends USD₮ if they don't. It pays the lender exactly the agreed value and returns anything extra to the borrower.
+4. **Proof.** Every agent transaction carries Even's attribution tag, and both people get Celoscan links.
+
+### What the agent is allowed to do
+
+The agent never decides anything on its own. It only moves the money it was sent, to the person named in the transaction, and returns the rest. It acts from an **Altana wallet** under a **session key** that the owner granted. The limits are enforced onchain, not by our code:
+
+| | |
+|---|---|
+| Agent wallet (Altana, EIP-7702) | `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783` |
+| Session key | `0xE7267D48784cDFb898bC0c8c5d7cDA480A995B35` |
+| Grant transaction (current session) | [`0xf32149e3…72ae`](https://celoscan.io/tx/0xf32149e315f56631e1af754ac37e0912694d8081d015d90c8cabf2af3e4972ae) |
+| Allowed contracts and methods | Approve and transfer on USD₮, cNGN, wBRL, wCOP, wARS and IDRX, plus the Textile FX contract. Nothing else. |
+| Daily spend cap per token | 60 USD₮, 90,000 cNGN, 400 wBRL, 200,000 wCOP, 100,000 wARS, 1,000,000 IDRX |
+| Daily fee allowance | 5 CELO |
+| Expires | 1 January 2027 |
+| Revoke | The owner can revoke the session key in one transaction, and the agent stops. |
 
 Next: the borrower approves Even Agent once, up to the most they could pay, and the agent pulls the repayment on the due date by itself.
 
