@@ -26,6 +26,8 @@ const TOKENS = {
   NGN: { addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sym: "cNGN", cap: 90000n * 10n ** 6n, dust: 10000000n },          // 90,000 cNGN per day; dust ₦10
   BRL: { addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sym: "wBRL", cap: 400n * 10n ** 18n, dust: 5n * 10n ** 16n },   // 400 wBRL per day; dust R$0.05
   COP: { addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sym: "wCOP", cap: 200000n * 10n ** 18n, dust: 200n * 10n ** 18n },   // 200,000 wCOP per day (about $57); dust COL$200
+  ARS: { addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sym: "wARS", cap: 100000n * 10n ** 18n, dust: 100n * 10n ** 18n },   // 100,000 wARS per day (about $57); dust AR$100
+  IDR: { addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sym: "IDRX", cap: 1000000n * 10n ** 2n, dust: 1000n * 10n ** 2n },   // 1,000,000 IDRX per day (about $54); IDRX has 2 decimals; dust Rp1,000
 };
 const entries = Object.entries(TOKENS);
 const TOK = Object.fromEntries(entries.map(([k, v]) => [k, v.addr]));
