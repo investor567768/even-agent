@@ -19,13 +19,22 @@ const API = "https://api.textilecredit.com/v2";
 const CHAIN = 42220;
 const TAG = "celo_ebbe2cd69837";
 const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
-const TOK = { USD: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", NGN: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f" };
-const SYM = { USD: "USD₮", NGN: "cNGN" };
-const CAP = { USD: 60000000n, NGN: 90000000000n };      // session key daily caps (6 decimals)
-const DUST = { USD: 10000n, NGN: 10000000n };            // refunds below 0.01 USD₮ / ₦10 are not worth a transfer
+// One row per token the agent handles. Caps must match the session key's per-token spend limits (grant-session.mjs).
+// To add a currency: add a row here (address, decimals, cap, dust), add it to grant-session.mjs, re-grant, test small.
+const TOKENS = {
+  USD: { addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sym: "USD₮", cap: 60n * 10n ** 6n, dust: 10000n },                 // 60 USD₮ per day; refunds below 0.01 are not worth a transfer
+  NGN: { addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sym: "cNGN", cap: 90000n * 10n ** 6n, dust: 10000000n },          // 90,000 cNGN per day; dust ₦10
+  BRL: { addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sym: "wBRL", cap: 400n * 10n ** 18n, dust: 5n * 10n ** 16n },   // 400 wBRL per day; dust R$0.05
+};
+const entries = Object.entries(TOKENS);
+const TOK = Object.fromEntries(entries.map(([k, v]) => [k, v.addr]));
+const SYM = Object.fromEntries(entries.map(([k, v]) => [k, v.sym]));
+const CAP = Object.fromEntries(entries.map(([k, v]) => [k, v.cap]));
+const DUST = Object.fromEntries(entries.map(([k, v]) => [k, v.dust]));
+const LOCAL = Object.keys(TOKENS).filter((k) => k !== "USD");   // local-currency codes the agent supports
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const plain = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
-const fmt = (raw, c) => formatUnits(raw, 6) + " " + SYM[c];
+const fmt = (raw, c) => formatUnits(raw, TOKENS[c].dec) + " " + SYM[c];
 const codeOf = (addr) => Object.keys(TOK).find((k) => same(TOK[k], addr));
 const erc20 = [
   { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bool" }] },
@@ -63,8 +72,8 @@ function readTerms(input) {
     const t = Buffer.from(hex.slice(k), "hex").toString("latin1"), e3 = t.indexOf(";");
     if (e3 < 0) return null;
     const [v3, id3, to3, local3, value3, rcv3] = t.slice(0, e3).split("|");
-    if (v3 !== "EVENLEND1" || !/^EV-[A-Z0-9]{4,8}$/.test(id3) || !/^0x[0-9a-fA-F]{40}$/.test(to3) || local3 !== "NGN"
-      || !TOK[rcv3] || !/^\d+(\.\d{1,6})?$/.test(value3)) return { bad: t.slice(0, e3) };
+    if (v3 !== "EVENLEND1" || !/^EV-[A-Z0-9]{4,8}$/.test(id3) || !/^0x[0-9a-fA-F]{40}$/.test(to3) || !LOCAL.includes(local3)
+      || rcv3 !== local3 || !/^\d+(\.\d{1,6})?$/.test(value3)) return { bad: t.slice(0, e3) };
     return { kind: "lend", id: id3, to: to3, buy: rcv3, value: value3 };
   }
   // a cash-out request: "EVENSWAP1|recipient|token-to-receive;" (convert everything sent, then send it to the recipient)
@@ -82,11 +91,16 @@ function readTerms(input) {
   const end = text.indexOf(";");
   if (end < 0) return null;
   const [v, id, lender, local, unit, value, rcv] = text.slice(0, end).split("|");
-  if (v !== "EVEN1" || !/^EV-[A-Z0-9]{4,8}$/.test(id) || !/^0x[0-9a-fA-F]{40}$/.test(lender) || local !== "NGN"
-    || !TOK[unit] || !TOK[rcv] || !/^\d+(\.\d{1,6})?$/.test(value)) return { bad: text.slice(0, end) };
+  if (v !== "EVEN1" || !/^EV-[A-Z0-9]{4,8}$/.test(id) || !/^0x[0-9a-fA-F]{40}$/.test(lender) || !LOCAL.includes(local)
+    || ![ "USD", local ].includes(unit) || ![ "USD", local ].includes(rcv) || !/^\d+(\.\d{1,6})?$/.test(value)) return { bad: text.slice(0, end) };
   return { id, lender, local, unit, value, rcv };
 }
-const toRaw = (s) => { const [a, b = ""] = s.split("."); return BigInt(a) * 1000000n + BigInt((b + "000000").slice(0, 6)); };
+const toRaw = (s, dec = 6) => { const [a, b = ""] = s.split("."); return BigInt(a) * 10n ** BigInt(dec) + BigInt((b + "0".repeat(dec)).slice(0, dec)); };
+// convert a raw amount between USD and a local token at a rate (local units per 1 USD), without losing precision
+const convRaw = (raw, from, to, rate) => {
+  const r = BigInt(Math.round(rate * 1e6)), df = 10n ** BigInt(TOKENS[from].dec), dt = 10n ** BigInt(TOKENS[to].dec);
+  return from === "USD" ? (raw * r * dt) / (df * 1000000n) : (raw * 1000000n * dt) / (r * df);
+};
 
 // ---------- Textile ----------
 async function preview(sell, buy, amount) {
@@ -122,13 +136,14 @@ async function quote(sell, buy, amount) {
 const T = (c, to, amt) => ({ to: TOK[c], data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [to, amt] }) });
 async function settle(p) {
   const { terms, pay, R, borrower, inTx } = p, { lender, unit, rcv } = terms;
-  const value = toRaw(terms.value);
-  const ngnPerUsd = Number(await preview("USD", "NGN", 1000000n)) / 1e6;
-  const need = unit === rcv ? value : unit === "USD" ? BigInt(Math.floor(Number(value) * ngnPerUsd)) : BigInt(Math.floor(Number(value) / ngnPerUsd));
-  console.log(`\nLoan ${terms.id}: agreed ${terms.value} ${unit === "USD" ? "dollars" : "naira"} of value. Lender ${lender} receives ${SYM[rcv]}.`);
-  console.log(`Received ${fmt(R, pay)} from ${borrower}. Live rate $1 = ₦${ngnPerUsd.toFixed(2)}. Lender is owed ${fmt(need, rcv)}.`);
+  const value = toRaw(terms.value, TOKENS[unit].dec);
+  const loc = terms.local;
+  const rate = Number(await preview("USD", loc, 1000000n)) / 10 ** TOKENS[loc].dec;   // local units per 1 USD
+  const need = unit === rcv ? value : convRaw(value, unit, rcv, rate);
+  console.log(`\nLoan ${terms.id}: agreed ${terms.value} ${unit === "USD" ? "dollars" : loc} of value. Lender ${lender} receives ${SYM[rcv]}.`);
+  console.log(`Received ${fmt(R, pay)} from ${borrower}. Live rate $1 = ${rate.toFixed(4)} ${loc}. Lender is owed ${fmt(need, rcv)}.`);
 
-  let calls = [], plan = [], q = null, give, spend = { USD: 0n, NGN: 0n };
+  let calls = [], plan = [], q = null, give, spend = Object.fromEntries(Object.keys(TOKENS).map((k) => [k, 0n]));
   if (pay === rcv) {
     give = need < R ? need : R;
     const refund = R - give;
@@ -150,7 +165,7 @@ async function settle(p) {
     if (refund > DUST[pay]) { calls.push(T(pay, borrower, refund)); spend[pay] += refund; plan.push(`return ${fmt(refund, pay)} to the borrower`); }
   }
   if (give < need) console.log(`NOTE: the borrower sent too little. The lender gets ${fmt(give, rcv)}, short by ${fmt(need - give, rcv)}.`);
-  for (const c of ["USD", "NGN"]) if (spend[c] > CAP[c]) { if (q) await q.cancel(); console.log(`STOP: this needs ${fmt(spend[c], c)}, above the agent's daily cap of ${fmt(CAP[c], c)}. Nothing sent. Return the money by hand.`); return false; }
+  for (const c of Object.keys(TOKENS)) if (spend[c] > CAP[c]) { if (q) await q.cancel(); console.log(`STOP: this needs ${fmt(spend[c], c)}, above the agent's daily cap of ${fmt(CAP[c], c)}. Nothing sent. Return the money by hand.`); return false; }
   if (!AUTO && !q && !(await ask(plan, null))) return false;
   console.log("Sending in one transaction:\n  - " + plan.join("\n  - "));
 
@@ -166,7 +181,7 @@ async function settle(p) {
   console.log("Even Agent's transaction: https://celoscan.io/tx/" + hash);
   const ts = Date.now();
   writeFileSync(`.evidence/celo-repay-in-${ts}.json`, plain({ loan: terms.id, transactionHash: inTx, borrower, token: SYM[pay], amount: formatUnits(R, 6), tag: inTag }) + "\n");
-  writeFileSync(`.evidence/celo-settle-${ts}.json`, plain({ loan: terms.id, transactionHash: hash, status: result.status, lender, paid: fmt(give, rcv), owed: fmt(need, rcv), rate: ngnPerUsd, steps: plan, rfqId: q ? q.d.rfqId : null, tag }) + "\n");
+  writeFileSync(`.evidence/celo-settle-${ts}.json`, plain({ loan: terms.id, transactionHash: hash, status: result.status, lender, paid: fmt(give, rcv), owed: fmt(need, rcv), rate, local: loc, steps: plan, rfqId: q ? q.d.rfqId : null, tag }) + "\n");
   return result.status === "success" || !!hash;
 }
 // ---------- send the money back to the sender when it cannot be converted ----------

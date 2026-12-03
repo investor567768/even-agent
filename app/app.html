@@ -389,7 +389,12 @@ main.create{padding-bottom:28px}
 const CELO_ID = "0xa4ec";
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 const MAX_USD = 50; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
-const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor("NGN") || 1000));
+const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor(code) || (code === "NGN" ? 1000 : 1)));   // no rate: treat as large (safe side)
+// currencies Even Agent will settle (agent + session key must allow the token). Only NGN is proven so far; BRL is in beta until tested.
+const LIVE = ["NGN", "BRL"];
+const liveNames = () => LIVE.map((c) => (LOCALS[c] || {}).name || c).join(" and ");
+// exact raw token amount from a number with up to 6 decimals, for tokens with any number of decimals
+const rawOf = (x, dec) => { const [a, b = ""] = Number(x).toFixed(6).split("."); return BigInt(a) * 10n ** BigInt(dec) + BigInt((b + "0".repeat(dec)).slice(0, dec)); };
 const overMax = (amt, code) => usdOf(amt, code) > MAX_USD;
 const MAX_MSG = "Beta limit: Even Agent takes at most $" + MAX_USD + " per transaction. Send a smaller amount.";
 const USDT = { sym: "USD₮", addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sign: "$", name: "dollar", word: "Dollars", dp: 2 };
@@ -932,7 +937,7 @@ function acceptShared() {
 const lenderAddr = (a) => (a.role === "lend" ? a.me : a.other);
 function repayPlan(a) {
   const r = rateFor(a.local), t = terms(a, r), lc = TOK[a.local];
-  if (a.local !== "NGN") return { err: "Repayment through Even Agent is live for naira only so far. " + cap(lc.name) + " is next." };
+  if (!LIVE.includes(a.local)) return { err: "Repayment through Even Agent is live for " + liveNames() + " so far. " + cap(lc.name) + " is next." };
   if (!r) return { err: "Waiting for the live rate…" };
   const need = conv(t.value, a.unit, a.rcv, r);                       // what the lender must receive
   const exact = a.pay === a.rcv && a.unit === a.rcv;
@@ -945,7 +950,7 @@ function vRepay() {
   const body = p.err ? `<div class="info">${I.shield}<span>${esc(p.err)}</span></div>` : `
     <div class="card hero"><div class="small muted">You send Even Agent</div>
       <div class="big">${money(p.send, a.pay, 2)} <span style="font-size:18px">${esc(sym(a.pay))}</span></div>
-      <div class="small muted">at $1 = ${money(p.r, "NGN")} (live Textile FX rate)</div></div>
+      <div class="small muted">at $1 = ${money(p.r, a.local)} (live Textile FX rate)</div></div>
     <div class="card">
       <div class="row"><span class="k">${I.user}Lender gets</span><span class="v">${money(p.need, a.rcv, 2)} ${esc(sym(a.rcv))}</span></div>
       <div class="row"><span class="k">${I.shield}Agreed value</span><span class="v">${money(p.t.value, a.unit)}</span></div>
@@ -964,7 +969,7 @@ function hexAscii(s) { return Array.from(new TextEncoder().encode(s)).map((b) =>
 async function sendRepay() {
   const a = S.cur, p = repayPlan(a), lender = lenderAddr(a), e = (m) => { $("#err").textContent = m; };
   if (p.err || !S.tag) return;
-  const raw = BigInt(Math.round(p.send * 1e6));
+  const raw = rawOf(p.send, TOK[a.pay].dec);
   if (S.bal && S.bal[a.pay] !== undefined && S.bal[a.pay] < p.send) return e("Not enough " + sym(a.pay) + " in this wallet.");
   const value = (Math.round(p.t.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
   const termsText = ["EVEN1", a.id, lender, a.local, a.unit, value, a.rcv].join("|") + ";";
@@ -979,12 +984,12 @@ async function sendRepay() {
 }
 // ---------------- lend (lender sends USD₮ to Even Agent, which converts and sends it to the borrower) ----------------
 function lendPlan(a) {
-  const r = rateFor("NGN");
-  if (a.local !== "NGN" || a.give !== "USD") return { err: "Lending through Even Agent is live for dollars to naira only so far. More currencies are next." };
+  const r = rateFor(a.local);
+  if (!LIVE.includes(a.local) || a.give !== "USD") return { err: "Lending through Even Agent is live for dollars to " + liveNames() + " only so far. More currencies are next." };
   if (!r) return { err: "Waiting for the live rate…" };
   if (overMax(a.amount, "USD")) return { err: MAX_MSG };
-  const value = conv(a.amount, "USD", "NGN", a.rate || r);
-  return { r, send: a.amount, value, live: conv(a.amount, "USD", "NGN", r) };
+  const value = conv(a.amount, "USD", a.local, a.rate || r);
+  return { r, send: a.amount, value, live: conv(a.amount, "USD", a.local, r) };
 }
 function openLend(i) { if (!S.rates) loadRate(); S.cur = load()[i]; S.view = "lend"; render(); scrollTo(0, 0); }
 function vLend() {
@@ -992,14 +997,14 @@ function vLend() {
   const body = p.err ? `<div class="info">${I.shield}<span>${esc(p.err)}</span></div>` : `
     <div class="card hero"><div class="small muted">You send Even Agent</div>
       <div class="big">${money(p.send, "USD", 2)} <span style="font-size:18px">USD₮</span></div>
-      <div class="small muted">at $1 = ${money(p.r, "NGN")} (live Textile FX rate)</div></div>
+      <div class="small muted">at $1 = ${money(p.r, a.local)} (live Textile FX rate)</div></div>
     <div class="card">
-      <div class="row"><span class="k">${I.user}Borrower gets</span><span class="v">about ${money(p.live * 0.99, "NGN", 0)} cNGN</span></div>
-      <div class="row"><span class="k">${I.shield}Agreed value</span><span class="v">${money(p.value, "NGN")}</span></div>
+      <div class="row"><span class="k">${I.user}Borrower gets</span><span class="v">about ${money(p.live * 0.99, a.local, 0)} ${esc(sym(a.local))}</span></div>
+      <div class="row"><span class="k">${I.shield}Agreed value</span><span class="v">${money(p.value, a.local)}</span></div>
       <div class="row"><span class="k">${I.swap}Conversion</span><span class="v">Textile FX, by Even Agent</span></div>
       <div class="row"><span class="k">${I.wallet}Borrower wallet</span><span class="v hash">${esc(short(a.other))}</span></div>
     </div>
-    <div class="info">${I.agent}<span>Even Agent converts your USD₮ to cNGN and sends it to the borrower's wallet. Both transactions show on Celo, so the handover is confirmed onchain. The amount received depends on the live rate and a small fee when it converts.</span></div>`;
+    <div class="info">${I.agent}<span>Even Agent converts your USD₮ to ${esc(sym(a.local))} and sends it to the borrower's wallet. Both transactions show on Celo, so the handover is confirmed onchain. The amount received depends on the live rate and a small fee when it converts.</span></div>`;
   const ready = !p.err && S.wallet && S.chain === CELO_ID && S.tag && isAddr(a.other || "");
   const why = !S.wallet ? "Connect your wallet to lend." : S.chain !== CELO_ID ? "Switch to Celo to lend." : !S.tag ? "Loading Even's tag…" : !isAddr(a.other || "") ? "This slip has no borrower wallet." : "";
   return `<main class="narrow">${topbar("Lend", "S.view='slip';render()")}
@@ -1011,9 +1016,9 @@ async function sendLend() {
   if (p.err || !S.tag) return;
   const mn = 1.02; if (a.amount < mn) return e("Too small. Textile FX needs at least about $" + mn + ".");
   if (S.bal && S.bal.USD !== undefined && S.bal.USD < a.amount) return e("Not enough USD₮ in this wallet.");
-  const raw = BigInt(Math.round(a.amount * 1e6));
+  const raw = rawOf(a.amount, TOK.USD.dec);
   const value = (Math.round(p.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
-  const termsText = ["EVENLEND1", a.id, a.other, "NGN", value, "NGN"].join("|") + ";";
+  const termsText = ["EVENLEND1", a.id, a.other, a.local, value, a.local].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
   try {
     e("Confirm in your wallet…");
