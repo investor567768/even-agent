@@ -1,0 +1,89 @@
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import readline from "node:readline/promises";
+import { createClient, CELO, NATIVE_TOKEN, signerFromPrivateKey, quoteGrantSession, formatQuoteLine, serializeSession } from "@altananetwork/sdk";
+import { verifyTx } from "@celo/attribution-tags";
+import { createPublicClient, http, formatEther, parseEther } from "viem";
+import { celo } from "viem/chains";
+import { privateKeyToAccount } from "viem/accounts";
+
+const TAG = "celo_ebbe2cd69837";
+const USDT = "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e";
+const CNGN = "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f";
+const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
+const SEND = process.argv.includes("--send");
+const plain = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
+
+const env = Object.fromEntries(readFileSync(".env", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => l.trim().split("=")));
+const agent = privateKeyToAccount(env.ADMIN_PRIVATE_KEY).address;
+const pub = createPublicClient({ chain: celo, transport: http("https://forno.celo.org") });
+if ((await pub.getChainId()) !== 42220) throw new Error("not Celo mainnet");
+const [nonce, code, bal] = await Promise.all([pub.getTransactionCount({ address: agent }), pub.getCode({ address: agent }), pub.getBalance({ address: agent })]);
+const activated = !!code && code !== "0x";
+console.log("agent wallet:", agent);
+console.log("CELO balance:", formatEther(bal), "| raw tx count:", nonce, "| activated:", activated);
+if (!activated && nonce !== 0) throw new Error("STOP: this wallet has sent raw transactions and can no longer be activated");
+
+const client = createClient({
+  chains: [CELO],
+  appCode: ["even", TAG],
+  agentIdentity: { name: "Even Agent", description: "Even agent wallet for the Celo Agents Open for Business hackathon." },
+});
+const admin = signerFromPrivateKey(env.ADMIN_PRIVATE_KEY);
+const sessionSigner = signerFromPrivateKey(env.SESSION_PRIVATE_KEY);
+const wallet = await client.createWallet({ signer: admin });
+if (wallet.address.toLowerCase() !== agent.toLowerCase()) throw new Error("wallet address mismatch");
+
+const permissions = {
+  calls: [
+    { to: USDT, signature: "approve(address,uint256)" },
+    { to: USDT, signature: "transfer(address,uint256)" },
+    { to: CNGN, signature: "approve(address,uint256)" },
+    { to: CNGN, signature: "transfer(address,uint256)" },
+    { to: REACTOR },
+  ],
+  spend: [
+    { token: USDT, limit: 60000000n, period: "day" },
+    { token: CNGN, limit: 90000000000n, period: "day" },
+  ],
+};
+const expiry = 1798761600; // 1 Jan 2027 00:00 UTC
+const feeSpendLimit = parseEther("1");
+
+console.log("\n--- PLAN ---");
+console.log("Session may call: approve/transfer on USD-T and cNGN, and the Textile reactor", REACTOR);
+console.log("Caps per UTC day: 60 USD-T, 90000 cNGN, 1 CELO relay fees");
+console.log("Expires:", new Date(expiry * 1000).toISOString());
+console.log("Tag:", TAG);
+
+const quote = await quoteGrantSession(wallet, admin, { permissions, expiry, sessionSigner, feeSpendLimit }, { networks: [CELO], feeToken: NATIVE_TOKEN });
+for (const line of quote.lines ?? []) console.log("cost: " + formatQuoteLine(line, CELO));
+console.log("complete:", quote.complete);
+
+if (!SEND) {
+  console.log("\nDRY RUN: nothing was sent. To send, run: node grant-session.mjs --send");
+  process.exit(0);
+}
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+const answer = await rl.question("\nType YES to send the Celo mainnet transaction: ");
+rl.close();
+if (answer.trim() !== "YES") { console.log("Cancelled. Nothing sent."); process.exit(0); }
+
+const result = await client.grantSession({ wallet, signer: admin, permissions, expiry, sessionSigner, feeToken: NATIVE_TOKEN, feeSpendLimit });
+console.log("\nstatus:", result.status);
+console.log("transactionHash:", result.transactionHash);
+let legsText = "";
+try { legsText = plain(result.legs); } catch { legsText = "(legs not printable)"; }
+console.log("legs:", legsText);
+
+let tag = null;
+if (result.transactionHash) {
+  try { tag = await verifyTx({ client: pub, hash: result.transactionHash }); } catch (e) { tag = { error: String(e) }; }
+  console.log("attribution check:", plain(tag));
+  console.log("explorer: https://celoscan.io/tx/" + result.transactionHash);
+}
+mkdirSync(".sessions", { recursive: true });
+try { writeFileSync(".sessions/celo-session.backup-" + Date.now() + ".json", readFileSync(".sessions/celo-session.json", "utf8"), { mode: 0o600 }); console.log("old session file backed up"); } catch { console.log("no old session file to back up"); }
+mkdirSync(".evidence", { recursive: true });
+try { writeFileSync(".sessions/celo-session.json", plain({ network: "celo", wallet: agent, session: serializeSession(result) }) + "\n", { mode: 0o600 }); } catch (e) { console.log("could not save session file:", String(e)); }
+writeFileSync(".evidence/celo-grant-" + Date.now() + ".json", plain({ wallet: agent, status: result.status, transactionHash: result.transactionHash, legs: legsText, tag, expiry, permissions }) + "\n");
+console.log("CELO balance after:", formatEther(await pub.getBalance({ address: agent })));
