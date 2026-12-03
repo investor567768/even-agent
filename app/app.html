@@ -390,8 +390,8 @@ const CELO_ID = "0xa4ec";
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 const MAX_USD = 50; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
 const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor(code) || (code === "NGN" ? 1000 : 1)));   // no rate: treat as large (safe side)
-// currencies Even Agent will settle (agent + session key must allow the token). Only NGN is proven so far; BRL is in beta until tested.
-const LIVE = ["NGN", "BRL"];
+// currencies Even Agent will settle (agent + session key must allow the token). NGN and BRL are proven end to end; COP is in beta until tested.
+const LIVE = ["NGN", "BRL", "COP"];
 const liveNames = () => LIVE.map((c) => (LOCALS[c] || {}).name || c).join(" and ");
 // exact raw token amount from a number with up to 6 decimals, for tokens with any number of decimals
 const rawOf = (x, dec) => { const [a, b = ""] = Number(x).toFixed(6).split("."); return BigInt(a) * 10n ** BigInt(dec) + BigInt((b + "0".repeat(dec)).slice(0, dec)); };
@@ -402,7 +402,8 @@ const LOCALS = {
   NGN: { sym: "cNGN", addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sign: "₦", name: "naira", word: "Naira", dp: 0, proven: true },
   IDR: { sym: "IDRX", addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sign: "Rp", name: "rupiah", word: "Rupiah", dp: 0 },
   ARS: { sym: "wARS", addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sign: "AR$", name: "peso", word: "Argentine peso", dp: 0 },
-  BRL: { sym: "wBRL", addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sign: "R$", name: "real", word: "Brazilian real", dp: 2 },
+  BRL: { sym: "wBRL", addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sign: "R$", name: "real", word: "Brazilian real", dp: 2, proven: true },
+  COP: { sym: "wCOP", addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sign: "COL$", name: "peso", word: "Colombian peso", dp: 0 },
 };
 const TOK = { USD: USDT, ...LOCALS };
 const MOVE = 0.10;
@@ -666,7 +667,7 @@ function vCreate() {
   let body = "";
   if (S.step === 1) {
     const chips = availLocals().map((c) => `<button class="cchip ${f.local === c ? "on" : ""}" onclick="setF('local','${c}')">${esc(TOK[c].word)}${TOK[c].proven ? ' <span class="ok">✓ tested</span>' : ""}</button>`).join("");
-    const note = lc.proven ? "" : `<div class="info">${I.shield}<span>${esc(cap(lc.name))} is supported by Textile FX on Celo. Even has only run a real conversion in naira so far, so treat this one as not yet tested.</span></div>`;
+    const note = lc.proven ? "" : `<div class="info">${I.shield}<span>${esc(cap(lc.name))} is supported by Textile FX on Celo. Even has not yet run a real conversion in this currency, so treat it as not yet tested.</span></div>`;
     body = `
       <div class="seg" style="margin-bottom:6px">
         <button class="opt ${f.role === "lend" ? "on" : ""}" onclick="setF('role','lend')"><span class="ic">↑</span><span class="t">I'm lending</span><span class="s">I give the money</span></button>

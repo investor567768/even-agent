@@ -16,6 +16,7 @@ const CORRIDORS = [
   { code: "IDR", symbol: "IDRX", name: "Indonesian rupiah", sign: "Rp", token: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2 },
   { code: "ARS", symbol: "wARS", name: "Argentine peso", sign: "AR$", token: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18 },
   { code: "BRL", symbol: "wBRL", name: "Brazilian real", sign: "R$", token: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18 },
+  { code: "COP", symbol: "wCOP", name: "Colombian peso", sign: "COL$", token: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18 },
 ];
 
 let cache = { at: 0, value: null };

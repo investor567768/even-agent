@@ -25,6 +25,7 @@ const TOKENS = {
   USD: { addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sym: "USD₮", cap: 60n * 10n ** 6n, dust: 10000n },                 // 60 USD₮ per day; refunds below 0.01 are not worth a transfer
   NGN: { addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sym: "cNGN", cap: 90000n * 10n ** 6n, dust: 10000000n },          // 90,000 cNGN per day; dust ₦10
   BRL: { addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sym: "wBRL", cap: 400n * 10n ** 18n, dust: 5n * 10n ** 16n },   // 400 wBRL per day; dust R$0.05
+  COP: { addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sym: "wCOP", cap: 200000n * 10n ** 18n, dust: 200n * 10n ** 18n },   // 200,000 wCOP per day (about $57); dust COL$200
 };
 const entries = Object.entries(TOKENS);
 const TOK = Object.fromEntries(entries.map(([k, v]) => [k, v.addr]));

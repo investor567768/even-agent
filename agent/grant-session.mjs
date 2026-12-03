@@ -10,6 +10,7 @@ const TAG = "celo_ebbe2cd69837";
 const USDT = "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e";
 const CNGN = "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f";
 const WBRL = "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0";
+const WCOP = "0x8a1D45e102e886510e891d2Ec656a708991e2D76";
 const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
 const SEND = process.argv.includes("--send");
 const plain = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
@@ -42,20 +43,23 @@ const permissions = {
     { to: CNGN, signature: "transfer(address,uint256)" },
     { to: WBRL, signature: "approve(address,uint256)" },
     { to: WBRL, signature: "transfer(address,uint256)" },
+    { to: WCOP, signature: "approve(address,uint256)" },
+    { to: WCOP, signature: "transfer(address,uint256)" },
     { to: REACTOR },
   ],
   spend: [
     { token: USDT, limit: 60000000n, period: "day" },
     { token: CNGN, limit: 90000000000n, period: "day" },
     { token: WBRL, limit: 400n * 10n ** 18n, period: "day" },
+    { token: WCOP, limit: 200000n * 10n ** 18n, period: "day" },
   ],
 };
 const expiry = 1798761600; // 1 Jan 2027 00:00 UTC
 const feeSpendLimit = parseEther("1");
 
 console.log("\n--- PLAN ---");
-console.log("Session may call: approve/transfer on USD-T, cNGN and wBRL, and the Textile reactor", REACTOR);
-console.log("Caps per UTC day: 60 USD-T, 90000 cNGN, 400 wBRL, 1 CELO relay fees");
+console.log("Session may call: approve/transfer on USD-T, cNGN, wBRL and wCOP, and the Textile reactor", REACTOR);
+console.log("Caps per UTC day: 60 USD-T, 90000 cNGN, 400 wBRL, 200000 wCOP, 1 CELO relay fees");
 console.log("Expires:", new Date(expiry * 1000).toISOString());
 console.log("Tag:", TAG);
 
