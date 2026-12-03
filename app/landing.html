@@ -225,6 +225,17 @@ footer{background:linear-gradient(160deg,#0B3B26,#08291A);border-radius:32px 32p
   .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 }
 
+
+/* ===== Even landing, round 2: sticky titles work, two-column FAQ, livelier reveal ===== */
+html,body{overflow-x:clip}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{transform:translateY(30px) scale(.985);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+  .js .rv.in{opacity:1;transform:none}
+}
+@media (min-width:1100px){
+  .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+}
+
 </style>
 </head>
 <body>
