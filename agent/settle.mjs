@@ -53,9 +53,20 @@ const save = () => writeFileSync(STATE, JSON.stringify(state, null, 2));
 // The app appends "EVEN1|id|lender|local|unit|value|rcv;" after the transfer data (the token ignores it).
 const MARK = Buffer.from("EVEN1|").toString("hex");
 const MARKS = Buffer.from("EVENSWAP1|").toString("hex");
+const MARKL = Buffer.from("EVENLEND1|").toString("hex");
 function readTerms(input) {
   const hex = input.slice(2).toLowerCase();
   if (!hex.startsWith("a9059cbb")) return null;
+  // a lender funding a loan: "EVENLEND1|id|borrower|local|value|rcv;" (convert everything sent, pay the borrower in rcv)
+  const k = hex.indexOf(MARKL, 136);
+  if (k >= 0) {
+    const t = Buffer.from(hex.slice(k), "hex").toString("latin1"), e3 = t.indexOf(";");
+    if (e3 < 0) return null;
+    const [v3, id3, to3, local3, value3, rcv3] = t.slice(0, e3).split("|");
+    if (v3 !== "EVENLEND1" || !/^EV-[A-Z0-9]{4,8}$/.test(id3) || !/^0x[0-9a-fA-F]{40}$/.test(to3) || local3 !== "NGN"
+      || !TOK[rcv3] || !/^\d+(\.\d{1,6})?$/.test(value3)) return { bad: t.slice(0, e3) };
+    return { kind: "lend", id: id3, to: to3, buy: rcv3, value: value3 };
+  }
   // a cash-out request: "EVENSWAP1|recipient|token-to-receive;" (convert everything sent, then send it to the recipient)
   const j = hex.indexOf(MARKS, 136);
   if (j >= 0) {
@@ -173,9 +184,10 @@ async function refund(pay, R, to, inTx, why) {
 
 // ---------- cash-out: convert what was sent, send the result to the recipient ----------
 async function swapOut(p) {
-  const { terms, pay, R, borrower, inTx } = p, buy = terms.buy;
-  if (pay === buy) { console.log("Ignored: the cash-out asks for the same token.", inTx); return "ignore"; }
-  console.log(`\nCash-out: ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to ${terms.to}.`);
+  const { terms, pay, R, borrower, inTx } = p, buy = terms.buy, lend = terms.kind === "lend";
+  if (pay === buy) { console.log("Ignored: the request asks for the same token.", inTx); return "ignore"; }
+  if (lend) console.log(`\nLoan ${terms.id}: lender ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to the borrower ${terms.to}. Agreed value: ${terms.value} naira.`);
+  else console.log(`\nCash-out: ${borrower} sent ${fmt(R, pay)} to be converted to ${SYM[buy]} and sent to ${terms.to}.`);
   if (R > CAP[pay]) { console.log(`STOP: ${fmt(R, pay)} is above the agent's daily cap of ${fmt(CAP[pay], pay)}. Nothing sent. Return the money by hand.`); return false; }
   let all; try { all = await preview(pay, buy, R); } catch (e) { console.log("Textile preview failed:", e instanceof Error ? e.message : String(e)); return false; }
   const plan = [`convert ${fmt(R, pay)} to about ${fmt(all, buy)} on Textile FX`, `send it to ${terms.to}`];
@@ -201,7 +213,7 @@ async function swapOut(p) {
   if (hash) { try { await fetch(API + "/rfq/" + q.d.rfqId + "/submit", { method: "POST", headers: { "Content-Type": "application/json", "X-Rfq-Claim": q.d.claimToken }, body: JSON.stringify({ txHash: hash }) }); } catch {} }
   console.log("status:", result.status, "| tagged:", !!(tag && tag.codes && tag.codes.includes(TAG)));
   console.log("Even Agent's transaction: https://celoscan.io/tx/" + hash);
-  writeFileSync(`.evidence/celo-cashout-${Date.now()}.json`, plain({ transactionIn: inTx, transactionHash: hash, from: borrower, to: terms.to, sold: fmt(R, pay), received: fmt(q.buy, buy), rfqId: q.d.rfqId, status: result.status, tag }) + "\n");
+  writeFileSync(`.evidence/celo-${lend ? "lend" : "cashout"}-${Date.now()}.json`, plain({ loan: lend ? terms.id : undefined, agreedValue: lend ? terms.value : undefined, transactionIn: inTx, transactionHash: hash, from: borrower, to: terms.to, sold: fmt(R, pay), received: fmt(q.buy, buy), rfqId: q.d.rfqId, status: result.status, tag }) + "\n");
   return result.status === "success" || !!hash;
 }
 async function ask(plan) {
@@ -226,10 +238,10 @@ for (;;) {
         const tx = await pub.getTransaction({ hash: log.transactionHash });
         const terms = tx && same(tx.to, log.address) ? readTerms(tx.input) : null;
         if (!terms) continue;                                   // not an Even repayment (for example a Textile swap output)
-        if (terms.kind === "swap" && same(terms.to, AGENT)) { console.log("Ignored: cash-out to the agent itself.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
+        if ((terms.kind === "swap" || terms.kind === "lend") && same(terms.to, AGENT)) { console.log("Ignored: cash-out to the agent itself.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
         if (terms.bad) { console.log("Ignored a repayment with unreadable terms:", log.transactionHash, terms.bad); state.done.push(log.transactionHash); save(); continue; }
         if (!terms.kind && (same(terms.lender, AGENT) || same(terms.lender, log.args.from))) { console.log("Ignored: lender is the agent or the borrower.", log.transactionHash); state.done.push(log.transactionHash); save(); continue; }
-        const ok = terms.kind === "swap"
+        const ok = (terms.kind === "swap" || terms.kind === "lend")
           ? await swapOut({ terms, pay: codeOf(log.address), R: log.args.value, borrower: log.args.from, inTx: log.transactionHash })
           : await settle({ terms, pay: codeOf(log.address), R: log.args.value, borrower: log.args.from, inTx: log.transactionHash });
         if (ok) { state.done.push(log.transactionHash); save(); }

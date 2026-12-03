@@ -745,7 +745,7 @@ function slipDetails(a) {
   const B = borrower(a), L = lender(a);
   const sentence = `${B === "You" ? "You repay" : esc(B) + " repays"} ${L === "You" ? "you" : esc(L)} <b>${money(t.value, a.unit)}</b> by ${nice(a.due)}. `
     + (t.needsFx ? `Paid in ${esc(sym(a.pay))}. Even Agent converts it to ${esc(sym(a.rcv))} on Textile FX and pays the lender.` : `Paid in ${esc(sym(a.pay))}, so no conversion is needed.`);
-  const loan = `Loan: ${money(a.amount, a.give)} ${esc(sym(a.give))} handed over${a.note ? ". For: " + esc(a.note) : ""}.`;
+  const loan = `Loan: ${money(a.amount, a.give)} ${esc(sym(a.give))}${a.lendTx ? " sent to Even Agent for the borrower" : a.role === "lend" ? ", not sent yet" : ", as agreed"}${a.note ? ". For: " + esc(a.note) : ""}.`;
   const more = t.moves ? `
     <details class="card more"><summary>What if the ${esc(lc.name)} moves?<i aria-hidden="true"></i></summary>
       <p class="small muted" style="margin:10px 0 6px">${a.unit === "USD" ? "The debt is fixed in dollars." : "The debt is fixed in " + esc(lc.name) + " value."}</p>
@@ -787,8 +787,10 @@ function vSlip() {
     <div class="cols"><div>${slipCard(a)}${slipDetails(a)}</div>
     <div><div class="card" style="margin-top:12px"><h2 style="margin-bottom:14px">Even Agent activity</h2>${timeline(a)}</div>
       <div class="btnrow" style="margin-top:12px"><button class="btn ghost" onclick="shareSlip()">${I.share} Share</button>
+      ${a.role === "lend" && !a.lendTx && a.status !== "repaid" ? `<button class="btn" onclick="openLend(${i})">Lend ${esc(money(a.amount, a.give, 2))} through Even Agent</button>` : ""}
       ${a.role === "borrow" && a.status !== "repaid" && !a.repayTx ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
         : a.status === "active" || a.status === "sent" ? `<button class="btn ghost" onclick="markRepaid(${i})">${I.check} Mark as repaid</button>` : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div>
+      ${a.lendTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Your transfer to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.lendTx}" target="_blank" rel="noopener">${a.lendTx.slice(0, 14)}…${a.lendTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent converts it and sends it to the borrower within a few minutes. Their transaction shows on the agent's activity.</p></div>` : ""}
       ${a.repayTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Repayment sent to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.repayTx}" target="_blank" rel="noopener">${a.repayTx.slice(0, 14)}…${a.repayTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent pays the lender within a few minutes and returns anything extra. Check the lender's wallet or the agent's activity.</p></div>` : ""}</div></div>
   </main>`;
 }
@@ -797,6 +799,7 @@ function timeline(a) {
   const st = [
     { t: "Loan slip created", s: new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), done: true },
     { t: who + " confirms", s: a.confirmedAt ? new Date(a.confirmedAt).toLocaleDateString("en-GB") : "Waiting for confirmation", done: a.status !== "waiting" },
+    ...(a.role === "lend" ? [{ t: "Sent to the borrower", s: a.lendTx ? "Your transfer is with Even Agent" : "You send " + money(a.amount, a.give, 2) + " " + sym(a.give) + " to Even Agent, which converts it and sends it on", done: !!a.lendTx }] : []),
     { t: "Borrower repays", s: a.repayTx ? "Sent to Even Agent" : "Sends it to Even Agent by " + nice(a.due), done: !!a.repayTx },
     { t: "Lender receives " + sym(a.rcv), s: a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: a.status === "repaid" },
   ];
@@ -974,6 +977,52 @@ async function sendRepay() {
     S.view = "slip"; render(); toast("Sent to Even Agent");
   } catch (x) { e(x?.message || "Cancelled"); }
 }
+// ---------------- lend (lender sends USD₮ to Even Agent, which converts and sends it to the borrower) ----------------
+function lendPlan(a) {
+  const r = rateFor("NGN");
+  if (a.local !== "NGN" || a.give !== "USD") return { err: "Lending through Even Agent is live for dollars to naira only so far. More currencies are next." };
+  if (!r) return { err: "Waiting for the live rate…" };
+  if (overMax(a.amount, "USD")) return { err: MAX_MSG };
+  const value = conv(a.amount, "USD", "NGN", a.rate || r);
+  return { r, send: a.amount, value, live: conv(a.amount, "USD", "NGN", r) };
+}
+function openLend(i) { if (!S.rates) loadRate(); S.cur = load()[i]; S.view = "lend"; render(); scrollTo(0, 0); }
+function vLend() {
+  const a = S.cur, p = lendPlan(a);
+  const body = p.err ? `<div class="info">${I.shield}<span>${esc(p.err)}</span></div>` : `
+    <div class="card hero"><div class="small muted">You send Even Agent</div>
+      <div class="big">${money(p.send, "USD", 2)} <span style="font-size:18px">USD₮</span></div>
+      <div class="small muted">at $1 = ${money(p.r, "NGN")} (live Textile FX rate)</div></div>
+    <div class="card">
+      <div class="row"><span class="k">${I.user}Borrower gets</span><span class="v">about ${money(p.live * 0.99, "NGN", 0)} cNGN</span></div>
+      <div class="row"><span class="k">${I.shield}Agreed value</span><span class="v">${money(p.value, "NGN")}</span></div>
+      <div class="row"><span class="k">${I.swap}Conversion</span><span class="v">Textile FX, by Even Agent</span></div>
+      <div class="row"><span class="k">${I.wallet}Borrower wallet</span><span class="v hash">${esc(short(a.other))}</span></div>
+    </div>
+    <div class="info">${I.agent}<span>Even Agent converts your USD₮ to cNGN and sends it to the borrower's wallet. Both transactions show on Celo, so the handover is confirmed onchain. The amount received depends on the live rate and a small fee when it converts.</span></div>`;
+  const ready = !p.err && S.wallet && S.chain === CELO_ID && S.tag && isAddr(a.other || "");
+  const why = !S.wallet ? "Connect your wallet to lend." : S.chain !== CELO_ID ? "Switch to Celo to lend." : !S.tag ? "Loading Even's tag…" : !isAddr(a.other || "") ? "This slip has no borrower wallet." : "";
+  return `<main class="narrow">${topbar("Lend", "S.view='slip';render()")}
+    <p class="muted" style="margin:4px 0 12px">Loan slip #${esc(a.id)}</p>${body}<div class="err" id="err">${esc(why)}</div>
+    <div class="sticky"><button class="btn" ${ready ? "" : "disabled"} onclick="sendLend()">Send ${esc(money(a.amount, "USD", 2))} to Even Agent</button></div></main>`;
+}
+async function sendLend() {
+  const a = S.cur, p = lendPlan(a), e = (m) => { $("#err").textContent = m; };
+  if (p.err || !S.tag) return;
+  const mn = 1.02; if (a.amount < mn) return e("Too small. Textile FX needs at least about $" + mn + ".");
+  if (S.bal && S.bal.USD !== undefined && S.bal.USD < a.amount) return e("Not enough USD₮ in this wallet.");
+  const raw = BigInt(Math.round(a.amount * 1e6));
+  const value = (Math.round(p.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
+  const termsText = ["EVENLEND1", a.id, a.other, "NGN", value, "NGN"].join("|") + ";";
+  const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
+  try {
+    e("Confirm in your wallet…");
+    const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK.USD.addr, data }] });
+    const l = load(), k = l.findIndex((x) => x.id === a.id);
+    if (k >= 0) { l[k].lendTx = hash; store(l); S.cur = l[k]; }
+    S.view = "slip"; render(); toast("Sent to Even Agent");
+  } catch (x) { e(x?.message || "Cancelled"); }
+}
 // ---------------- convert cNGN <-> USD₮ through Even Agent ----------------
 function openConvert() { if (!S.rates) loadRate(); S.cv = { sell: "NGN", amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
 function cvEst() {
@@ -1035,7 +1084,7 @@ function render() {
   const welcome = !S.shared && !flag("even.welcomed") && !load().length;
   if (S.shared) html = vShared();
   else if (welcome) html = vWelcome();
-  else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip() : v === "repay" ? vRepay() : v === "convert" ? vConvert()
+  else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip() : v === "repay" ? vRepay() : v === "lend" ? vLend() : v === "convert" ? vConvert()
     : v === "loans" ? vLoans() : v === "agent" ? vAgent() : v === "wallet" ? vWallet() : vHome();
   $("#root").innerHTML = (welcome ? "" : nav()) + html + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : "");
 }
