@@ -186,6 +186,8 @@ td:last-child{text-align:right;font-weight:800}
 .cchip .ok{color:var(--green);font-size:12px;font-weight:800;margin-left:4px}
 .rates{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
 .chip.rate{white-space:nowrap;flex:none}
+button.chip.rate{cursor:pointer;font:inherit}
+.row.hl{background:var(--mint);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px}
 th{font-size:12px;color:var(--faint);font-weight:700;text-align:right;padding:0 0 6px}
 th:first-child{text-align:left}
 table td:not(:first-child){text-align:right;font-weight:800}
@@ -761,7 +763,7 @@ function loanCard(a, i) {
 function ratesRow() {
   if (S.rateErr) return `<div class="small muted" style="margin:2px 0 12px">Live rates unavailable right now</div>`;
   if (!S.rates) return `<div class="small muted" style="margin:2px 0 12px">Loading live rates…</div>`;
-  const chips = availLocals().map((c) => `<span class="chip rate">$1 = <b style="color:var(--ink)">${money(rateFor(c), c, TOK[c].dp ? 2 : 0)}</b></span>`).join("");
+  const chips = availLocals().map((c) => `<button type="button" class="chip rate" onclick="goCur('${c}')" aria-label="Show ${esc(TOK[c].sym)} in your wallet">$1 = <b style="color:var(--ink)">${money(rateFor(c), c, TOK[c].dp ? 2 : 0)}</b></button>`).join("");
   return `<div class="small muted" style="margin:2px 0 6px">Live rates · Textile FX on Celo</div><div class="rates">${chips}</div>`;
 }
 
@@ -1027,11 +1029,17 @@ function vAgent() {
   </main>`;
 }
 
+function goCur(c) {
+  S.hl = c; tab("wallet");
+  setTimeout(() => { const e = document.querySelector(".row.hl"); if (e) e.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80);
+  setTimeout(() => { S.hl = null; const e = document.querySelector(".row.hl"); if (e) e.classList.remove("hl"); }, 3500);
+}
+
 function vWallet() {
   const b = S.bal;
   const totalUsd = b ? Object.keys(TOK).reduce((s, k) => s + (k === "USD" ? b.USD : (rateFor(k) ? b[k] / rateFor(k) : 0)), 0) : null;
   const rows = b ? Object.keys(TOK).filter((k) => k === "USD" || LIVE.includes(k) || b[k] > 0).map((k) =>
-    `<div class="row"><span class="k"><span class="pill grey">${esc(TOK[k].sym)}</span></span><span class="v">${money(b[k], k, 2)}</span></div>`).join("") : "";
+    `<div class="row${S.hl === k ? " hl" : ""}"><span class="k"><span class="pill grey">${esc(TOK[k].sym)}</span></span><span class="v">${money(b[k], k, 2)}</span></div>`).join("") : "";
   return `<main class="narrow">${topbar("Wallet")}
     ${!S.wallet ? `<div class="card empty" style="margin-top:8px"><div class="ic">${I.wallet}</div><h2>Connect your Celo wallet</h2><p class="muted small" style="margin:6px 0 16px">Even never holds your money. Your wallet stays yours.</p><button class="btn" onclick="connect()">Connect wallet</button></div>`
     : S.chain !== CELO_ID ? `<div class="card empty"><h2>Wrong network</h2><p class="muted small" style="margin:6px 0 16px">Even runs on Celo.</p><button class="btn" onclick="toCelo()">Switch to Celo</button></div>`
