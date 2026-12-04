@@ -1,6 +1,40 @@
 {
   "proof": [
     {
+      "label": "Session key granted to the agent wallet (Altana) (agent's own test)",
+      "hash": "0xf32149e315f56631e1af754ac37e0912694d8081d015d90c8cabf2af3e4972ae",
+      "block": 84415861,
+      "codes": null,
+      "wallet": null,
+      "team": false
+    },
+    {
+      "label": "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key (agent's own test)",
+      "hash": "0x5e09cdf499619d746cc4e32c529c3dd8fec8ea75f7aed23c54c0581aaa55934e",
+      "block": 84158388,
+      "codes": [
+        "altana",
+        "even",
+        "celo_ebbe2cd69837"
+      ],
+      "wallet": null,
+      "team": false
+    },
+    {
+      "label": "Tagged payment sent by the agent under its session key (agent's own test)",
+      "hash": "0xf7bb6c6bf980ed973834c566eb340433464468498dcaaa74c87b4b01e47d64f7",
+      "block": 84155897,
+      "codes": [
+        "altana",
+        "even",
+        "celo_ebbe2cd69837"
+      ],
+      "wallet": null,
+      "team": false
+    }
+  ],
+  "team": [
+    {
       "label": "Converted by the agent: 20308.77 IDRX to 1.099175 USD₮ (team wallet)",
       "hash": "0xcab4dc0e1dce936bb96d099b56b40df5c0a91bdd43f817a1f0eeb73b77451217",
       "block": 84416596,
@@ -45,14 +79,6 @@
         "even",
         "celo_ebbe2cd69837"
       ],
-      "wallet": null,
-      "team": true
-    },
-    {
-      "label": "Session key granted to the agent wallet (Altana) (team wallet)",
-      "hash": "0xf32149e315f56631e1af754ac37e0912694d8081d015d90c8cabf2af3e4972ae",
-      "block": 84415861,
-      "codes": null,
       "wallet": null,
       "team": true
     },
@@ -184,30 +210,6 @@
         "celo_ebbe2cd69837"
       ],
       "wallet": "0x9cD2b6A284bCeFD4788728bCD60326eb0CBA3c7A",
-      "team": true
-    },
-    {
-      "label": "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key (team wallet)",
-      "hash": "0x5e09cdf499619d746cc4e32c529c3dd8fec8ea75f7aed23c54c0581aaa55934e",
-      "block": 84158388,
-      "codes": [
-        "altana",
-        "even",
-        "celo_ebbe2cd69837"
-      ],
-      "wallet": null,
-      "team": true
-    },
-    {
-      "label": "Tagged payment sent by the agent under its session key (team wallet)",
-      "hash": "0xf7bb6c6bf980ed973834c566eb340433464468498dcaaa74c87b4b01e47d64f7",
-      "block": 84155897,
-      "codes": [
-        "altana",
-        "even",
-        "celo_ebbe2cd69837"
-      ],
-      "wallet": null,
       "team": true
     }
   ]

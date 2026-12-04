@@ -973,18 +973,82 @@ function vSlip() {
       ${a.repayTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Repayment sent to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.repayTx}" target="_blank" rel="noopener">${a.repayTx.slice(0, 14)}…${a.repayTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent pays the lender within a few minutes and returns anything extra. Check the lender's wallet or the agent's activity.</p></div>` : ""}</div></div>
   </main>`;
 }
+// ---------------- chain status: both phones read the same public record (Celo), so the slip steps tick by themselves ----------------
+const TRANSFER_T = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+async function rpc(method, params) {
+  try {
+    const r = await fetch("https://forno.celo.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const j = await r.json(); if (j.error) throw new Error(j.error.message || "rpc error"); return j.result;
+  } catch (e) { if (window.ethereum) return window.ethereum.request({ method, params }); throw e; }
+}
+const pad32 = (x) => "0x" + x.slice(2).toLowerCase().padStart(64, "0");
+const hexN = (n) => "0x" + n.toString(16);
+async function blockOfTx(h) { const r = await rpc("eth_getTransactionReceipt", [h]); return r && r.blockNumber ? parseInt(r.blockNumber, 16) : null; }
+async function blockFromTime(iso) {
+  const latest = await rpc("eth_getBlockByNumber", ["latest", false]), num = parseInt(latest.number, 16), ts = parseInt(latest.timestamp, 16);
+  const secs = Math.max(0, ts - Math.floor(new Date(iso).getTime() / 1000));
+  return Math.max(0, num - Math.ceil(secs * 1.3) - 3000);
+}
+// token Transfer logs from one address to another, splitting the block range if the node says it is too big
+async function transfers(token, from, to, a, b, budget = { n: 40 }) {
+  if (budget.n-- <= 0) return [];
+  try {
+    return await rpc("eth_getLogs", [{ address: token, fromBlock: hexN(a), toBlock: b === "latest" ? "latest" : hexN(b), topics: [TRANSFER_T, from ? pad32(from) : null, to ? pad32(to) : null] }]);
+  } catch (e) {
+    const hi = b === "latest" ? parseInt((await rpc("eth_blockNumber", [])), 16) : b;
+    if (hi - a < 2000) return [];
+    const mid = Math.floor((a + hi) / 2);
+    return [...(await transfers(token, from, to, a, mid, budget)), ...(await transfers(token, from, to, mid + 1, hi, budget))];
+  }
+}
+const firstAfter = (logs, blk) => logs.filter((l) => parseInt(l.blockNumber, 16) >= blk && BigInt(l.data || "0x0") > 0n).sort((x, y) => parseInt(x.blockNumber, 16) - parseInt(y.blockNumber, 16) || parseInt(x.logIndex, 16) - parseInt(y.logIndex, 16))[0];
+let syncing = false;
+async function syncSlip() {
+  const a0 = S.cur; if (syncing || !a0 || S.view !== "slip" || a0.status === "repaid" && a0.settleTx) return;
+  syncing = true;
+  try {
+    const bw = a0.role === "lend" ? a0.other : a0.me, lw = lenderAddr(a0);
+    if (!isAddr(bw || "") || !isAddr(lw || "")) return;
+    let from = a0.lendTx ? await blockOfTx(a0.lendTx) : null; if (from == null) from = await blockFromTime(a0.createdAt);
+    const found = {};
+    if (!a0.payTx) { const p = firstAfter(await transfers(TOK[a0.local].addr, AGENT, bw, from, "latest"), from); if (p) { found.payTx = p.transactionHash; found.payBlock = parseInt(p.blockNumber, 16); } }
+    let repayBlock = a0.repayTx ? await blockOfTx(a0.repayTx) : null;
+    if (!a0.repayTx) {
+      const memo = hexAscii("EVEN1|" + a0.id + "|");
+      for (const l of await transfers(TOK[a0.pay].addr, bw, AGENT, from, "latest")) {
+        const tx = await rpc("eth_getTransactionByHash", [l.transactionHash]);
+        if (tx && String(tx.input).toLowerCase().includes(memo)) { found.repayTx = l.transactionHash; repayBlock = parseInt(l.blockNumber, 16); break; }
+      }
+    }
+    if (repayBlock != null && !a0.settleTx) { const s = firstAfter(await transfers(TOK[a0.rcv].addr, AGENT, lw, repayBlock, "latest"), repayBlock); if (s) found.settleTx = s.transactionHash; }
+    if (Object.keys(found).length) {
+      const l = load(), k = l.findIndex((x) => x.id === a0.id);
+      if (k >= 0) {
+        Object.assign(l[k], found);
+        if (l[k].status === "waiting" && (found.payTx || l[k].payTx)) { l[k].status = "active"; l[k].confirmedAt = l[k].confirmedAt || new Date().toISOString(); }
+        if (found.repayTx && l[k].status !== "repaid") l[k].status = "sent";
+        if (found.settleTx) l[k].status = "repaid";
+        store(l); if (S.cur && S.cur.id === a0.id && S.view === "slip") { S.cur = l[k]; render(); }
+      }
+    }
+  } catch (e) { /* offline or node busy: try again at the next check */ } finally { syncing = false; }
+}
+setInterval(() => { if (S.view === "slip") syncSlip(); }, 20000);
+const celo = (h) => `<a class="hash" href="https://celoscan.io/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 10)}…${h.slice(-6)} ↗</a>`;
 function timeline(a) {
-  const who = a.otherName || (a.role === "lend" ? "Borrower" : "Lender");
+  const lend = a.role === "lend", who = a.otherName || (lend ? "Borrower" : "Lender");
   const st = [
     { t: "Loan slip created", s: new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), done: true },
-    { t: who + " confirms", s: a.confirmedAt ? new Date(a.confirmedAt).toLocaleDateString("en-GB") : "Waiting for confirmation", done: a.status !== "waiting" },
-    ...(a.role === "lend" ? [{ t: "Sent to the borrower", s: a.lendTx ? "Your transfer is with Even Agent" : "You send " + money(a.amount, a.give, 2) + " " + sym(a.give) + " to Even Agent, which converts it and sends it on", done: !!a.lendTx }] : []),
+    ...(lend ? [{ t: "You send " + sym(a.give) + " to Even Agent", s: a.lendTx ? "Sent. Even Agent has it" : "Send " + money(a.amount, a.give, 2) + " " + sym(a.give) + ", then Even Agent converts it", done: !!a.lendTx }] : []),
+    { t: lend ? "Even Agent pays " + who : "Even Agent pays you the loan", s: a.payTx ? "Paid in " + sym(a.local) + " on Celo" : lend ? (a.lendTx ? "Converting on Textile FX…" : "After you send") : "Waiting for the lender to send it", done: !!a.payTx },
     { t: "Borrower repays", s: a.repayTx ? "Sent to Even Agent" : "Sends it to Even Agent by " + nice(a.due), done: !!a.repayTx },
-    { t: "Lender receives " + sym(a.rcv), s: a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: a.status === "repaid" },
+    { t: "Lender receives " + sym(a.rcv), s: a.settleTx ? "Paid on Celo" : a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: !!a.settleTx || a.status === "repaid" },
   ];
   let nowSet = false;
+  const links = [["Even Agent's payout to the borrower", a.payTx], ["Repayment to Even Agent", a.repayTx], ["Even Agent's payout to the lender", a.settleTx]].filter((x) => x[1]);
   return `<div class="tl">${st.map((x) => { let c = x.done ? "done" : ""; if (!x.done && !nowSet) { c = "now"; nowSet = true; }
-    return `<div class="st ${c}"><span class="dot">${x.done ? I.check : I.clock}</span><div><b>${esc(x.t)}</b><span class="small muted">${esc(x.s)}</span></div></div>`; }).join("")}</div>`;
+    return `<div class="st ${c}"><span class="dot">${x.done ? I.check : I.clock}</span><div><b>${esc(x.t)}</b><span class="small muted">${esc(x.s)}</span></div></div>`; }).join("")}</div>`
+    + (links.length ? `<div class="small muted" style="margin-top:12px">${links.map((x) => esc(x[0]) + ": " + celo(x[1])).join("<br>")}</div>` : "");
 }
 
 function vShared() {
@@ -1101,7 +1165,7 @@ function stepNext() {
   S.view = "review"; render(); scrollTo(0, 0);
 }
 function createLoan() { const l = load(); l.unshift(S.cur); if (!store(l)) toast("This browser would not save it. Use a normal window."); S.view = "success"; render(); scrollTo(0, 0); }
-function openSlip(i) { S.cur = load()[i]; S.view = "slip"; S.tab = "loans"; render(); scrollTo(0, 0); }
+function openSlip(i) { S.cur = load()[i]; S.view = "slip"; S.tab = "loans"; render(); scrollTo(0, 0); syncSlip(); }
 function markRepaid(i) { const l = load(); l[i].status = "repaid"; store(l); S.cur = l[i]; render(); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Copied"); } catch { toast("Copy failed"); } }
 async function shareSlip() {
