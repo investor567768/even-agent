@@ -36,6 +36,10 @@ if (process.env.SEED_STATE_B64 && !existsSync(".state/settle.json")) {
   console.log("Seeded .state/settle.json from SEED_STATE_B64.");
 }
 
+// live proof page (read-only). Errors here must never stop the settler, which runs as its own process.
+process.on("uncaughtException", (e) => console.log("Proof page error (ignored):", e && e.message));
+process.on("unhandledRejection", (e) => console.log("Proof page error (ignored):", e && e.message));
+try { const m = await import("./proof-server.mjs"); m.startProofServer(); } catch (e) { console.log("Proof page not started:", e.message); }
 const child = spawn(process.execPath, ["settle.mjs", "--auto"], { stdio: "inherit" });
 child.on("exit", (code) => process.exit(code ?? 1));
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => child.kill(sig));

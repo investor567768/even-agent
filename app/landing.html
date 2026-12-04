@@ -408,13 +408,27 @@ function kind(label) {
   if (/repayment sent/i.test(label)) return ["Repayment", "Borrower → agent"];
   if (/paid the lender/i.test(label)) return ["Settlement", "Agent → lender"];
   if (/payment sent by the agent/i.test(label)) return ["Payment", "Agent → wallet"];
+  const loan = /loan sent to even agent and converted:\s*(.+?)\s+to\s+(.+)$/i.exec(label);
+  if (loan) return ["Loan", loan[1] + " \u2192 " + loan[2]];
+  const cash = /converted by the agent:\s*(.+?)\s+to\s+(.+?)(\s*\(|$)/i.exec(label);
+  if (cash) return ["Conversion", cash[1] + " \u2192 " + cash[2]];
+  if (/returned funds/i.test(label)) return ["Refund", "Agent \u2192 sender"];
   return ["Transaction", label];
 }
 const row = (href, k, d, h) => `<a href="${href}" target="_blank" rel="noopener" title="${esc(d)}"><span class="k">${esc(k)}</span><span class="d">${esc(d)}</span><span class="h">${esc(h)}</span><span class="ar">↗</span></a>`;
+const PROOF_LIVE = "https://even-agent-production.up.railway.app";
+async function proofData() {
+  const get = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const [live, saved] = await Promise.all([get(PROOF_LIVE + "/proof"), get("/api/proof")]);
+  const seen = new Set(), out = [];
+  for (const p of [...((live && live.proof) || []), ...((saved && saved.proof) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h)) { seen.add(h); out.push(p); } }
+  out.sort((a, b) => (b.block || 0) - (a.block || 0));
+  return { proof: out };
+}
 async function loadProof() {
   const el = $("proofList"), agentRow = row("https://celoscan.io/address/" + AGENT, "Agent wallet", "ID 10189", AGENT.slice(0, 6) + "…" + AGENT.slice(-4));
   try {
-    const r = await fetch("/api/proof", { cache: "no-store" }); const j = await r.json();
+    const j = await proofData();
     const list = Array.isArray(j.proof) ? j.proof : [];
     el.innerHTML = list.map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + agentRow;
     const tagged = list.filter((p) => Array.isArray(p.codes) && p.codes.length).length;

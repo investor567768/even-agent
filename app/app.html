@@ -690,8 +690,17 @@ async function loadRate() {
   } catch { S.rateErr = true; setTimeout(loadRate, 4000); }
   render();
 }
+const PROOF_LIVE = "https://even-agent-production.up.railway.app";
+async function proofData() {
+  const get = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const [live, saved] = await Promise.all([get(PROOF_LIVE + "/proof"), get("/api/proof")]);
+  const seen = new Set(), out = [];
+  for (const p of [...((live && live.proof) || []), ...((saved && saved.proof) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h)) { seen.add(h); out.push(p); } }
+  out.sort((a, b) => (b.block || 0) - (a.block || 0));
+  return { proof: out };
+}
 async function loadProof() {
-  try { const r = await fetch("/api/proof", { cache: "no-store" }); S.proof = (await r.json()).proof || []; } catch { S.proof = []; }
+  try { S.proof = (await proofData()).proof || []; } catch { S.proof = []; }
   render();
 }
 async function connect() {
@@ -967,8 +976,8 @@ function vSlip() {
     <div><div class="card" style="margin-top:12px"><h2 style="margin-bottom:14px">Even Agent activity</h2>${timeline(a)}</div>
       <div class="btnrow" style="margin-top:12px"><button class="btn ghost" onclick="shareSlip()">${I.share} Share</button>
       ${a.role === "lend" && !a.lendTx && a.status !== "repaid" ? `<button class="btn" onclick="openLend(${i})">Lend ${esc(money(a.amount, a.give, 2))} through Even Agent</button>` : ""}
-      ${a.role === "borrow" && a.status !== "repaid" && !a.repayTx ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
-        : a.status === "active" || a.status === "sent" ? `<button class="btn ghost" onclick="markRepaid(${i})">${I.check} Mark as repaid</button>` : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div>
+      ${a.role === "borrow" && !a.repayTx && !a.settleTx ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
+        : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div>
       ${a.lendTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Your transfer to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.lendTx}" target="_blank" rel="noopener">${a.lendTx.slice(0, 14)}…${a.lendTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent converts it and sends it to the borrower within a few minutes. Their transaction shows on the agent's activity.</p></div>` : ""}
       ${a.repayTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Repayment sent to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.repayTx}" target="_blank" rel="noopener">${a.repayTx.slice(0, 14)}…${a.repayTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent pays the lender within a few minutes and returns anything extra. Check the lender's wallet or the agent's activity.</p></div>` : ""}</div></div>
   </main>`;
@@ -1021,6 +1030,7 @@ async function syncSlip() {
       }
     }
     if (repayBlock != null && !a0.settleTx) { const s = firstAfter(await transfers(TOK[a0.rcv].addr, AGENT, lw, repayBlock, "latest"), repayBlock); if (s) found.settleTx = s.transactionHash; }
+    if (a0.status === "repaid" && !a0.settleTx && !found.settleTx) found.status = (a0.repayTx || found.repayTx) ? "sent" : "active";   // "repaid" only when Celo shows the payout
     if (Object.keys(found).length) {
       const l = load(), k = l.findIndex((x) => x.id === a0.id);
       if (k >= 0) {
@@ -1042,7 +1052,7 @@ function timeline(a) {
     ...(lend ? [{ t: "You send " + sym(a.give) + " to Even Agent", s: a.lendTx ? "Sent. Even Agent has it" : "Send " + money(a.amount, a.give, 2) + " " + sym(a.give) + ", then Even Agent converts it", done: !!a.lendTx }] : []),
     { t: lend ? "Even Agent pays " + who : "Even Agent pays you the loan", s: a.payTx ? "Paid in " + sym(a.local) + " on Celo" : lend ? (a.lendTx ? "Converting on Textile FX…" : "After you send") : "Waiting for the lender to send it", done: !!a.payTx },
     { t: "Borrower repays", s: a.repayTx ? "Sent to Even Agent" : "Sends it to Even Agent by " + nice(a.due), done: !!a.repayTx },
-    { t: "Lender receives " + sym(a.rcv), s: a.settleTx ? "Paid on Celo" : a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: !!a.settleTx || a.status === "repaid" },
+    { t: "Lender receives " + sym(a.rcv), s: a.settleTx ? "Paid on Celo" : a.pay !== a.rcv ? "Even Agent converts on Textile FX" : "Even Agent passes it on", done: !!a.settleTx },
   ];
   let nowSet = false;
   const links = [["Even Agent's payout to the borrower", a.payTx], ["Repayment to Even Agent", a.repayTx], ["Even Agent's payout to the lender", a.settleTx]].filter((x) => x[1]);
