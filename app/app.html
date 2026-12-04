@@ -63,6 +63,7 @@ main{max-width:520px;margin:0 auto;padding:0 18px 120px}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:9px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip .d{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 .chip.warn{color:var(--gold)} .chip.warn .d{background:var(--gold);box-shadow:none}
+.xbtn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-4px -6px -4px 2px;border-radius:50%;background:transparent;border:0;color:inherit;cursor:pointer}
 
 /* type */
 h1{font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 6px}
@@ -708,6 +709,7 @@ async function connect() {
   try {
     const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
     S.wallet = a; S.chain = await window.ethereum.request({ method: "eth_chainId" });
+    flag("even.off", "0");
     window.ethereum.on?.("chainChanged", (c) => { S.chain = c; balances(); });
     window.ethereum.on?.("accountsChanged", (x) => { S.wallet = x[0] || null; balances(); });
     await balances();
@@ -725,6 +727,22 @@ async function bal(t) {
   const data = "0x70a08231" + S.wallet.slice(2).toLowerCase().padStart(64, "0");
   const hex = await window.ethereum.request({ method: "eth_call", params: [{ to: t.addr, data }, "latest"] });
   return Number(BigInt(hex)) / 10 ** t.dec;
+}
+async function disconnectWallet() {
+  flag("even.off", "1");
+  try { await window.ethereum?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }); } catch {}
+  S.wallet = null; S.bal = null; render(); toast("Wallet disconnected");
+}
+// quiet balance refresh: no flicker, and never re-draws while someone is typing
+async function refreshBal() {
+  if (!S.wallet || S.chain !== CELO_ID || document.hidden || !window.ethereum) return;
+  try {
+    const out = {}; for (const k of Object.keys(TOK)) out[k] = await bal(TOK[k]);
+    if (!S.wallet || JSON.stringify(out) === JSON.stringify(S.bal)) return;
+    S.bal = out;
+    const t = document.activeElement && document.activeElement.tagName;
+    if (t !== "INPUT" && t !== "TEXTAREA" && t !== "SELECT") render();
+  } catch {}
 }
 async function balances() {
   S.bal = null;
@@ -753,7 +771,7 @@ function toggleTheme() {
 function walletChip() {
   if (!S.wallet) return `<button class="chip" onclick="connect()">${I.wallet}Connect wallet</button>`;
   if (S.chain !== CELO_ID) return `<button class="chip warn" onclick="toCelo()"><span class="d"></span>Switch to Celo</button>`;
-  return `<span class="chip"><span class="d"></span>${short(S.wallet)}</span>`;
+  return `<span class="chip"><span class="d"></span>${short(S.wallet)}<button class="xbtn" onclick="disconnectWallet()" aria-label="Disconnect wallet" title="Disconnect wallet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button></span>`;
 }
 function topbar(title, backTo) {
   if (title) return `<div class="top"><div class="titlebar">${backTo ? `<button class="iconbtn" onclick="${backTo}" aria-label="Back">${I.back}</button>` : ""}<span class="tt">${esc(title)}</span></div><div class="topr">${S.wallet ? walletChip() : `<button class="iconbtn" onclick="connect()" aria-label="Connect wallet">${I.wallet}</button>`}${themeBtn()}</div></div>`;
@@ -1052,6 +1070,8 @@ async function syncSlip() {
   } catch (e) { /* offline or node busy: try again at the next check */ } finally { syncing = false; }
 }
 setInterval(() => { if (S.view === "slip") syncSlip(); }, 20000);
+setInterval(refreshBal, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshBal(); if (S.view === "slip") syncSlip(); } });
 const celo = (h) => `<a class="hash" href="https://celoscan.io/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 10)}…${h.slice(-6)} ↗</a>`;
 function timeline(a) {
   const lend = a.role === "lend", who = a.otherName || (lend ? "Borrower" : "Lender");
@@ -1368,7 +1388,7 @@ function render() {
 if (location.hash.startsWith("#s=")) { try { S.shared = norm(unpackSlip(location.hash.slice(3))); } catch { S.shared = null; } }
 else if (location.hash.startsWith("#slip=")) { try { S.shared = norm(b64d(location.hash.slice(6))); } catch { S.shared = null; } }
 render(); loadRate(); loadProof(); loadTag(); setInterval(loadRate, 60000);
-if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then(async (a) => { if (a && a[0]) { S.wallet = a[0]; S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances(); } }).catch(() => {});
+if (window.ethereum && flag("even.off") !== "1") window.ethereum.request({ method: "eth_accounts" }).then(async (a) => { if (a && a[0]) { S.wallet = a[0]; S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances(); } }).catch(() => {});
 </script>
 </body>
 </html>
