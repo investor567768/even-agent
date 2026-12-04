@@ -255,6 +255,8 @@ footer .mono{color:var(--green)}
 @media (min-width:900px){
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.chip small{font-size:.74em;font-weight:500;opacity:.62;margin-left:3px}
 </style>
 </head>
 <body>
@@ -353,11 +355,11 @@ const $ = (id) => document.getElementById(id);
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 // example rates, used only if live rates cannot be loaded
 const CUR = {
-  NGN: { name: "naira", label: "Naira", sign: "₦", dp: 0, rate: 1450 },
-  BRL: { name: "real", label: "Real", sign: "R$", dp: 2, rate: 5.58 },
-  COP: { name: "Colombian peso", label: "Colombian peso", sign: "COL$", dp: 0, rate: 3500 },
-  ARS: { name: "Argentine peso", label: "Argentine peso", sign: "AR$", dp: 0, rate: 1740 },
-  IDR: { name: "rupiah", label: "Rupiah", sign: "Rp", dp: 0, rate: 16000 },
+  NGN: { name: "naira", label: "Naira", tok: "cNGN", sign: "₦", dp: 0, rate: 1450 },
+  BRL: { name: "Brazilian real", label: "Brazilian real", tok: "wBRL", sign: "R$", dp: 2, rate: 5.58 },
+  COP: { name: "Colombian peso", label: "Colombian peso", tok: "wCOP", sign: "COL$", dp: 0, rate: 3500 },
+  ARS: { name: "Argentine peso", label: "Argentine peso", tok: "wARS", sign: "AR$", dp: 0, rate: 1740 },
+  IDR: { name: "Indonesian rupiah", label: "Indonesian rupiah", tok: "IDRX", sign: "Rp", dp: 0, rate: 16000 },
 };
 let cur = "NGN", live = false, touched = false;
 const n = (v, dp) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -386,7 +388,7 @@ function paint() {
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
 }
 function buildChips() {
-  $("chips").innerHTML = Object.keys(CUR).map((k) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${k === cur}">${esc(CUR[k].label)}</button>`).join("");
+  $("chips").innerHTML = Object.keys(CUR).map((k) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${k === cur}">${esc(CUR[k].label)} <small>${esc(CUR[k].tok)}</small></button>`).join("");
   $("chips").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { touched = true; cur = b.dataset.c; paint(); } };
 }
 async function loadRates() {

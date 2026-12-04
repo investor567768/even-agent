@@ -565,7 +565,7 @@ const MAX_MSG = "Beta limit: Even Agent takes at most $" + MAX_USD + " per trans
 const USDT = { sym: "USD₮", addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sign: "$", name: "dollar", word: "Dollars", dp: 2 };
 const LOCALS = {
   NGN: { sym: "cNGN", addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sign: "₦", name: "naira", word: "Naira", dp: 0, proven: true },
-  IDR: { sym: "IDRX", addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sign: "Rp", name: "rupiah", word: "Rupiah", dp: 0, proven: true },
+  IDR: { sym: "IDRX", addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sign: "Rp", name: "rupiah", word: "Indonesian rupiah", dp: 0, proven: true },
   ARS: { sym: "wARS", addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sign: "AR$", name: "peso", word: "Argentine peso", dp: 0, proven: true },
   BRL: { sym: "wBRL", addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sign: "R$", name: "real", word: "Brazilian real", dp: 2, proven: true },
   COP: { sym: "wCOP", addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sign: "COL$", name: "peso", word: "Colombian peso", dp: 0, proven: true },
@@ -763,7 +763,7 @@ function loanCard(a, i) {
 function ratesRow() {
   if (S.rateErr) return `<div class="small muted" style="margin:2px 0 12px">Live rates unavailable right now</div>`;
   if (!S.rates) return `<div class="small muted" style="margin:2px 0 12px">Loading live rates…</div>`;
-  const chips = availLocals().map((c) => `<button type="button" class="chip rate" onclick="goCur('${c}')" aria-label="Show ${esc(TOK[c].sym)} in your wallet">$1 = <b style="color:var(--ink)">${money(rateFor(c), c, TOK[c].dp ? 2 : 0)}</b></button>`).join("");
+  const chips = availLocals().map((c) => `<button type="button" class="chip rate" onclick="goCur('${c}')" aria-label="Show ${esc(TOK[c].sym)} in your wallet">${esc(TOK[c].word)} · $1 = <b style="color:var(--ink)">${money(rateFor(c), c, TOK[c].dp ? 2 : 0)}</b></button>`).join("");
   return `<div class="small muted" style="margin:2px 0 6px">Live rates · Textile FX on Celo</div><div class="rates">${chips}</div>`;
 }
 
