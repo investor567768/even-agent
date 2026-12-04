@@ -1,0 +1,41 @@
+// Even Agent: start script for hosting (Railway or any server).
+// settle.mjs reads .env and .sessions/celo-session.json from files. On a host those
+// come from the host's secret settings instead, so this script writes them at start,
+// keeps .state and .evidence on the persistent volume, then runs: node settle.mjs --auto
+//
+// Host settings needed (entered by the owner in the host dashboard, never committed):
+//   ADMIN_PRIVATE_KEY, SESSION_PRIVATE_KEY   same values as agent/.env
+//   SESSION_JSON_B64                          agent/.sessions/celo-session.json, base64
+//   SEED_STATE_B64   (optional, first start)  agent/.state/settle.json, base64
+//   DATA_DIR         (optional)               volume mount path, default /data
+import { writeFileSync, mkdirSync, existsSync, symlinkSync } from "node:fs";
+import { spawn } from "node:child_process";
+
+const need = ["ADMIN_PRIVATE_KEY", "SESSION_PRIVATE_KEY", "SESSION_JSON_B64"];
+const missing = need.filter((k) => !process.env[k]);
+if (missing.length) { console.error("Missing host settings:", missing.join(", ")); process.exit(1); }
+
+writeFileSync(".env", `ADMIN_PRIVATE_KEY=${process.env.ADMIN_PRIVATE_KEY.trim()}\nSESSION_PRIVATE_KEY=${process.env.SESSION_PRIVATE_KEY.trim()}\n`, { mode: 0o600 });
+mkdirSync(".sessions", { recursive: true });
+writeFileSync(".sessions/celo-session.json", Buffer.from(process.env.SESSION_JSON_B64.trim(), "base64").toString("utf8"), { mode: 0o600 });
+
+const DATA = process.env.DATA_DIR || "/data";
+if (existsSync(DATA)) {
+  for (const d of ["state", "evidence"]) {
+    mkdirSync(`${DATA}/${d}`, { recursive: true });
+    if (!existsSync(`.${d}`)) symlinkSync(`${DATA}/${d}`, `.${d}`, "dir");
+  }
+  console.log("Saving .state and .evidence on the volume at", DATA);
+} else {
+  console.log("WARNING: no volume at", DATA, "- .state and .evidence will be lost on restart.");
+}
+
+if (process.env.SEED_STATE_B64 && !existsSync(".state/settle.json")) {
+  mkdirSync(".state", { recursive: true });
+  writeFileSync(".state/settle.json", Buffer.from(process.env.SEED_STATE_B64.trim(), "base64").toString("utf8"));
+  console.log("Seeded .state/settle.json from SEED_STATE_B64.");
+}
+
+const child = spawn(process.execPath, ["settle.mjs", "--auto"], { stdio: "inherit" });
+child.on("exit", (code) => process.exit(code ?? 1));
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => child.kill(sig));

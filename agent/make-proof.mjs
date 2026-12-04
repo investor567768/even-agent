@@ -2,7 +2,7 @@
 // Run from the repo folder:  node agent/make-proof.mjs
 // Reads  agent/.evidence/*.json  (stays private, ignored by git)
 // Checks every hash on Celo mainnet, then writes:
-//   app/proof.json  (labels, hashes and tag codes only, no keys)
+//   app/proof.json  (labels, hashes and tag codes only, no keys), newest first
 //   the "Proof" table in SUBMISSION.md, between the PROOF markers
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
@@ -12,14 +12,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EVIDENCE = join(root, "agent", ".evidence");
 const RPC = "https://forno.celo.org";
 const isHash = (h) => typeof h === "string" && /^0x[0-9a-fA-F]{64}$/.test(h);
+const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+
+// prefix, label (string or function of the evidence), whether every file counts or only the latest
 const kinds = [
-  ["celo-textile-swap-", "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key"],
-  ["celo-tagged-test-", "Tagged payment sent by the agent under its session key"],
-  ["celo-grant-", "Session key granted to the agent wallet (Altana)"],
-  ["celo-repay-in-", "Loan repayment sent by a borrower to Even Agent"],
-  ["celo-settle-", "Even Agent paid the lender the agreed value"],
+  ["celo-textile-swap-", "Tagged Textile FX conversion: USD₮ to cNGN, sent by the agent under its session key", false],
+  ["celo-tagged-test-", "Tagged payment sent by the agent under its session key", false],
+  ["celo-grant-", "Session key granted to the agent wallet (Altana)", false],
+  ["celo-lend-", (j) => j.sold && j.received ? "Loan sent to Even Agent and converted: " + clean(j.sold) + " to " + clean(j.received) : "Loan sent to Even Agent and converted", true],
+  ["celo-cashout-", (j) => j.sold && j.received ? "Converted by the agent: " + clean(j.sold) + " to " + clean(j.received) : "Converted by the agent (cash-out)", true],
+  ["celo-repay-in-", "Loan repayment sent by a borrower to Even Agent", true],
+  ["celo-settle-", "Even Agent paid the lender the agreed value", true],
 ];
-const ALL = ["celo-repay-in-", "celo-settle-"];   // every loan counts, not just the latest
 
 function findHash(j) {
   for (const k of ["transactionHash", "txHash", "hash", "grantTx", "transaction"]) if (isHash(j[k])) return j[k];
@@ -27,32 +31,41 @@ function findHash(j) {
   return null;
 }
 async function receipt(hash) {
-  const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }) });
-  return (await r.json()).result;
+  for (let i = 1; i <= 5; i++) {
+    try {
+      const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(60000),
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }) });
+      return (await r.json()).result;
+    } catch (e) { console.log("  network slow, retry " + i + " of 5..."); await new Promise((s) => setTimeout(s, 2000)); }
+  }
+  throw new Error("Could not reach Celo (forno.celo.org) for " + hash + ". Check the connection and run again.");
 }
 
 let files = [];
 try { files = (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).sort(); }
 catch { console.log("No agent/.evidence folder found. Run this from the repo folder."); process.exit(1); }
-console.log("Evidence files found:"); files.forEach((f) => console.log("  " + f));
+console.log(files.length + " evidence files found.");
 
 const out = [];
-for (const [prefix, label] of kinds) {
+const seen = new Set();
+for (const [prefix, label, all] of kinds) {
   const mine = files.filter((f) => f.startsWith(prefix));
-  if (!mine.length) { console.log("Missing: " + prefix + "*"); continue; }
-  for (const file of ALL.includes(prefix) ? mine : [mine[mine.length - 1]]) {
-  const j = JSON.parse(await readFile(join(EVIDENCE, file), "utf8"));
-  const hash = findHash(j);
-  if (!hash) { console.log("No valid 66-character hash in " + file); continue; }
-  const rc = await receipt(hash);
-  const ok = rc && rc.status === "0x1";
-  console.log((ok ? "OK      " : "FAILED  ") + label + "\n        " + hash + (rc ? "  block " + parseInt(rc.blockNumber, 16) : "  (not found on Celo)"));
-  if (!ok) continue;
-  out.push({ label, hash, block: parseInt(rc.blockNumber, 16), codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, wallet: j.borrower || null });
+  if (!mine.length) { console.log("None yet: " + prefix + "*"); continue; }
+  for (const file of all ? mine : [mine[mine.length - 1]]) {
+    let j; try { j = JSON.parse(await readFile(join(EVIDENCE, file), "utf8")); } catch { console.log("Unreadable: " + file); continue; }
+    const hash = findHash(j);
+    if (!hash || seen.has(hash.toLowerCase())) continue;
+    const text = typeof label === "function" ? label(j) : label;
+    const rc = await receipt(hash);
+    const ok = rc && rc.status === "0x1";
+    console.log((ok ? "OK      " : "FAILED  ") + text + "\n        " + hash + (rc ? "  block " + parseInt(rc.blockNumber, 16) : "  (not found on Celo)"));
+    if (!ok) continue;
+    seen.add(hash.toLowerCase());
+    out.push({ label: text, hash, block: parseInt(rc.blockNumber, 16), codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, wallet: j.borrower || null });
   }
 }
 if (!out.length) { console.log("Nothing confirmed. Files not changed."); process.exit(1); }
+out.sort((a, b) => b.block - a.block);   // newest first
 
 await writeFile(join(root, "app", "proof.json"), JSON.stringify({ proof: out }, null, 2) + "\n");
 const rows = out.map((p, i) => `| ${i + 1} | ${p.label} | ${p.wallet ? "Borrower `" + p.wallet + "`" : "Even Agent `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`"} | [${p.hash.slice(0, 10)}…${p.hash.slice(-6)}](https://celoscan.io/tx/${p.hash}) | ${p.codes ? p.codes.join(", ") : "untagged"} | ${p.wallet ? "Check" : "No (team)"} |`).join("\n");
@@ -61,4 +74,4 @@ const subPath = join(root, "SUBMISSION.md");
 const sub = await readFile(subPath, "utf8");
 if (!/<!-- PROOF START -->[\s\S]*<!-- PROOF END -->/.test(sub)) { console.log("SUBMISSION.md has no PROOF markers. Use the new SUBMISSION.md."); process.exit(1); }
 await writeFile(subPath, sub.replace(/<!-- PROOF START -->[\s\S]*<!-- PROOF END -->/, table));
-console.log("\nWrote app/proof.json and the Proof table in SUBMISSION.md (" + out.length + " transactions).");
+console.log("\nWrote app/proof.json and the Proof table in SUBMISSION.md (" + out.length + " transactions, newest first).");

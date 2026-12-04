@@ -510,6 +510,39 @@ html,body{background-image:radial-gradient(900px 520px at 100% -8%,rgba(255,182,
 .burst{background:var(--ok);box-shadow:0 0 0 14px rgba(8,135,74,.14)}
 .rc-sign b,.stamp.ok{color:#08874A} .stamp.paid{color:#08874A;background:rgba(8,135,74,.14)}
 
+
+/* agent screen preview */
+main.ag{max-width:1080px}
+@media (min-width:960px){main.ag2{padding-left:max(40px,calc((100vw - 250px - 720px)/2));padding-right:max(40px,calc((100vw - 250px - 720px)/2))}}
+.agid{display:flex;gap:22px;align-items:center;padding:24px;margin-top:8px}
+.agid .bot{margin:0;flex:none;width:84px;height:84px}
+.agh{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+.agtxt p{margin:0;font-size:15px;line-height:1.5;max-width:44em}
+.agmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.agcopy{padding:6px 12px;min-height:0;font-size:13px;width:auto}
+.agcols{display:grid;gap:16px;margin-top:16px}
+.agleft{display:flex;flex-direction:column;gap:16px}
+.agflow h2,.agctl h2,.agact h2{font-size:17px;margin:0 0 10px}
+.agflow .wsteps{margin:18px 0 8px}
+.agtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.tile b{display:block;font-size:22px;letter-spacing:-.01em;margin-bottom:2px}
+.tile span{font-size:13px;color:var(--muted)}
+.tile.g{background:linear-gradient(135deg,#17B565,#08874A);color:var(--onp);border-color:transparent}
+.tile.g span{color:var(--onp);opacity:.9}
+.row.revoke{background:var(--mint);margin:6px -10px -6px;padding:12px 10px;border-radius:14px;border-top:0}
+.row.revoke .k,.row.revoke .v{color:var(--green)}
+.actrow{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.agact h2+.actrow{border-top:0}
+.actok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--onp);flex:none}
+.actbody{min-width:0}.actbody b{display:block;font-size:15px;line-height:1.35;font-weight:600}
+.acth{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.acth .hash{font-size:12px}
+.agall{display:block;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);color:var(--green);font-weight:600;text-decoration:none;font-size:14px}
+.agsec{font-size:15px;margin:22px 4px 8px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+main.ag2 .row{padding:15px 0;font-size:15px}
+@media (min-width:960px){.agcols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+@media (max-width:640px){.agid{flex-direction:column;text-align:center}.agmeta{justify-content:center}.tile b{font-size:15px;white-space:nowrap}.tile{padding:13px 12px}}
 </style>
 </head>
 <body>
@@ -962,34 +995,35 @@ function vShared() {
 }
 
 function vAgent() {
-  const proof = S.proof;
-  return `<main>${topbar("Even Agent")}
-    <div class="cols"><div>
-      <div class="card hero" style="text-align:center;padding:26px 18px">
-        <div class="bot">${I.agent}</div>
-        <h2 style="font-size:20px">Pays only what was agreed</h2>
-        <p class="small muted" style="margin:6px 0 0">A neutral third party on Celo. The lender sends it the loan and the borrower sends it the repayment. It converts on Textile FX when needed and pays out at the agreed value. It can’t make anyone repay.</p>
-      </div>
-      <div class="card"><h2 style="margin-bottom:12px">How the money moves</h2><div class="wsteps"><div class="ws"><span class="wi">${I.user}</span><b>Lender sends</b><small>to Even Agent</small></div><span class="wa">${I.arrow}</span><div class="ws"><span class="wi">${I.agent}</span><b>Agent converts</b><small>on Textile FX</small></div><span class="wa">${I.arrow}</span><div class="ws"><span class="wi">${I.wallet}</span><b>Borrower gets</b><small>local money or USD&#8366;</small></div></div><p class="wnote" style="margin-top:10px">Repayment works the same way, in reverse: the borrower sends to Even Agent, which pays the lender.</p></div>
-      <div class="card"><h2 style="margin-bottom:8px">Its limits, enforced on Celo</h2>
-        <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
-        <div class="row"><span class="k">${I.doc}Can call</span><span class="v">${LIVE.map((k) => esc(TOK[k].sym)).join(", ")}, USD₮, Textile FX only</span></div>
-        <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">60 USD&#8366; a day, plus a daily cap on each local currency</span></div>
-        <div class="row"><span class="k">${I.clock}Expiry</span><span class="v">1 Jan 2027</span></div>
-        <div class="row"><span class="k">${I.shield}Gas allowance</span><span class="v">5 CELO a day</span></div>
-        <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction, any time</span></div>
-      </div>
-      <div class="card"><div class="small muted">Agent wallet · ERC-8004 identity</div>
-        <div style="margin:6px 0 8px"><b>Even Agent</b> <span class="pill grey">Agent ID 10189</span></div>
-        <a class="hash" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">${AGENT} ↗</a></div>
+  const act = S.proof === null ? `<p class="muted">Loading…</p>` : S.proof.length ? S.proof.map((p, n) => `
+        <a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener">
+          <span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span>
+          <span class="actbody"><b>${esc(p.label)}</b>
+          <span class="acth"><span class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-6)} ↗</span>${(p.codes || []).filter((c) => c !== "altana" && c !== "even").map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span></span></a>`).join("")
+        : `<p class="muted">No activity published yet.</p>`;
+  const short = (a) => a.slice(0, 8) + "…" + a.slice(-6);
+  return `<main class="ag2">${topbar("Even Agent")}
+    <div class="card hero" style="text-align:center;padding:30px 22px">
+      <div class="bot">${I.agent}</div>
+      <h2 style="font-size:22px">Pays only what was agreed</h2>
+      <p class="muted" style="margin:8px auto 0;max-width:34em">A neutral third party on Celo. The lender and the borrower send it money. It converts on Textile FX when needed and pays out at the agreed value. It can’t make anyone repay.</p>
+      <div class="agmeta" style="justify-content:center"><span class="pill">Agent ID 10189</span><a class="hash" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">${short(AGENT)} ↗</a></div>
     </div>
-    <div><div class="sechead" style="margin-top:12px"><h2>Real activity on Celo</h2></div>
-      <div class="card">${proof === null ? `<p class="muted">Loading…</p>` : proof.length ? proof.map((p, n) => `
-        <a href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;gap:12px;padding:12px 0;${n ? "border-top:1px solid var(--line)" : ""}">
-          <span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--onp);flex:none">${small(I.check, 16).replace("vertical-align:-3px", "")}</span>
-          <span style="min-width:0"><b style="display:block">${esc(p.label)}</b><span class="hash">${p.hash.slice(0, 12)}…${p.hash.slice(-8)} ↗</span>
-          ${p.codes ? `<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${p.codes.map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span>` : ""}</span></a>`).join("")
-        : `<p class="muted">No activity published yet.</p>`}</div></div></div>
+    <h2 class="agsec">How the money moves</h2>
+    <div class="card"><div class="wsteps">
+        <div class="ws"><span class="wi">${I.user}</span><b>Lender sends</b><small>to Even Agent</small></div><span class="wa">${I.arrow}</span>
+        <div class="ws"><span class="wi">${I.agent}</span><b>Agent converts</b><small>on Textile FX</small></div><span class="wa">${I.arrow}</span>
+        <div class="ws"><span class="wi">${I.wallet}</span><b>Borrower gets</b><small>local money or USD&#8366;</small></div></div>
+      <p class="wnote">Repayment works the same way, in reverse: the borrower sends to Even Agent, which pays the lender.</p></div>
+    <h2 class="agsec">Its limits, enforced on Celo</h2>
+    <div class="card">
+      <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
+      <div class="row"><span class="k">${I.doc}Can call</span><span class="v">${LIVE.map((k) => esc(TOK[k].sym)).join(", ")}, USD&#8366;, Textile FX only</span></div>
+      <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">A daily cap per currency</span></div>
+      <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction by the wallet owner cancels this key</span></div>
+    </div>
+    <h2 class="agsec">Real activity on Celo</h2>
+    <div class="card agact">${act}<a class="agall" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">View everything on Celoscan ↗</a></div>
   </main>`;
 }
 

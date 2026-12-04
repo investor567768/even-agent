@@ -293,7 +293,7 @@ footer .mono{color:var(--green)}
           <div class="r"><span>Lender gets</span><b id="bGet">…</b><i id="bDiff"></i></div>
           <p class="verdict"><span class="fx" id="vB1"></span><span id="vB2"></span></p></div>
       </div>
-      <p class="note" id="note">Naira is proven on Celo, in both directions.</p>
+      <p class="note" id="note"></p>
     </div>
   </div>
 </div>
@@ -354,9 +354,10 @@ const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 // example rates, used only if live rates cannot be loaded
 const CUR = {
   NGN: { name: "naira", label: "Naira", sign: "₦", dp: 0, rate: 1450 },
-  IDR: { name: "rupiah", label: "Rupiah", sign: "Rp", dp: 0, rate: 16000 },
-  ARS: { name: "peso", label: "Peso", sign: "AR$", dp: 0, rate: 1740 },
   BRL: { name: "real", label: "Real", sign: "R$", dp: 2, rate: 5.58 },
+  COP: { name: "Colombian peso", label: "Colombian peso", sign: "COL$", dp: 0, rate: 3500 },
+  ARS: { name: "Argentine peso", label: "Argentine peso", sign: "AR$", dp: 0, rate: 1740 },
+  IDR: { name: "rupiah", label: "Rupiah", sign: "Rp", dp: 0, rate: 16000 },
 };
 let cur = "NGN", live = false, touched = false;
 const n = (v, dp) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -381,7 +382,7 @@ function paint() {
   d.className = Math.abs(diff) < Math.pow(10, -c.dp) ? "" : diff > 0 ? "up" : "down";
   $("vA1").textContent = "Stays fixed: " + loc(value, cur); $("vA2").textContent = "What moves: the dollars paid";
   $("vB1").textContent = "Stays fixed: $100"; $("vB2").textContent = "What moves: the " + c.name + " received";
-  $("note").textContent = (c.label + " is proven on Celo, in both directions.") + (live ? " Live Textile FX rate." : " Example rate.");
+  $("note").textContent = (live ? "Live Textile FX rate." : "Example rate.");
   document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
 }
 function buildChips() {
