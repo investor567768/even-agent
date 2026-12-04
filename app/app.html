@@ -976,7 +976,7 @@ function vSlip() {
     <div><div class="card" style="margin-top:12px"><h2 style="margin-bottom:14px">Even Agent activity</h2>${timeline(a)}</div>
       <div class="btnrow" style="margin-top:12px"><button class="btn ghost" onclick="shareSlip()">${I.share} Share</button>
       ${a.role === "lend" && !a.lendTx && a.status !== "repaid" ? `<button class="btn" onclick="openLend(${i})">Lend ${esc(money(a.amount, a.give, 2))} through Even Agent</button>` : ""}
-      ${a.role === "borrow" && !a.repayTx && !a.settleTx ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
+      ${canRepay(a) ? `<button class="btn" onclick="openRepay(${i})">Repay now</button>`
         : `<button class="btn ghost" onclick="tab('agent')">${I.agent} Agent</button>`}</div>
       ${a.lendTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Your transfer to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.lendTx}" target="_blank" rel="noopener">${a.lendTx.slice(0, 14)}…${a.lendTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent converts it and sends it to the borrower within a few minutes. Their transaction shows on the agent's activity.</p></div>` : ""}
       ${a.repayTx ? `<div class="card" style="margin-top:12px"><div class="small muted">Repayment sent to Even Agent</div><a class="hash" href="https://celoscan.io/tx/${a.repayTx}" target="_blank" rel="noopener">${a.repayTx.slice(0, 14)}…${a.repayTx.slice(-8)} ↗</a><p class="small muted" style="margin:8px 0 0">Even Agent pays the lender within a few minutes and returns anything extra. Check the lender's wallet or the agent's activity.</p></div>` : ""}</div></div>
@@ -1011,6 +1011,9 @@ async function transfers(token, from, to, a, b, budget = { n: 40 }) {
   }
 }
 const firstAfter = (logs, blk) => logs.filter((l) => parseInt(l.blockNumber, 16) >= blk && BigInt(l.data || "0x0") > 0n).sort((x, y) => parseInt(x.blockNumber, 16) - parseInt(y.blockNumber, 16) || parseInt(x.logIndex, 16) - parseInt(y.logIndex, 16))[0];
+const sameAddr = (x, y) => !!x && !!y && String(x).toLowerCase() === String(y).toLowerCase();
+// the borrower can repay from the slip, even on a phone that holds the lender's copy (same browser): the connected wallet decides
+const canRepay = (a) => !a.repayTx && !a.settleTx && (a.role === "borrow" || (a.role === "lend" && sameAddr(S.wallet, a.other)));
 let syncing = false;
 async function syncSlip() {
   const a0 = S.cur; if (syncing || !a0 || S.view !== "slip" || a0.status === "repaid" && a0.settleTx) return;
@@ -1021,6 +1024,11 @@ async function syncSlip() {
     let from = a0.lendTx ? await blockOfTx(a0.lendTx) : null; if (from == null) from = await blockFromTime(a0.createdAt);
     const found = {};
     if (!a0.payTx) { const p = firstAfter(await transfers(TOK[a0.local].addr, AGENT, bw, from, "latest"), from); if (p) { found.payTx = p.transactionHash; found.payBlock = parseInt(p.blockNumber, 16); } }
+    if (a0.repayTx) {   // a repayment that failed or was dropped must not hide the Repay button
+      const rc = await rpc("eth_getTransactionReceipt", [a0.repayTx]);
+      const gone = rc ? rc.status === "0x0" : !(await rpc("eth_getTransactionByHash", [a0.repayTx]));
+      if (gone) { found.repayTx = ""; found.settleTx = ""; found.status = "active"; a0.repayTx = ""; }
+    }
     let repayBlock = a0.repayTx ? await blockOfTx(a0.repayTx) : null;
     if (!a0.repayTx) {
       const memo = hexAscii("EVEN1|" + a0.id + "|");
