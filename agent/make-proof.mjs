@@ -12,6 +12,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EVIDENCE = join(root, "agent", ".evidence");
 const RPC = "https://forno.celo.org";
 const isHash = (h) => typeof h === "string" && /^0x[0-9a-fA-F]{64}$/.test(h);
+// Wallets run by the team (own testing). Any evidence that involves one of these is marked as team, never as an independent user.
+const TEAM_WALLETS = ["0x057c4F6017684a3C82269e20451641a9Aef3DC19", "0x9cD2b6A284bCeFD4788728bCD60326eb0CBA3c7A"].map((a) => a.toLowerCase());
+// Team = involves a team wallet, or has no outside borrower (the agent's own swaps and payments).
+const isTeam = (j) => { const t = JSON.stringify(j).toLowerCase(); return TEAM_WALLETS.some((w) => t.includes(w)) || !j.borrower; };
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
 // prefix, label (string or function of the evidence), whether every file counts or only the latest
@@ -55,20 +59,21 @@ for (const [prefix, label, all] of kinds) {
     let j; try { j = JSON.parse(await readFile(join(EVIDENCE, file), "utf8")); } catch { console.log("Unreadable: " + file); continue; }
     const hash = findHash(j);
     if (!hash || seen.has(hash.toLowerCase())) continue;
-    const text = typeof label === "function" ? label(j) : label;
+    const team = isTeam(j);
+    const text = (typeof label === "function" ? label(j) : label) + (team ? " (team wallet)" : "");
     const rc = await receipt(hash);
     const ok = rc && rc.status === "0x1";
     console.log((ok ? "OK      " : "FAILED  ") + text + "\n        " + hash + (rc ? "  block " + parseInt(rc.blockNumber, 16) : "  (not found on Celo)"));
     if (!ok) continue;
     seen.add(hash.toLowerCase());
-    out.push({ label: text, hash, block: parseInt(rc.blockNumber, 16), codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, wallet: j.borrower || null });
+    out.push({ label: text, hash, block: parseInt(rc.blockNumber, 16), codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, wallet: j.borrower || null, team });
   }
 }
 if (!out.length) { console.log("Nothing confirmed. Files not changed."); process.exit(1); }
 out.sort((a, b) => b.block - a.block);   // newest first
 
 await writeFile(join(root, "app", "proof.json"), JSON.stringify({ proof: out }, null, 2) + "\n");
-const rows = out.map((p, i) => `| ${i + 1} | ${p.label} | ${p.wallet ? "Borrower `" + p.wallet + "`" : "Even Agent `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`"} | [${p.hash.slice(0, 10)}…${p.hash.slice(-6)}](https://celoscan.io/tx/${p.hash}) | ${p.codes ? p.codes.join(", ") : "untagged"} | ${p.wallet ? "Check" : "No (team)"} |`).join("\n");
+const rows = out.map((p, i) => `| ${i + 1} | ${p.label} | ${p.wallet ? "Borrower `" + p.wallet + "`" : "Even Agent `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`"} | [${p.hash.slice(0, 10)}…${p.hash.slice(-6)}](https://celoscan.io/tx/${p.hash}) | ${p.codes ? p.codes.join(", ") : "untagged"} | ${p.team ? "No (team)" : "Check"} |`).join("\n");
 const table = "<!-- PROOF START -->\n| # | What | Wallet | Celoscan | Tag codes | Independent user? |\n|---|---|---|---|---|---|\n" + rows + "\n<!-- PROOF END -->";
 const subPath = join(root, "SUBMISSION.md");
 const sub = await readFile(subPath, "utf8");
