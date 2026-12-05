@@ -257,6 +257,21 @@ footer .mono{color:var(--green)}
 }
 
 .chip small{font-size:.74em;font-weight:500;opacity:.62;margin-left:3px}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:var(--muted)}
+.live i,.agstat .on i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live i,.agstat .on i{animation:none}}
+.agstat{border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.agstat .on{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.agstat .on span{font-weight:400;color:var(--muted)}
+.agstat .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.agstat .nums div{border-top:1px solid var(--line);padding-top:8px}
+.agstat .nums b{display:block;font-size:20px;font-weight:600}
+.agstat .nums small{font-size:12px;color:var(--muted)}
+.agstat .kept{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
+.agstat .kept a{color:inherit;text-decoration:none}
+.agstat .kept b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+@media (max-width:560px){.agstat .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -272,8 +287,9 @@ footer .mono{color:var(--green)}
   <div class="hero">
     <div>
       <h1 class="rv">Agree on the value before the money moves.</h1>
-      <p class="lead rv" style="--d:.08s">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars, so you know exactly what is owed on the day.</p>
-      <div class="ctas rv" style="--d:.16s"><a class="btn" href="/app">Open the app</a><a class="textlink" href="#proof">See the proof on Celo</a></div>
+      <p class="lead rv" style="--d:.08s">A loan’s value changes with the exchange rate. With Even, you both agree what it’s worth, in your local currency or in dollars. Then Even Agent, an autonomous agent on Celo, holds both sides to it: it converts on Textile FX and pays out exactly the agreed value.</p>
+      <div class="ctas rv" style="--d:.16s"><a class="btn" href="/app">Open the app</a><a class="textlink" href="#proof">Watch the agent work</a></div>
+      <p class="live rv" id="heroLive" hidden></p>
     </div>
 
     <div class="demo rv" style="--d:.24s" id="demo" aria-label="Exchange rate example">
@@ -319,8 +335,9 @@ footer .mono{color:var(--green)}
 </div></section>
 
 <section id="proof"><i class="rule"></i><div class="wrap split">
-  <div class="rv"><h2>Proof on Celo</h2><p class="muted small">Already running on mainnet. Tap a line to check it on Celoscan.</p></div>
+  <div class="rv"><h2>Even Agent at work</h2><p class="muted small">Live from the agent on Celo mainnet. It sent or received every payment below. Tap a line to check it on Celoscan.</p></div>
   <div class="rv" style="--d:.1s">
+    <div class="agstat" id="agentStatus" hidden></div>
     <div class="ledger" id="proofList"><div class="row"><span class="k">Loading</span><span class="d"></span><span></span><span></span></div></div>
     <p class="note" id="tagNote"></p>
   </div>
@@ -344,12 +361,30 @@ footer .mono{color:var(--green)}
     <div class="about"><a class="logo" href="/" aria-label="Even home"><span class="mark" style="width:22px;height:22px;border-radius:6px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
       <p>Loans between people who trust each other, repaid at the value they agreed.</p></div>
     <div><h4>Product</h4><a href="/app">Open the app</a><a href="#how">How it works</a><a href="#problem">The problem</a><a href="#faq">Questions</a></div>
-    <div><h4>Proof</h4><a href="#proof">Transactions</a><a href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">Agent on Celoscan ↗</a><a href="https://github.com/investor567768/even-agent" target="_blank" rel="noopener">Source code on GitHub ↗</a></div>
+    <div><h4>Proof</h4><a href="#proof">Transactions</a><a href="https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783" target="_blank" rel="noopener">Agent on Celoscan ↗</a><a href="https://github.com/investor567768/even-agent" target="_blank" rel="noopener">Source code on GitHub ↗</a><a href="/.well-known/agent-card.json" target="_blank" rel="noopener">Agent card (JSON) ↗</a></div>
   </div>
   <p class="fbase">Built on Celo for Agents Open for Business. Attribution tag <span class="mono">celo_ebbe2cd69837</span>.</p>
 </div></footer>
 
 <script>
+// ---- agent status card (shared by the landing page and the app) ----
+const SYMS = { NGN: "₦", BRL: "R$", COP: "COL$", ARS: "AR$", IDR: "Rp", USD: "$" };
+const nf = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+function ago(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 129600) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function keptLine(k) {
+  const sym = SYMS[k.local] || "";
+  if (k.fixedIn === "local" && k.agreed) {
+    const moved = k.rateLoan && k.rateRepay ? ` The rate was ${sym}${nf(k.rateLoan)} per $1 when the loan was made and ${sym}${nf(k.rateRepay)} at repayment.` : "";
+    return `Loan ${k.loan}: agreed ${sym}${nf(k.agreed)}. The lender received ${nf(k.paid, 2)} ${k.paidSym}, worth ${sym}${nf(k.worthLocal)} at the repayment rate.${moved}`;
+  }
+  return `Loan ${k.loan}: agreed in dollars. The lender received ${nf(k.paid, 2)} ${k.paidSym}.`;
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
@@ -423,15 +458,31 @@ async function proofData() {
   const seen = new Set(), out = [];
   for (const p of [...((live && live.proof) || []), ...((saved && saved.proof) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h)) { seen.add(h); out.push(p); } }
   out.sort((a, b) => (b.block || 0) - (a.block || 0));
-  return { proof: out };
+  const tseen = new Set(), tout = [];
+  for (const p of [...((live && live.team) || []), ...((saved && saved.team) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h) && !tseen.has(h)) { tseen.add(h); tout.push(p); } }
+  tout.sort((a, b) => (b.block || 0) - (a.block || 0));
+  return { proof: out, team: tout.slice(0, 3), status: (live && live.status) || null };
+}
+function showStatus(st) {
+  const box = $("agentStatus"), hero = $("heroLive");
+  if (!st || !box) return;
+  const last = st.last ? `last action ${ago(st.last.at)}` : "waiting for its first job";
+  hero.innerHTML = `<i></i>Even Agent is online · ${st.loansRepaid} ${st.loansRepaid === 1 ? "loan" : "loans"} repaid · ${last}`; hero.hidden = false;
+  const cell = (n, t) => `<div><b>${n}</b><small>${t}</small></div>`;
+  box.innerHTML = `<div class="on"><i></i>Even Agent is online <span>· ${esc(last)}</span></div>
+    <div class="nums">${cell(st.loansMade, "loans paid out")}${cell(st.loansRepaid, "loans repaid in full")}${cell(st.conversions, "conversions")}${cell("$" + nf(st.volumeUSD), "moved for " + st.wallets + " outside " + (st.wallets === 1 ? "wallet" : "wallets"))}</div>
+    <p class="note" style="margin-top:10px">Today: about $${nf(st.capUsedUSD, 2)} of the agent's $${nf(st.capUSD)} daily limit used. The limit is set by its Altana session key, so the agent cannot spend more even if asked to.</p>
+    ${(st.kept || []).length ? `<div class="kept"><b>Value kept</b>${st.kept.map((k) => `<a href="https://celoscan.io/tx/${esc(k.hash)}" target="_blank" rel="noopener">${esc(keptLine(k))} ↗</a>`).join("<br>")}</div>` : ""}`;
+  box.hidden = false;
 }
 async function loadProof() {
   const el = $("proofList"), agentRow = row("https://celoscan.io/address/" + AGENT, "Agent wallet", "ID 10189", AGENT.slice(0, 6) + "…" + AGENT.slice(-4));
   try {
     const j = await proofData();
     const list = Array.isArray(j.proof) ? j.proof : [];
-    el.innerHTML = list.map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + agentRow;
+    el.innerHTML = list.map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + (j.team || []).map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k + " (team)", d, p.hash.slice(0, 6) + "\u2026" + p.hash.slice(-4)); }).join("") + agentRow;
     const tagged = list.filter((p) => Array.isArray(p.codes) && p.codes.length).length;
+    try { showStatus(j.status); } catch (e) {}
     $("tagNote").textContent = tagged ? `${tagged} of these carry Even’s attribution tag, celo_ebbe2cd69837.` : "";
   } catch { el.innerHTML = agentRow; }
 }
@@ -456,7 +507,7 @@ function playDemo() {
   setTimeout(() => requestAnimationFrame(step), 500);
 }
 $("mv").addEventListener("input", () => { touched = true; paint(); });
-paintTheme(); buildChips(); paint(); loadRates(); loadProof(); setInterval(loadRates, 60000);
+paintTheme(); buildChips(); paint(); loadRates(); loadProof(); setInterval(loadRates, 60000); setInterval(loadProof, 60000);
 if ("IntersectionObserver" in window && !calm) {
   const o2 = new IntersectionObserver((es) => { if (es[0].isIntersecting) { o2.disconnect(); playDemo(); } }, { threshold: 0.5 }); o2.observe($("demo"));
 }

@@ -542,6 +542,14 @@ main.ag{max-width:1080px}
 .acth{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .acth .hash{font-size:12px}
 .agall{display:block;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);color:var(--green);font-weight:600;text-decoration:none;font-size:14px}
+.agnums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.agnums div{border-top:1px solid var(--line);padding-top:8px}
+.agnums b{display:block;font-size:20px}
+.agnums small{font-size:12px;color:var(--muted)}
+.agon{display:flex;align-items:center;gap:8px;font-weight:700}
+.agon i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);display:inline-block}
+.agkept{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
+.agkept a{color:inherit;text-decoration:none}
 .agsec{font-size:15px;margin:22px 4px 8px;color:var(--muted);font-weight:600;letter-spacing:.02em}
 main.ag2 .row{padding:15px 0;font-size:15px}
 @media (min-width:960px){.agcols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
@@ -698,10 +706,31 @@ async function proofData() {
   const seen = new Set(), out = [];
   for (const p of [...((live && live.proof) || []), ...((saved && saved.proof) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h)) { seen.add(h); out.push(p); } }
   out.sort((a, b) => (b.block || 0) - (a.block || 0));
-  return { proof: out };
+  const tseen = new Set(), tout = [];
+  for (const p of [...((live && live.team) || []), ...((saved && saved.team) || [])]) { const h = String(p.hash).toLowerCase(); if (!seen.has(h) && !tseen.has(h)) { tseen.add(h); tout.push(p); } }
+  tout.sort((a, b) => (b.block || 0) - (a.block || 0));
+  return { proof: out, team: tout.slice(0, 3), status: (live && live.status) || null };
+}
+// ---- agent status card (shared by the landing page and the app) ----
+const SYMS = { NGN: "₦", BRL: "R$", COP: "COL$", ARS: "AR$", IDR: "Rp", USD: "$" };
+const nf = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+function ago(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 129600) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function keptLine(k) {
+  const sym = SYMS[k.local] || "";
+  if (k.fixedIn === "local" && k.agreed) {
+    const moved = k.rateLoan && k.rateRepay ? ` The rate was ${sym}${nf(k.rateLoan)} per $1 when the loan was made and ${sym}${nf(k.rateRepay)} at repayment.` : "";
+    return `Loan ${k.loan}: agreed ${sym}${nf(k.agreed)}. The lender received ${nf(k.paid, 2)} ${k.paidSym}, worth ${sym}${nf(k.worthLocal)} at the repayment rate.${moved}`;
+  }
+  return `Loan ${k.loan}: agreed in dollars. The lender received ${nf(k.paid, 2)} ${k.paidSym}.`;
 }
 async function loadProof() {
-  try { S.proof = (await proofData()).proof || []; } catch { S.proof = []; }
+  try { const d = await proofData(); S.proof = d.proof || []; S.team = d.team || []; S.status = d.status || null; } catch { S.proof = []; S.team = []; S.status = null; }
   render();
 }
 async function connect() {
@@ -1105,6 +1134,7 @@ function vAgent() {
           <span class="actbody"><b>${esc(p.label)}</b>
           <span class="acth"><span class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-6)} ↗</span>${(p.codes || []).filter((c) => c !== "altana" && c !== "even").map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span></span></a>`).join("")
         : `<p class="muted">No activity published yet.</p>`;
+  const teamAct = (S.team && S.team.length) ? `<p class="small muted" style="margin:16px 4px 4px">Team test activity: our own wallets, shown for transparency</p>` + S.team.map((p) => `<a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener"><span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span><span class="actbody"><b>${esc(p.label)}</b><span class="acth"><span class="hash">${p.hash.slice(0, 10)}&hellip;${p.hash.slice(-6)} &#8599;</span><span class="pill grey">team</span></span></span></a>`).join("") : "";
   const short = (a) => a.slice(0, 8) + "…" + a.slice(-6);
   return `<main class="ag2">${topbar("Even Agent")}
     <div class="card hero" style="text-align:center;padding:30px 22px">
@@ -1113,6 +1143,12 @@ function vAgent() {
       <p class="muted" style="margin:8px auto 0;max-width:34em">A neutral third party on Celo. The lender and the borrower send it money. It converts on Textile FX when needed and pays out at the agreed value. It can’t make anyone repay.</p>
       <div class="agmeta" style="justify-content:center"><span class="pill">Agent ID 10189</span><a class="hash" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">${short(AGENT)} ↗</a></div>
     </div>
+    ${S.status ? `<h2 class="agsec">Live status</h2>
+    <div class="card"><div class="agon"><i></i>Online<span class="muted small" style="font-weight:400">· ${S.status.last ? "last action " + ago(S.status.last.at) : "waiting for its first job"}</span></div>
+      <div class="agnums"><div><b>${S.status.loansMade}</b><small>loans paid out</small></div><div><b>${S.status.loansRepaid}</b><small>loans repaid in full</small></div><div><b>${S.status.conversions}</b><small>conversions</small></div><div><b>$${nf(S.status.volumeUSD)}</b><small>moved for ${S.status.wallets} outside ${S.status.wallets === 1 ? "wallet" : "wallets"}</small></div></div>
+      <p class="small muted" style="margin-top:10px">Today: about $${nf(S.status.capUsedUSD, 2)} of its $${nf(S.status.capUSD)} daily limit used. The Altana session key sets that limit, so the agent cannot spend more even if asked to.</p>
+      ${(S.status.kept || []).length ? `<div class="agkept"><b>Value kept</b><br>${S.status.kept.map((k) => `<a href="https://celoscan.io/tx/${esc(k.hash)}" target="_blank" rel="noopener">${esc(keptLine(k))} ↗</a>`).join("<br>")}</div>` : ""}
+    </div>` : ""}
     <h2 class="agsec">How the money moves</h2>
     <div class="card"><div class="wsteps">
         <div class="ws"><span class="wi">${I.user}</span><b>Lender sends</b><small>to Even Agent</small></div><span class="wa">${I.arrow}</span>
@@ -1127,7 +1163,7 @@ function vAgent() {
       <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction by the wallet owner cancels this key</span></div>
     </div>
     <h2 class="agsec">Real activity on Celo</h2>
-    <div class="card agact">${act}<a class="agall" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">View everything on Celoscan ↗</a></div>
+    <div class="card agact">${act}${teamAct}<a class="agall" href="https://celoscan.io/address/${AGENT}" target="_blank" rel="noopener">View everything on Celoscan ↗</a></div>
   </main>`;
 }
 
@@ -1388,6 +1424,7 @@ function render() {
 if (location.hash.startsWith("#s=")) { try { S.shared = norm(unpackSlip(location.hash.slice(3))); } catch { S.shared = null; } }
 else if (location.hash.startsWith("#slip=")) { try { S.shared = norm(b64d(location.hash.slice(6))); } catch { S.shared = null; } }
 render(); loadRate(); loadProof(); loadTag(); setInterval(loadRate, 60000);
+setInterval(() => { if (S.view === "agent" && !document.hidden) loadProof(); }, 60000);
 if (window.ethereum && flag("even.off") !== "1") window.ethereum.request({ method: "eth_accounts" }).then(async (a) => { if (a && a[0]) { S.wallet = a[0]; S.chain = await window.ethereum.request({ method: "eth_chainId" }); balances(); } }).catch(() => {});
 </script>
 </body>

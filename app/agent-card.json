@@ -1,0 +1,80 @@
+{
+  "name": "Even Agent",
+  "description": "An autonomous agent on Celo that settles loans between people at the value they agreed, in their local currency or in dollars. It receives the loan, converts it on Textile FX and pays the borrower; at repayment it converts again and pays the lender exactly the agreed value. It also converts between USD₮ and local stablecoins on request.",
+  "url": "https://even-agent-app.vercel.app",
+  "app": "https://even-agent-app.vercel.app/app",
+  "source": "https://github.com/investor567768/even-agent",
+  "version": "1.0.0",
+  "network": {
+    "name": "Celo mainnet",
+    "chainId": 42220
+  },
+  "identity": {
+    "standard": "ERC-8004",
+    "agentId": 10189,
+    "agentWallet": "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783"
+  },
+  "attribution": {
+    "standard": "ERC-8021",
+    "tag": "celo_ebbe2cd69837"
+  },
+  "wallet": {
+    "type": "Altana smart agentic wallet (EIP-7702)",
+    "signsWith": "a limited session key, not the owner key",
+    "sessionKey": "0xE7267D48784cDFb898bC0c8c5d7cDA480A995B35",
+    "mayCall": [
+      "USD₮, cNGN, wBRL, wCOP, wARS and IDRX token contracts (approve and transfer)",
+      "Textile FX reactor 0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3"
+    ],
+    "dailyLimits": {
+      "USD₮": 150,
+      "cNGN": 250000,
+      "wBRL": 900,
+      "wCOP": 550000,
+      "wARS": 275000,
+      "IDRX": 2900000
+    },
+    "expires": "2027-01-01T00:00:00Z"
+  },
+  "skills": [
+    {
+      "id": "lend",
+      "name": "Pay out a loan",
+      "description": "The lender sends USD₮ to the agent with the loan's terms written into the transaction. The agent converts on Textile FX and pays the borrower in local currency, or sends USD₮ as it is."
+    },
+    {
+      "id": "repay",
+      "name": "Settle a repayment",
+      "description": "The borrower sends the repayment to the agent. The agent works out what the agreed value is worth at the live rate, converts if needed, pays the lender, and returns anything extra to the borrower."
+    },
+    {
+      "id": "convert",
+      "name": "Convert",
+      "description": "Send USD₮ or a supported local stablecoin to the agent; it converts on Textile FX and sends the result to the wallet named in the request."
+    },
+    {
+      "id": "refund",
+      "name": "Refund",
+      "description": "If a request cannot be completed (for example, below Textile FX's minimum size), the agent returns the money to the sender."
+    }
+  ],
+  "currencies": [
+    "USD₮",
+    "cNGN (Nigerian naira)",
+    "wBRL (Brazilian real)",
+    "wCOP (Colombian peso)",
+    "wARS (Argentine peso)",
+    "IDRX (Indonesian rupiah)"
+  ],
+  "limits": {
+    "perTransactionUSD": 50,
+    "minimumUSD": 1.02,
+    "note": "Beta: small amounts only."
+  },
+  "fees": "Even charges no fee. The Textile FX quote price applies to every conversion. Repayments include a 1% buffer; anything not needed is returned to the borrower.",
+  "howToUse": "Use the app to create a loan or a conversion; it writes the request into the transaction for you.",
+  "status": "https://even-agent-production.up.railway.app/proof",
+  "contact": {
+    "github": "https://github.com/investor567768/even-agent/issues"
+  }
+}

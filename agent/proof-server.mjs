@@ -1,6 +1,7 @@
 // Even Agent: live proof page. Serves GET /proof as JSON, built from the agent's own saved records (.evidence).
 // Only transactions the agent handled are listed, each checked on Celo. Wallets are never watched.
 // Team wallets (our own testing) are listed apart, under "team". Everything else counts as an outside user.
+// "status" sums those records for the agent status card: loans, conversions, volume, today's cap use, and value kept on repaid loans.
 import { createServer } from "node:http";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -37,9 +38,53 @@ async function receipt(hash) {
   const v = { ok: rc.status === "0x1", block: parseInt(rc.blockNumber, 16) };
   receipts.set(hash, v); return v;
 }
+const fileTime = (f) => { const m = /(\d{13})/.exec(f); return m ? Number(m[1]) : null; };
+const amt = (s) => { const m = /(-?[\d,]*\.?\d+)\s*(\S+)?/.exec(String(s || "")); return m ? { n: parseFloat(m[1].replace(/,/g, "")), sym: m[2] || "" } : null; };
+const isUSD = (a) => !!a && /^USD/i.test(a.sym);
+const usdSide = (...xs) => { for (const x of xs) { const a = amt(x); if (isUSD(a)) return a.n; } return 0; };
+const AGENT = "0x6fef5b8ff0d2a2f47b8e136d435335fbf6c0d783";
+const CAP_USD = Number(process.env.CAP_USD || 150);   // the Altana session key's daily USD-T limit
+const KIND = { "celo-lend-": "Loan paid out", "celo-cashout-": "Conversion", "celo-repay-in-": "Repayment received", "celo-settle-": "Lender paid", "celo-refund-": "Refund", "celo-textile-swap-": "Test conversion", "celo-tagged-test-": "Test payment", "celo-grant-": "Session key granted" };
+const r2 = (x) => Math.round(x * 100) / 100;
+// numbers for the agent status card, from the same checked records
+function summarise(recs) {
+  const out = recs.filter((r) => !r.team && !AGENT_OWN.has(r.prefix));
+  const wallets = new Set();
+  for (const r of out) for (const k of ["from", "to", "lender", "borrower"]) { const w = String(r.j[k] || "").toLowerCase(); if (/^0x[0-9a-f]{40}$/.test(w) && w !== AGENT && !TEAM_WALLETS.includes(w)) wallets.add(w); }
+  let volume = 0;
+  for (const r of out) {
+    if (r.prefix === "celo-lend-" || r.prefix === "celo-cashout-") volume += usdSide(r.j.sold, r.j.received);
+    if (r.prefix === "celo-settle-") volume += usdSide(r.j.paid);
+  }
+  const day = new Date(); day.setUTCHours(0, 0, 0, 0);
+  let used = 0;
+  for (const r of recs) if (r.at && r.at >= day.getTime()) {
+    if (r.prefix === "celo-lend-" || r.prefix === "celo-cashout-") { const a = amt(r.j.sold); if (isUSD(a)) used += a.n; }
+    if (r.prefix === "celo-settle-") used += usdSide(r.j.paid);
+    if (r.prefix === "celo-refund-") used += usdSide(r.j.returned);
+  }
+  const last = recs.filter((r) => r.at).sort((a, b) => b.at - a.at)[0];
+  // value kept: each repaid loan, agreed value against what the lender actually received
+  const kept = [];
+  for (const s of out.filter((r) => r.prefix === "celo-settle-")) {
+    const l = recs.find((r) => r.prefix === "celo-lend-" && r.j.loan && r.j.loan === s.j.loan);
+    const paid = amt(s.j.paid), rate = Number(s.j.rate);
+    if (!l || !paid || !(rate > 0)) continue;
+    const sold = amt(l.j.sold), got = amt(l.j.received), agreed = parseFloat(String(l.j.agreedValue || "").replace(/,/g, ""));
+    const rateLoan = isUSD(sold) && got && sold.n > 0 ? got.n / sold.n : null;
+    const inLocal = got && agreed > 0 && Math.abs(agreed - got.n) / got.n < 0.05;
+    kept.push({ loan: s.j.loan, local: s.j.local || null, fixedIn: inLocal ? "local" : "USD", agreed: agreed > 0 ? agreed : null,
+      paid: paid.n, paidSym: paid.sym, worthLocal: isUSD(paid) ? r2(paid.n * rate) : paid.n,
+      rateLoan: rateLoan ? r2(rateLoan) : null, rateRepay: r2(rate), hash: s.hash });
+  }
+  return { online: true, last: last ? { kind: KIND[last.prefix] || "Transaction", at: last.at } : null,
+    loansMade: out.filter((r) => r.prefix === "celo-lend-").length, loansRepaid: out.filter((r) => r.prefix === "celo-settle-").length,
+    conversions: out.filter((r) => r.prefix === "celo-cashout-").length, wallets: wallets.size, volumeUSD: r2(volume),
+    capUsedUSD: r2(used), capUSD: CAP_USD, kept };
+}
 async function build() {
   const files = (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).sort();
-  const proof = [], team = [], seen = new Set();
+  const proof = [], team = [], recs = [], seen = new Set();
   for (const [prefix, label, all] of kinds) {
     const mine = files.filter((f) => f.startsWith(prefix));
     for (const file of all ? mine : mine.slice(-1)) {
@@ -50,11 +95,13 @@ async function build() {
       seen.add(hash.toLowerCase());
       const isTeam = !AGENT_OWN.has(prefix) && TEAM_WALLETS.some((w) => JSON.stringify(j).toLowerCase().includes(w));
       const text = (typeof label === "function" ? label(j) : label) + (isTeam ? " (team wallet)" : AGENT_OWN.has(prefix) ? " (agent's own test)" : "");
-      (isTeam ? team : proof).push({ label: text, hash, block: rc.block, codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, team: isTeam });
+      const at = fileTime(file);
+      recs.push({ prefix, j, hash, team: isTeam, at });
+      (isTeam ? team : proof).push({ label: text, hash, block: rc.block, at, codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, team: isTeam });
     }
   }
   const byBlock = (a, b) => b.block - a.block;
-  return { proof: proof.sort(byBlock), team: team.sort(byBlock), updated: new Date().toISOString() };
+  return { proof: proof.sort(byBlock), team: team.sort(byBlock), status: summarise(recs), updated: new Date().toISOString() };
 }
 let cache = null, at = 0, running = null;
 async function current() {

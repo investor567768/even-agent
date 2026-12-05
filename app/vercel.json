@@ -1,11 +1,58 @@
 {
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
-    { "source": "/app", "destination": "/app.html" },
-    { "source": "/api/proof", "destination": "/proof.json" }
+    {
+      "source": "/",
+      "destination": "/landing.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/api/proof",
+      "destination": "/proof.json"
+    },
+    {
+      "source": "/.well-known/agent-card.json",
+      "destination": "/agent-card.json"
+    }
   ],
   "headers": [
-    { "source": "/(proof|tag).json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    {
+      "source": "/(proof|tag).json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/agent-card.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/agent-card.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    }
   ]
 }
