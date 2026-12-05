@@ -1,143 +1,192 @@
-# Even Loans
+# Even
 
 **Agree on the value before the money moves.**
 
-Even Loans lets two people who trust each other agree what a loan is worth in their own currency before the money moves, so it's repaid at exactly that value, whatever the exchange rate does.
-
-**Even Agent** coordinates repayment according to your agreement. When the borrower repays, it converts on Textile FX if needed and pays the lender the agreed repayment, subject to the settlement and conversion terms. It can't make anyone repay.
-
-Both live in one app, **Even**, on Celo.
-
-> Status: built for the Celo "Agents Open for Business" hackathon. Everything claimed below is linked to a Celo mainnet transaction. Beta: unaudited, use small amounts.
-
-## For judges
-
-| Question | Answer |
-|---|---|
-| Live app | https://even-agent-app.vercel.app/app |
-| Tracks | Stablecoin Corridors (Textile FX) and Altana Smart Agentic Wallets |
-| Corridors proven on mainnet | Naira (cNGN), real (wBRL), Colombian peso (wCOP), Argentine peso (wARS), rupiah (IDRX). wMXN is not claimed: Textile gave no quote. |
-| Tag on every agent transaction | ERC-8021 `celo_ebbe2cd69837` |
-| Agent identity | ERC-8004 Agent ID 10189 |
-| Agent wallet | `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783` (Altana, non-custodial) |
-| Session-key limits | Daily cap per token, allowlist (six tokens plus the Textile FX reactor), expiry 1 Jan 2027, revocable in one transaction |
-| Every transaction link, requirement by requirement, how to reproduce | [JUDGES.md](JUDGES.md) |
-
-## The real problem: value, not trust
-
-Lending to a friend or family member has no trust problem. You know they will pay you back.
-
-The problem is that the money changes value while it is out. USD₮ is stable, but its value in local currency is not. The naira, rupiah, peso and real all move against it, some of them sharply.
-
-You lend 100 USD₮ when the rate is ₦1,500, so it feels like ₦150,000. Nobody says whether the debt is "100 dollars" or "₦150,000". At repayment:
-
-- If the rate falls to ₦1,400, the 100 USD₮ repaid is worth only ₦140,000. The lender loses ₦10,000.
-- If the rate rises to ₦1,600, a borrower who earns in naira must pay ₦160,000 to buy back 100 USD₮. The borrower loses ₦10,000.
-
-Both people acted honestly, and one of them still feels cheated.
-
-## How Even Loans fixes it
-
-Even Loans does not lock an exchange rate. Before the money moves, both people choose **what the debt is measured in**:
-
-- **Fixed local-currency value:** the lender always gets the same amount of local currency. The borrower carries the exchange-rate risk.
-- **Fixed dollar value:** the borrower always pays the same number of dollars. The lender carries the exchange-rate risk.
-
-Today's rate only works out the agreed value. Repayment uses the live Textile FX rate on the due date.
-
-### Worked example: lend $100 at ₦1,400 (₦140,000 today)
-
-| Rate on due date | A. Fixed naira value: borrower pays | A. Lender gets | B. Fixed dollar value: borrower pays | B. Lender gets |
-|---|---|---|---|---|
-| ₦1,600 | 87.50 USD₮ | ₦140,000 | 100 USD₮ | ₦160,000 |
-| ₦1,400 | 100.00 USD₮ | ₦140,000 | 100 USD₮ | ₦140,000 |
-| ₦1,200 | 116.67 USD₮ | ₦140,000 | 100 USD₮ | ₦120,000 |
-
-The lender chooses what they **receive** (USD₮ or the local stablecoin). The borrower pays with whichever stablecoin they hold. If the two differ, Even Agent converts on Textile FX (fee about 0.02%).
-
-## How it works
-
-Even Agent sits in the middle as a neutral third party. Money always goes through it, and it always follows the terms both people agreed.
-
-1. **Agree.** One person creates a loan slip: the amount, the local currency the debt is measured in, what each side receives, and the due date. The other person opens the link and confirms. Both see the most the borrower could pay if the rate moves 10% the wrong way.
-2. **Lend.** The lender sends the money to Even Agent, with the loan terms inside the transaction. If the borrower wants local currency, the agent converts it on Textile FX and sends it to the borrower. If the borrower wants USD₮, the agent sends the USD₮ as it is.
-3. **Repay.** On the due date the borrower sends the repayment to Even Agent from any Celo wallet (MiniPay included). The same rule applies: the agent converts on Textile FX if the lender wants local currency, or sends USD₮ if they don't. It pays the lender exactly the agreed value and returns anything extra to the borrower.
-4. **Proof.** Every agent transaction carries Even's attribution tag, and both people get Celoscan links.
-
-### What the agent is allowed to do
-
-The agent never decides anything on its own. It only moves the money it was sent, to the person named in the transaction, and returns the rest. It acts from an **Altana wallet** under a **session key** that the owner granted. The limits are enforced onchain, not by our code:
+Even Agent is an autonomous agent on Celo mainnet that settles loans between people who trust each other, at the value they agreed before any money moved, in their local currency or in dollars. It converts on Textile FX and acts from an Altana smart agentic wallet under a limited, revocable session key.
 
 | | |
 |---|---|
-| Agent wallet (Altana, EIP-7702) | `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783` |
-| Session key | `0xE7267D48784cDFb898bC0c8c5d7cDA480A995B35` |
-| Grant transaction (current session) | [`0xf32149e3…72ae`](https://celoscan.io/tx/0xf32149e315f56631e1af754ac37e0912694d8081d015d90c8cabf2af3e4972ae) |
-| Allowed contracts and methods | Approve and transfer on USD₮, cNGN, wBRL, wCOP, wARS and IDRX, plus the Textile FX contract. Nothing else. |
-| Daily spend cap per token | 60 USD₮, 90,000 cNGN, 400 wBRL, 200,000 wCOP, 100,000 wARS, 1,000,000 IDRX |
-| Daily fee allowance | 5 CELO |
-| Expires | 1 January 2027 |
-| Revoke | The owner can revoke the session key in one transaction, and the agent stops. |
+| Live app | https://even-agent-app.vercel.app/app |
+| Demo video (2 min 45 s) | (link added soon) |
+| Altana session-key demo (1 min: grant, refusal, revoke, refusal) | (link added soon) |
+| Live proof: the agent's status and every transaction it handled | https://even-agent-app.vercel.app/#proof (raw JSON: https://even-agent-production.up.railway.app/proof) |
+| Agent card (machine-readable) | https://even-agent-app.vercel.app/.well-known/agent-card.json |
+| Agent wallet (Altana, EIP-7702) | [`0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`](https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783) |
+| ERC-8004 identity | Agent ID **10189** (registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`) |
+| Attribution tag (ERC-8021) | `celo_ebbe2cd69837`, on every transaction the agent sends |
+| Tracks | Stablecoin Corridors (Textile FX) and Smart Agentic Wallets (Altana) |
+| Judges' guide, criterion by criterion | [JUDGES.md](JUDGES.md) |
 
-Next: the borrower approves Even Agent once, up to the most they could pay, and the agent pulls the repayment on the due date by itself.
+Built solo by Chrysolite (Lagos) for Celo's *Agents Open for Business* hackathon on Loops House. Unaudited beta: small amounts only.
 
-## Already running on Celo mainnet
+## The problem
 
-- Even Agent's wallet (an Altana EIP-7702 wallet) with an ERC-8004 identity: `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`
-- A session key granted to the agent, limited as described above.
-- Tagged Textile FX conversions in five corridors (below), sent by the agent under its session key, with the result paid to a wallet that is not the agent.
+I lent you $100 when the exchange rate was ₦1,500 per USD₮, so it was worth ₦150,000 to me. You paid back $100 when the exchange rate was ₦1,400. You paid in full, and I'm still down ₦10,000. If the exchange rate had moved the other way, you would have lost instead. Nobody cheated, but one of us feels cheated.
 
-The transaction links are in [JUDGES.md](JUDGES.md) and [SUBMISSION.md](SUBMISSION.md), copied from the agent's saved evidence files rather than typed by hand.
+Today people agree an amount, not a value, so nobody decides up front who absorbs the move. Even makes both people decide, before the money moves, what the debt is measured in:
 
-## Currencies
+- **Fixed in local currency:** the lender always gets back the same naira (or reais, pesos, rupiah) value. The borrower carries the exchange-rate risk.
+- **Fixed in dollars:** the borrower always pays the same dollars. The lender carries the exchange-rate risk.
 
-Starting with Nigeria. Even supports the local stablecoins that Textile FX quotes against USD₮ on Celo. We only claim a currency after a real test on mainnet.
+Even does not remove exchange-rate risk. It makes the risk explicit and puts it where both people agreed.
 
-| Currency | Token | Tested on mainnet |
+## What Even Agent does
+
+1. **Agree.** In the app, one person creates a loan slip: amount, currency, what the debt is fixed in, borrower, due date. The other opens the link, reviews the terms and confirms.
+2. **Lend.** The lender sends USD₮ to Even Agent, with the loan's terms written into their own transaction. The agent converts on Textile FX and pays the borrower in their local currency as a stablecoin (cNGN, wBRL, wCOP, wARS or IDRX), or sends USD₮ as it is.
+3. **Repay.** The borrower sends the repayment to Even Agent, again with the terms in their own transaction. The agent works out the agreed value at the live Textile FX rate, converts if needed, pays the lender that amount, and returns anything extra to the borrower.
+4. **Convert.** Anyone can also send USD₮ or a local stablecoin to the agent and get the other back.
+
+The agent runs 24/7 on a server (Railway), checking Celo every 15 seconds ([`settle.mjs` line 247](agent/settle.mjs#L247)). Nobody starts a settlement by hand. If a request is below Textile FX's minimum (about $1), the agent refunds it ([line 216](agent/settle.mjs#L216)). If a payout fails, it leaves the item unsettled and tries again on the next pass, so no money is lost.
+
+### Where the agreement lives
+
+The loan slip is the screen that writes the terms; the terms themselves are signed on Celo. Each person's transfer to the agent carries them:
+
+- the lender's transfer: `EVENLEND1|loan id|borrower wallet|currency|agreed value|currency the borrower receives`
+- the borrower's repayment: `EVEN1|loan id|lender wallet|currency|unit|agreed value|currency the lender receives`
+
+Each side signs those terms with their own wallet, and nobody can change them afterwards. The agent reads them from the transaction ([`settle.mjs` lines 65-90](agent/settle.mjs#L65-L90)). The borrower's "Confirm" before any money moves is recorded in the app only, not on Celo.
+
+## Real use on Celo mainnet
+
+**A complete loan between two independent people**, with their own wallets and their own funds (neither wallet was funded by the team), on 4 Dec 2026:
+
+| Step | Who | Transaction |
 |---|---|---|
-| Naira | cNGN | Loan settlement (repay) |
-| Brazilian real | wBRL | Cash-out and lend flow |
-| Colombian peso | wCOP | Cash-out, both directions |
-| Argentine peso | wARS | Cash-out, both directions |
-| Rupiah | IDRX | Cash-out, both directions |
-| Mexican peso | wMXN | **Not claimed.** Textile FX gave no quote when we tried (3 Dec 2026). |
+| Topaz lends 9 USD₮; the agent converts it and pays Chukz 13,028 cNGN | Topaz → Even Agent → Chukz | [`0x9801…c280`](https://celoscan.io/tx/0x98017257b57e53dd1dc79adbbfba647444611ff332c53862d5fed9f685d0c280) |
+| Chukz converts his cNGN to 8.99 USD₮ to repay | Chukz → Even Agent → Chukz | [`0x8f77…3e93`](https://celoscan.io/tx/0x8f77485bbfd95a65909e71be4d74e97ba14abd6bdfa74b486a591a78dfb63e93) |
+| Chukz repays the agent | Chukz → Even Agent | [`0x6987…d16b`](https://celoscan.io/tx/0x6987dc80692770762e31681eb797185a02dcf2a077965bd6d7f9a871f162d16b) |
+| The agent pays Topaz the agreed ₦13,030 in value (13,029.91 cNGN) | Even Agent → Topaz | [`0xa61d…91db`](https://celoscan.io/tx/0xa61d17fd46c1a1f169011d05b0e3f59946c51f1973c4c9dad3c2214fe45991db) |
+| Topaz converts his cNGN to 8.98 USD₮ | Topaz → Even Agent → Topaz | [`0x2581…6a53`](https://celoscan.io/tx/0x2581cff493ca5d3d7d925447ef9d8f15ee82813ad0ef9ff0577b3608aa2d6a53) |
 
-Transaction links for every row are in [JUDGES.md](JUDGES.md).
+| Named user | Wallet | Public comment |
+|---|---|---|
+| Topaz (lender) | [`0x115047eaFD65345D6728F2EA199564Da6C42e4Db`](https://celoscan.io/address/0x115047eaFD65345D6728F2EA199564Da6C42e4Db) | (link added soon) |
+| Chukz (borrower) | [`0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263`](https://celoscan.io/address/0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263) | (link added soon) |
 
-## Who it is for
+**The job done, and what it saved:** Topaz lent dollars to a friend who lives in naira. They fixed the debt in naira, so Topaz got back the ₦13,030 in value he lent, and Chukz knew exactly what he owed. The rate moved from about ₦1,448 to ₦1,451 per dollar between lending and repayment; this loan was repaid the same day, so the move was small. What it saves is the argument: nobody had to agree the value afterwards, and on a loan held for weeks the same rule decides who absorbs a ₦10,000 swing. No bank transfer, no fee from Even, settled in minutes.
 
-People who save in dollars but live in a local currency, and lend to friends and family. Crypto users in Nigeria first.
+The app shows this as **Value kept** on the agent's live status card, read from the agent's own records.
 
-Named user: _to be added_.
+### Corridors tested on mainnet
 
-## Run it
+Every row is a tagged Textile FX conversion made by Even Agent under its session key. Only naira has a complete loan between independent users; the others are team tests.
 
-Needs Node.js 18 or later. No packages to install.
+| Currency | Token | What was run | By |
+|---|---|---|---|
+| Nigerian naira | cNGN | Full loan (lend, repay, settle) and conversions both ways | Independent users and team |
+| Brazilian real | wBRL | Full loan (lend, repay, settle) | Team wallets |
+| Colombian peso | wCOP | Conversion, both directions | Team wallets |
+| Argentine peso | wARS | Conversion, both directions | Team wallets |
+| Indonesian rupiah | IDRX | Conversion, both directions | Team wallets |
+| Mexican peso | wMXN | Not offered: Textile FX gave no quote when tried (3 Dec 2026) | — |
+
+### Team wallets (not counted as users)
+
+These wallets are ours. Their transactions are test and demo activity, not independent use:
+
+- `0x057c4F6017684a3C82269e20451641a9Aef3DC19` (test and demo wallet)
+- `0x9cD2b6A284bCeFD4788728bCD60326eb0CBA3c7A` (test and demo wallet; "Rita" in the demo video is a team member using it)
+- `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783` (the agent wallet itself)
+
+The live proof list shows outside users first, and a short **Team test activity** part with only our three most recent team transactions (the demo video's), each marked as team. Earlier team tests are on Celoscan but not listed.
+
+## The Altana wallet and session key
+
+The agent never signs payments with the owner key. Every payment, conversion and refund is sent by the **session key**, through Altana's relay:
+
+- the session is loaded at [`settle.mjs` line 55](agent/settle.mjs#L55),
+- every call goes through `client.execute({ session, ... })` at [lines 176, 195 and 227](agent/settle.mjs#L176).
+
+The wallet owner granted that key with [`grant-session.mjs`](agent/grant-session.mjs). Its limits are enforced on Celo by the wallet, not by our code:
+
+| Limit | Value |
+|---|---|
+| Daily spend cap per token | 150 USD₮, 250,000 cNGN, 900 wBRL, 550,000 wCOP, 275,000 wARS, 2,900,000 IDRX, plus 5 CELO of relay fees |
+| Contract allowlist | `approve` and `transfer` on those six tokens, and the Textile FX reactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3`. Nothing else. |
+| Expiry | 1 January 2027 00:00 UTC |
+| Session key | `0xE7267D48784cDFb898bC0c8c5d7cDA480A995B35` |
+| Current grant | [`0x8591…397c`](https://celoscan.io/tx/0x8591b09d43524f00a36e79359e2183b438c33408000a1c26d6e92ae77213397c) |
+| Revocable | In one transaction by the wallet owner (shown below) |
+
+The agent's own code also stops above the same caps ([`settle.mjs` line 24](agent/settle.mjs#L24), checked at lines 171, 193 and 209), and the app refuses any single transaction above $50 in this beta.
+
+### Proof that the limits hold: grant, refusal, revoke, refusal
+
+[`altana-demo.mjs`](agent/altana-demo.mjs) grants a second, tiny session key on the same wallet and tests it on mainnet. Video: (link added soon). Saved output: [`docs/evidence/altana-demo.json`](docs/evidence/altana-demo.json).
+
+| Step | Expected | Result |
+|---|---|---|
+| 1. Owner grants a demo key: only `approve` on USD₮, 0.10 USD₮ a day, 1-day expiry | granted | [`0x8589…ccb1`](https://celoscan.io/tx/0x858915d906993a19e0bb107ae5aac32c4947c9bd17ca07832c970128a883ccb1) |
+| 2. The key makes its one allowed call | succeeds | [`0xe6b2…7181`](https://celoscan.io/tx/0xe6b2e1ea757d9f485ab8be0a0dbcca4ec45d113aac582634be6632d8b5dd7181) |
+| 3. The key calls cNGN, outside its allowlist | refused | Refused by the wallet: "This session key is not allowed to make this call" |
+| 4. Owner revokes the key in one transaction | revoked | [`0xc4eb…1968`](https://celoscan.io/tx/0xc4ebca74406dac1b001184db6245ce8b7bbe82a4d6db3572ad88098cef971968) |
+| 5. The key tries its allowed call again | refused | Refused: the key is no longer known to the wallet |
+
+The live agent's key was not touched.
+
+## Gas and fees, plainly
+
+- Users pay their own Celo gas for the one transfer they send to the agent.
+- The agent's transactions are relayed by Altana and paid in CELO from the agent wallet (capped at 5 CELO a day by the session). No sponsored gas.
+- Even charges no fee. The Textile FX quote price applies to every conversion (taker fee about 0.02%). A repayment includes a 1% buffer for rate moves in the minute it takes; anything not needed goes back to the borrower.
+
+## Try it in 3 minutes
+
+You need two Celo wallets (any wallet; MiniPay works), about $2 USD₮ and a little CELO in each.
+
+1. Open https://even-agent-app.vercel.app/app with wallet A and tap **New loan slip**: I'm lending, Naira, $1.50, **Fixed in naira**, wallet B's address, a due date. Share the link.
+2. Open the link with wallet B and tap **Confirm**.
+3. With wallet A, tap **Lend through Even Agent** and approve. Within about a minute the agent pays wallet B in cNGN; the slip ticks the step and links the transaction.
+4. With wallet B, tap **Repay now** and approve. Within about a minute the agent pays wallet A the agreed naira value; the slip shows REPAID with three Celoscan links.
+
+Your wallet may warn "You send assets and get nothing in return": wallet guards cannot see that the agent pays out in a second transaction. Check the recipient is the agent wallet `0x6Fef…D783`.
+
+## Run it yourself
+
+Needs Node.js 18 or later.
 
 ```
-node app/server.mjs
+cd agent
+npm install
+npm test
 ```
 
-Then open `http://localhost:3000` for the landing page and `http://localhost:3000/app` for the app.
+`npm test` runs offline with no keys: it checks the live-feed server on sample records ([`agent/test`](agent/test)).
+
+To run your own agent: copy `agent/.env.example` to `agent/.env`, add an Altana wallet owner key and a fresh session key, then:
+
+```
+node grant-session.mjs           # shows the grant and its cost; add --send to grant
+node settle.mjs --auto           # the agent: watches Celo and settles on its own
+node altana-demo.mjs             # the grant / refusal / revoke demo; add --send to run it
+```
+
+The app needs no build: `node app/server.mjs`, then open http://localhost:3000.
+
+## Code map
+
+| File | What it does |
+|---|---|
+| [`agent/settle.mjs`](agent/settle.mjs) | The agent. Watches transfers to its wallet, reads the terms from each transaction, converts on Textile FX, pays out, refunds, enforces caps. Builds the tag at [line 52](agent/settle.mjs#L52) and appends it at lines 164 and 222. |
+| [`agent/grant-session.mjs`](agent/grant-session.mjs) | The owner grants the agent's session key (the live grant). |
+| [`agent/altana-demo.mjs`](agent/altana-demo.mjs) | Grant, allowed call, refusal, revoke, refusal on mainnet. |
+| [`agent/proof-server.mjs`](agent/proof-server.mjs) | The live proof feed and the agent's status card (`/proof`). |
+| [`agent/host-start.mjs`](agent/host-start.mjs) | Starts the agent and the feed on the server. |
+| [`app/app.html`](app/app.html), [`app/landing.html`](app/landing.html) | The app and the landing page. |
+| [`app/agent-card.json`](app/agent-card.json) | The agent card served at `/.well-known/agent-card.json`. |
 
 ## Honest limits
 
-- It fixes the value, not trust. It does not stop someone from defaulting, and it holds no collateral.
-- Even doesn't remove exchange-rate risk. It makes the risk explicit and puts it where both people agreed.
-- "Local currency" means a stablecoin on Celo (such as cNGN), not bank money. A loan sent by bank transfer can be recorded but not settled by the agent.
-- A loan measured, paid and received in the same currency has no exchange-rate gap. Even still records the terms and repays on time.
-- Loan slips are currently stored in the browser and in share links, not onchain.
-- Even Agent holds the repayment for about a minute between receiving and paying it out.
-- Loan repayment through the agent has been run most in naira and real. In the other three currencies we have proven the conversion and payout (cash-out), not a full loan.
-- Your wallet may warn when you send tokens to Even Agent ("You send assets and get nothing in return"), because wallet guards cannot see that the agent converts and pays out in a second step. Check that the recipient is the agent wallet above.
-- The agent's session pays relay fees from a daily allowance. If it is used up, the relay refuses new transactions until the next UTC day or a re-grant; the agent leaves the item unsettled and offers it again, and no money is lost.
-- Textile FX has a minimum size of about $1 per conversion. Smaller amounts are returned to the sender.
-- Altana's session permission cannot pin a recipient address. The lender is read from the borrower's own transaction; the onchain spend cap and expiry limit the damage if the agent were misused.
+- **Unaudited beta.** Small amounts only.
+- Even fixes the **value**, not trust. It holds no collateral and cannot make anyone repay. Lend to people you already trust.
+- The borrower's confirmation before money moves is stored in the app (browser and share link), not on Celo. The terms are signed on Celo when each person sends money.
+- Altana session permissions cannot pin a recipient address. The recipient is read from the user's own transaction; the onchain caps, allowlist and expiry limit the damage if the agent were misused.
+- **The server also holds the wallet owner key.** On the server it is used only to sign Textile FX's off-chain taker proof (a quote request); granting and revoking the session is done from the owner's own computer, and every onchain payment is sent by the session key. Moving the taker proof to the session key is the next step.
+- The agent holds money for about a minute between receiving and paying it out.
+- Independent use so far: two people, one complete loan and two conversions. Most volume is still ours, and it is labelled as such.
 
 ## Tracks
 
-Stablecoin Corridors (Textile FX) and Altana Smart Agentic Wallets.
-
-## Rubric
-
-See [JUDGING.md](JUDGING.md).
+**Stablecoin Corridors (Textile FX)** and **Smart Agentic Wallets (Altana)**. Each requirement, in the organisers' words, is answered in [JUDGES.md](JUDGES.md). The organisers' rubric is copied in [JUDGING.md](JUDGING.md).

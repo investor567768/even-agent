@@ -1,0 +1,56 @@
+{
+  "wallet": "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783",
+  "tag": "celo_ebbe2cd69837",
+  "demoSessionKey": "0x7211Ff0b24ED12f72a1f8E68bc7573aB15f18365",
+  "permissions": {
+    "calls": [
+      {
+        "to": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "signature": "approve(address,uint256)"
+      }
+    ],
+    "spend": [
+      {
+        "token": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "limit": "100000",
+        "period": "day"
+      }
+    ]
+  },
+  "expiry": 1796548444,
+  "steps": [
+    {
+      "step": "1 grant",
+      "expected": "granted",
+      "status": "granted",
+      "transactionHash": "0x858915d906993a19e0bb107ae5aac32c4947c9bd17ca07832c970128a883ccb1",
+      "explorer": "https://celoscan.io/tx/0x858915d906993a19e0bb107ae5aac32c4947c9bd17ca07832c970128a883ccb1"
+    },
+    {
+      "step": "2 allowed call",
+      "expected": "success",
+      "status": "CONFIRMED",
+      "transactionHash": "0xe6b2e1ea757d9f485ab8be0a0dbcca4ec45d113aac582634be6632d8b5dd7181",
+      "explorer": "https://celoscan.io/tx/0xe6b2e1ea757d9f485ab8be0a0dbcca4ec45d113aac582634be6632d8b5dd7181"
+    },
+    {
+      "step": "3 call outside the allowlist",
+      "expected": "refused",
+      "status": "refused",
+      "error": "This session key is not allowed to make this call. Grant a new session key that allows it, as permissions cannot be widened."
+    },
+    {
+      "step": "4 revoke",
+      "expected": "revoked",
+      "status": "revoked",
+      "transactionHash": "0xc4ebca74406dac1b001184db6245ce8b7bbe82a4d6db3572ad88098cef971968",
+      "explorer": "https://celoscan.io/tx/0xc4ebca74406dac1b001184db6245ce8b7bbe82a4d6db3572ad88098cef971968"
+    },
+    {
+      "step": "5 allowed call after revoke",
+      "expected": "refused",
+      "status": "refused",
+      "error": "Key hash 0x020754456c95b7cf78e091286113e4c69fe30afa5a1fc45c5b88a2e827fdfb29 is unknown. Try again; the debug log has the whole failure."
+    }
+  ]
+}

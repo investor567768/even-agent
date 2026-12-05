@@ -1,3 +1,7 @@
+// Even Agent: grants the agent its Altana session key on Celo mainnet (run by the wallet owner).
+// This is the grant that is live now: daily caps of 150 USD-T, 250,000 cNGN, 900 wBRL, 550,000 wCOP, 275,000 wARS
+// and 2,900,000 IDRX, an allowlist of approve/transfer on those six tokens plus the Textile FX reactor, and an expiry
+// on 1 Jan 2027. Dry run by default; --send asks YES first. Revoking works the same way: see altana-demo.mjs.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import readline from "node:readline/promises";
 import { createClient, CELO, NATIVE_TOKEN, signerFromPrivateKey, quoteGrantSession, formatQuoteLine, serializeSession } from "@altananetwork/sdk";
@@ -15,11 +19,12 @@ const WARS = "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D";
 const IDRX = "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22";
 const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
 const SEND = process.argv.includes("--send");
+const FEE = ((process.argv.find((x) => x.startsWith("--fee=")) || "--fee=celo").slice(6)).toLowerCase();   // celo (default) | none | usdt | list
 const plain = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
 
 const env = Object.fromEntries(readFileSync(".env", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => l.trim().split("=")));
 const agent = privateKeyToAccount(env.ADMIN_PRIVATE_KEY).address;
-const pub = createPublicClient({ chain: celo, transport: http("https://forno.celo.org") });
+const pub = createPublicClient({ chain: celo, transport: http("https://forno.celo.org", { timeout: 60000, retryCount: 6, retryDelay: 1500 }) });
 if ((await pub.getChainId()) !== 42220) throw new Error("not Celo mainnet");
 const [nonce, code, bal] = await Promise.all([pub.getTransactionCount({ address: agent }), pub.getCode({ address: agent }), pub.getBalance({ address: agent })]);
 const activated = !!code && code !== "0x";
@@ -39,6 +44,7 @@ if (wallet.address.toLowerCase() !== agent.toLowerCase()) throw new Error("walle
 
 const permissions = {
   calls: [
+    { to: REACTOR },
     { to: USDT, signature: "approve(address,uint256)" },
     { to: USDT, signature: "transfer(address,uint256)" },
     { to: CNGN, signature: "approve(address,uint256)" },
@@ -51,27 +57,34 @@ const permissions = {
     { to: WARS, signature: "transfer(address,uint256)" },
     { to: IDRX, signature: "approve(address,uint256)" },
     { to: IDRX, signature: "transfer(address,uint256)" },
-    { to: REACTOR },
   ],
   spend: [
-    { token: USDT, limit: 60000000n, period: "day" },
-    { token: CNGN, limit: 90000000000n, period: "day" },
-    { token: WBRL, limit: 400n * 10n ** 18n, period: "day" },
-    { token: WCOP, limit: 200000n * 10n ** 18n, period: "day" },
-    { token: WARS, limit: 100000n * 10n ** 18n, period: "day" },
-    { token: IDRX, limit: 1000000n * 10n ** 2n, period: "day" },
+    { token: USDT, limit: 150000000n, period: "day" },
+    { token: CNGN, limit: 250000000000n, period: "day" },
+    { token: WBRL, limit: 900n * 10n ** 18n, period: "day" },
+    { token: WCOP, limit: 550000n * 10n ** 18n, period: "day" },
+    { token: WARS, limit: 275000n * 10n ** 18n, period: "day" },
+    { token: IDRX, limit: 2900000n * 10n ** 2n, period: "day" },
   ],
 };
 const expiry = 1798761600; // 1 Jan 2027 00:00 UTC
-const feeSpendLimit = parseEther("1");
+const feeSpendLimit = parseEther("5");
 
 console.log("\n--- PLAN ---");
 console.log("Session may call: approve/transfer on USD-T, cNGN, wBRL, wCOP, wARS and IDRX, and the Textile reactor", REACTOR);
-console.log("Caps per UTC day: 60 USD-T, 90000 cNGN, 400 wBRL, 200000 wCOP, 100000 wARS, 1000000 IDRX, 1 CELO relay fees");
+console.log("Caps per UTC day: 150 USD-T, 250000 cNGN, 900 wBRL, 550000 wCOP, 275000 wARS, 2900000 IDRX (each about $150-160), 5 CELO relay fees");
 console.log("Expires:", new Date(expiry * 1000).toISOString());
 console.log("Tag:", TAG);
 
-const quote = await quoteGrantSession(wallet, admin, { permissions, expiry, sessionSigner, feeSpendLimit }, { networks: [CELO], feeToken: NATIVE_TOKEN });
+const feeOpts = FEE === "none" ? {} : FEE === "usdt" ? { feeToken: USDT } : FEE === "list" ? { feeToken: [NATIVE_TOKEN, USDT] } : { feeToken: NATIVE_TOKEN };
+console.log("Fee mode:", FEE);
+let quote;
+try {
+  quote = await quoteGrantSession(wallet, admin, { permissions, expiry, sessionSigner, feeSpendLimit }, { networks: [CELO], ...feeOpts });
+} catch (e) {
+  console.log("QUOTE FAILED (fee mode " + FEE + "): code", e?.code, "|", String(e?.shortMessage || e?.message || e).slice(0, 160), "| cause:", String(e?.cause?.message || "").slice(0, 160));
+  process.exit(1);
+}
 for (const line of quote.lines ?? []) console.log("cost: " + formatQuoteLine(line, CELO));
 console.log("complete:", quote.complete);
 
@@ -84,7 +97,7 @@ const answer = await rl.question("\nType YES to send the Celo mainnet transactio
 rl.close();
 if (answer.trim() !== "YES") { console.log("Cancelled. Nothing sent."); process.exit(0); }
 
-const result = await client.grantSession({ wallet, signer: admin, permissions, expiry, sessionSigner, feeToken: NATIVE_TOKEN, feeSpendLimit });
+const result = await client.grantSession({ wallet, signer: admin, permissions, expiry, sessionSigner, ...feeOpts, feeSpendLimit });
 console.log("\nstatus:", result.status);
 console.log("transactionHash:", result.transactionHash);
 let legsText = "";

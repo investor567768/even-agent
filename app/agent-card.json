@@ -1,6 +1,6 @@
 {
   "name": "Even Agent",
-  "description": "An autonomous agent on Celo that settles loans between people at the value they agreed, in their local currency or in dollars. It receives the loan, converts it on Textile FX and pays the borrower; at repayment it converts again and pays the lender exactly the agreed value. It also converts between USD₮ and local stablecoins on request.",
+  "description": "An autonomous agent on Celo that settles loans between people at the value they agreed, in their local currency or in dollars. It receives the loan, converts it on Textile FX and pays the borrower; at repayment it works out the agreed value at the live rate, converts if needed, and pays the lender that amount. It also converts between USD₮ and local stablecoins on request.",
   "url": "https://even-agent-app.vercel.app",
   "app": "https://even-agent-app.vercel.app/app",
   "source": "https://github.com/investor567768/even-agent",

@@ -22,12 +22,12 @@ const REACTOR = "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3";
 // One row per token the agent handles. Caps must match the session key's per-token spend limits (grant-session.mjs).
 // To add a currency: add a row here (address, decimals, cap, dust), add it to grant-session.mjs, re-grant, test small.
 const TOKENS = {
-  USD: { addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sym: "USD₮", cap: 60n * 10n ** 6n, dust: 10000n },                 // 60 USD₮ per day; refunds below 0.01 are not worth a transfer
-  NGN: { addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sym: "cNGN", cap: 90000n * 10n ** 6n, dust: 10000000n },          // 90,000 cNGN per day; dust ₦10
-  BRL: { addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sym: "wBRL", cap: 400n * 10n ** 18n, dust: 5n * 10n ** 16n },   // 400 wBRL per day; dust R$0.05
-  COP: { addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sym: "wCOP", cap: 200000n * 10n ** 18n, dust: 200n * 10n ** 18n },   // 200,000 wCOP per day (about $57); dust COL$200
-  ARS: { addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sym: "wARS", cap: 100000n * 10n ** 18n, dust: 100n * 10n ** 18n },   // 100,000 wARS per day (about $57); dust AR$100
-  IDR: { addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sym: "IDRX", cap: 1000000n * 10n ** 2n, dust: 1000n * 10n ** 2n },   // 1,000,000 IDRX per day (about $54); IDRX has 2 decimals; dust Rp1,000
+  USD: { addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", dec: 6, sym: "USD₮", cap: 150n * 10n ** 6n, dust: 10000n },                // 150 USD₮ per day; refunds below 0.01 are not worth a transfer
+  NGN: { addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sym: "cNGN", cap: 250000n * 10n ** 6n, dust: 10000000n },         // 250,000 cNGN per day; dust ₦10
+  BRL: { addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sym: "wBRL", cap: 900n * 10n ** 18n, dust: 5n * 10n ** 16n },   // 900 wBRL per day; dust R$0.05
+  COP: { addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sym: "wCOP", cap: 550000n * 10n ** 18n, dust: 200n * 10n ** 18n },   // 550,000 wCOP per day (about $150); dust COL$200
+  ARS: { addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sym: "wARS", cap: 275000n * 10n ** 18n, dust: 100n * 10n ** 18n },   // 275,000 wARS per day (about $150); dust AR$100
+  IDR: { addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sym: "IDRX", cap: 2900000n * 10n ** 2n, dust: 1000n * 10n ** 2n },   // 2,900,000 IDRX per day (about $155); IDRX has 2 decimals; dust Rp1,000
 };
 const entries = Object.entries(TOKENS);
 const TOK = Object.fromEntries(entries.map(([k, v]) => [k, v.addr]));

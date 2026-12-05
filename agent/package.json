@@ -4,12 +4,16 @@
   "private": true,
   "description": "Even Agent: watches loan repayments and lender funding sent to its Celo wallet, converts on Textile FX and pays out under a limited Altana session key.",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node settle.mjs",
     "auto": "node settle.mjs --auto",
     "grant": "node grant-session.mjs",
-    "proof": "node make-proof.mjs"
+    "proof": "node make-proof.mjs",
+    "test": "node --test",
+    "demo:altana": "node altana-demo.mjs"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",

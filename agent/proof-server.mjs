@@ -140,7 +140,7 @@ async function current() {
 }
 export function startProofServer() {
   const port = process.env.PORT || 8080;
-  createServer(async (req, res) => {
+  return createServer(async (req, res) => {
     try {
       const h = { "access-control-allow-origin": "*", "cache-control": "public, max-age=30", "content-type": "application/json; charset=utf-8" };
       const path = (req.url || "/").split("?")[0];
