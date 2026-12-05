@@ -11,11 +11,16 @@
 import { writeFileSync, mkdirSync, existsSync, symlinkSync } from "node:fs";
 import { spawn } from "node:child_process";
 
-const need = ["ADMIN_PRIVATE_KEY", "SESSION_PRIVATE_KEY", "SESSION_JSON_B64"];
+// ADMIN_PRIVATE_KEY is only needed until TEXTILE_API_KEY is set; with the API key the owner key can leave the server.
+const need = ["SESSION_PRIVATE_KEY", "SESSION_JSON_B64"];
+if (!process.env.TEXTILE_API_KEY && !process.env.ADMIN_PRIVATE_KEY) need.push("TEXTILE_API_KEY (or ADMIN_PRIVATE_KEY)");
 const missing = need.filter((k) => !process.env[k]);
 if (missing.length) { console.error("Missing host settings:", missing.join(", ")); process.exit(1); }
 
-writeFileSync(".env", `ADMIN_PRIVATE_KEY=${process.env.ADMIN_PRIVATE_KEY.trim()}\nSESSION_PRIVATE_KEY=${process.env.SESSION_PRIVATE_KEY.trim()}\n`, { mode: 0o600 });
+const envLines = ["SESSION_PRIVATE_KEY=" + process.env.SESSION_PRIVATE_KEY.trim()];
+if (process.env.TEXTILE_API_KEY) envLines.push("TEXTILE_API_KEY=" + process.env.TEXTILE_API_KEY.trim());
+if (process.env.ADMIN_PRIVATE_KEY) envLines.push("ADMIN_PRIVATE_KEY=" + process.env.ADMIN_PRIVATE_KEY.trim());
+writeFileSync(".env", envLines.join("\n") + "\n", { mode: 0o600 });
 mkdirSync(".sessions", { recursive: true });
 writeFileSync(".sessions/celo-session.json", Buffer.from(process.env.SESSION_JSON_B64.trim(), "base64").toString("utf8"), { mode: 0o600 });
 

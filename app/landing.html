@@ -272,9 +272,19 @@ footer .mono{color:var(--green)}
 .agstat .kept a{color:inherit;text-decoration:none}
 .agstat .kept b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
 @media (max-width:560px){.agstat .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fxbar{position:relative;overflow:hidden;background:var(--soft);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap}
+.fxbar .fxin{display:inline-flex;gap:28px;padding:8px 0;animation:fxmove 40s linear infinite}
+.fxbar:hover .fxin{animation-play-state:paused}
+.fxbar .fxlab{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:7px;padding:0 12px 0 14px;background:var(--soft);font-weight:600;z-index:1;box-shadow:8px 0 12px -6px var(--soft)}
+.fxbar .fxlab i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:beat 2.4s ease-in-out infinite}
+.fxbar span b{color:var(--green);font-weight:600}
+.fxbar small{color:var(--muted)}
+@keyframes fxmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.fxbar .fxin{animation:none}.fxbar .fxlab i{animation:none}}
 </style>
 </head>
 <body>
+<div class="fxbar" id="fxbar" hidden aria-label="Live Textile FX rates on Celo mainnet"><div class="fxlab"><i></i>Live Textile FX</div><div class="fxin" id="fxin"></div></div>
 <div class="wrap">
   <nav>
     <a class="logo" href="/" aria-label="Even home"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 12.5h12.5a3.5 3.5 0 0 1 0 7H9" fill="none" stroke="#c9ee5a" stroke-width="2.6" stroke-linecap="round"/></svg></span>Even</a>
@@ -432,6 +442,14 @@ async function loadRates() {
     if (!r.ok || !j.rates) throw new Error("no rates");
     j.rates.forEach((x) => { if (CUR[x.code] && x.perUsd > 0) CUR[x.code].rate = x.perUsd; });
     live = true;
+    // Ticker at the top: real Textile FX quotes only, never example rates. Hidden if none load.
+    const items = j.rates.filter((x) => CUR[x.code] && x.perUsd > 0 && !x.stale).map((x) => `<span>1 USD₮ = <b>${esc(loc(x.perUsd, x.code))}</b> <small>${esc(x.symbol)}</small></span>`);
+    if (items.length) {
+      const when = j.at ? new Date(j.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      const row = items.join("") + (when ? `<span><small>Quoted ${esc(when)} · Celo mainnet</small></span>` : "");
+      $("fxin").innerHTML = '<span style="width:120px"></span>' + row + '<span style="width:120px"></span>' + row;
+      $("fxbar").hidden = false;
+    }
   } catch (e) { live = false; }
   paint();
 }

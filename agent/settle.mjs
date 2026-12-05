@@ -45,9 +45,15 @@ const erc20 = [
 ];
 const TRANSFER = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 
-const env = Object.fromEntries(readFileSync(".env", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => l.trim().split("=")));
-const account = privateKeyToAccount(env.ADMIN_PRIVATE_KEY);
-const AGENT = account.address;
+const env = Object.fromEntries(readFileSync(".env", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => { const t = l.trim(), i = t.indexOf("="); return [t.slice(0, i), t.slice(i + 1)]; }));
+// Even Agent's Altana wallet. Every payment is sent by the session key; nothing here needs the owner key.
+const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
+// Textile FX: with a partner API key, firm quotes need no signature from the wallet owner (Textile docs, Authentication),
+// so the owner key does not have to be on the server. Without the key, fall back to signing Textile's proof of control.
+const TEXTILE_KEY = env.TEXTILE_API_KEY || "";
+const account = !TEXTILE_KEY && env.ADMIN_PRIVATE_KEY ? privateKeyToAccount(env.ADMIN_PRIVATE_KEY) : null;
+if (!TEXTILE_KEY && !account) throw new Error("STOP: set TEXTILE_API_KEY (or ADMIN_PRIVATE_KEY) in .env");
+if (account && account.address.toLowerCase() !== AGENT.toLowerCase()) throw new Error("STOP: ADMIN_PRIVATE_KEY is not the Even Agent wallet owner");
 const pub = createPublicClient({ chain: celo, transport: http("https://forno.celo.org") });
 const sfx = toDataSuffix(["even", TAG]);
 if (typeof sfx !== "string" || !sfx.toLowerCase().endsWith(ERC_8021_MARKER.slice(2).toLowerCase())) throw new Error("STOP: unexpected tag suffix");
@@ -113,14 +119,20 @@ async function preview(sell, buy, amount) {
   const j = await r.json(); return BigInt((j.data ?? j).buyAmount);
 }
 async function quote(sell, buy, amount) {
+  const base = { chainId: CHAIN, sellToken: TOK[sell], buyToken: TOK[buy], sellAmount: amount.toString(), taker: AGENT };
+  let body, headers = { "Content-Type": "application/json" };
+  if (TEXTILE_KEY) { headers.Authorization = "Bearer " + TEXTILE_KEY; body = base; }
+  else {
   const issuedAt = Date.now(), nonce = "0x" + randomBytes(32).toString("hex");
   const signature = await account.signTypedData({
     domain: { name: "Textile Taker Control", version: "1", chainId: CHAIN },
     types: { TakerControl: [{ name: "taker", type: "address" }, { name: "chainId", type: "uint256" }, { name: "nonce", type: "bytes32" }, { name: "issuedAt", type: "uint256" }] },
     primaryType: "TakerControl", message: { taker: AGENT, chainId: BigInt(CHAIN), nonce, issuedAt: BigInt(issuedAt) },
   });
-  const res = await fetch(API + "/rfq/request", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chainId: CHAIN, sellToken: TOK[sell], buyToken: TOK[buy], sellAmount: amount.toString(), taker: AGENT, takerProof: { nonce, issuedAt, signature } }),
+  body = { ...base, takerProof: { nonce, issuedAt, signature } };
+  }
+  const res = await fetch(API + "/rfq/request", { method: "POST", headers,
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(75000) });
   const text = await res.text();
   if (!res.ok) throw new Error("Textile quote HTTP " + res.status + ": " + text.slice(0, 500));
