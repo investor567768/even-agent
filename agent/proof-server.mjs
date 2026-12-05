@@ -44,7 +44,7 @@ async function saveCache() {
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ask(url, hash) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(8000),
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }) });
   const j = await r.json();
   if (j.error || !("result" in j)) throw new Error("rpc refused");
@@ -53,7 +53,7 @@ async function ask(url, hash) {
 async function receipt(hash) {
   if (receipts.has(hash)) return receipts.get(hash);
   let rc, answered = false;
-  for (let i = 0; i < 4 && !answered; i++) {
+  for (let i = 0; i < 2 && !answered; i++) {
     try { rc = await ask(RPCS[i % RPCS.length], hash); answered = true; } catch { await wait(400 * (i + 1)); }
   }
   if (!answered) throw new Error("no answer");
@@ -114,18 +114,22 @@ async function build() {
     for (const file of all ? mine : mine.slice(-1)) {
       let j; try { j = JSON.parse(await readFile(join(EVIDENCE, file), "utf8")); } catch { continue; }
       const hash = findHash(j); if (!hash || seen.has(hash.toLowerCase())) continue;
-      let rc; try { rc = await receipt(hash); } catch { continue; }
-      if (!rc || !rc.ok) continue;
+      // The agent writes a record only after it sent the transaction, with the relay's status.
+      // The Celo check can only remove a transaction Celo says failed; a slow or refused check never hides a row.
+      const st = String(j.status || "").toLowerCase();
+      if (st && !["success", "granted", "confirmed"].includes(st)) continue;
+      let rc = null; try { rc = await receipt(hash); } catch {}
+      if (rc && !rc.ok) continue;
       seen.add(hash.toLowerCase());
       const isTeam = !AGENT_OWN.has(prefix) && TEAM_WALLETS.some((w) => JSON.stringify(j).toLowerCase().includes(w));
       const text = (typeof label === "function" ? label(j) : label) + (isTeam ? " (team wallet)" : AGENT_OWN.has(prefix) ? " (agent's own test)" : "");
       const at = fileTime(file);
       recs.push({ prefix, j, hash, team: isTeam, at });
-      (isTeam ? team : proof).push({ label: text, hash, block: rc.block, at, codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, team: isTeam });
+      (isTeam ? team : proof).push({ label: text, hash, block: rc ? rc.block : null, at, codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, team: isTeam });
     }
   }
   await saveCache();
-  const byBlock = (a, b) => b.block - a.block;
+  const byBlock = (a, b) => (b.at || 0) - (a.at || 0) || (b.block || 0) - (a.block || 0);
   return { proof: proof.sort(byBlock), team: team.sort(byBlock), status: summarise(recs), updated: new Date().toISOString() };
 }
 let cache = null, at = 0, running = null;

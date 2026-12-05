@@ -41,5 +41,6 @@ process.on("uncaughtException", (e) => console.log("Proof page error (ignored):"
 process.on("unhandledRejection", (e) => console.log("Proof page error (ignored):", e && e.message));
 try { const m = await import("./proof-server.mjs"); m.startProofServer(); } catch (e) { console.log("Proof page not started:", e.message); }
 const child = spawn(process.execPath, ["settle.mjs", "--auto"], { stdio: "inherit" });
-child.on("exit", (code) => process.exit(code ?? 1));
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => child.kill(sig));
+let stopping = false;   // a normal stop (Railway swapping in a new version) exits cleanly, so it is not reported as a crash
+child.on("exit", (code) => process.exit(stopping ? 0 : (code ?? 1)));
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { stopping = true; child.kill(sig); });
