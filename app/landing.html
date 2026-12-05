@@ -190,7 +190,7 @@ h1{font-size:38px;line-height:1.06;letter-spacing:-.035em;background:linear-grad
 section{padding:26px 0}
 h2{font-size:27px;letter-spacing:-.025em;margin-bottom:12px;max-width:20em}
 .loss{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--down);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-.loss b{font-size:22px;font-weight:800;margin-top:6px}
+.loss b{font-size:17px;font-weight:800;margin-top:6px;line-height:1.35}
 .steps{display:grid;grid-template-columns:1fr;gap:12px}
 .steps li,.steps li:first-child{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
 .steps .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--onp);font-weight:700;font-size:14px;margin-bottom:14px;padding:0}
@@ -328,10 +328,10 @@ footer .mono{color:var(--green)}
 
 <section id="problem"><i class="rule"></i><div class="wrap">
   <h2 class="rv">The problem: the repayment value isn’t agreed upfront.</h2>
-  <p class="muted rv" style="--d:.06s;max-width:34em;margin-bottom:20px">A loan is usually agreed as an amount, not as a value. If the exchange rate moves before it is repaid, one side ends up with less, and nobody agreed upfront which side that would be.</p>
+  <p class="muted rv" style="--d:.06s;max-width:34em;margin-bottom:20px">A loan is usually agreed as an amount, not as a value. When exchange rates change before repayment, one person can end up receiving less value or paying more than they expected.</p>
   <div class="two">
-    <p class="loss rv"><span>$100 lent at ₦1,500. Later the naira strengthens to ₦1,400.</span><b>Lender loses ₦10,000</b></p>
-    <p class="loss rv" style="--d:.1s"><span>Same loan. Later the naira weakens to ₦1,600.</span><b>Borrower loses ₦10,000</b></p>
+    <p class="loss rv"><span>$100 lent at ₦1,500 per USD₮, so the borrower receives ₦150,000. Later the naira strengthens to ₦1,400.</span><b>The lender gets back ₦10,000 less in naira value</b></p>
+    <p class="loss rv" style="--d:.1s"><span>Same loan. Later the naira weakens to ₦1,600.</span><b>The borrower pays ₦10,000 more in naira than they received</b></p>
   </div>
 </div></section>
 
