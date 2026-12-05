@@ -4,7 +4,7 @@ Every criterion below is quoted word for word from the organisers' rubric ([JUDG
 
 **Start here (1 minute, no wallet needed)**
 
-1. Watch the demo: (link added soon)
+1. Watch the demo: https://youtu.be/rXwdH9nSgc4 (Altana session-key demo: https://youtu.be/Bb8RXQX4f8k)
 2. Open the live proof: https://even-agent-app.vercel.app/#proof. The status card and every row come from the agent itself; tap any row to open it on Celoscan.
 3. The raw feed, if a browser can't render the page: https://even-agent-production.up.railway.app/proof
 4. The agent card: https://even-agent-app.vercel.app/.well-known/agent-card.json
@@ -65,7 +65,7 @@ Even Agent settles loans between friends and family at the value they agreed bef
 
 - **Topaz** lent 9 USD₮ to **Chukz**, fixed at ₦13,030. The agent paid Chukz in naira, and when Chukz repaid, it paid Topaz back the ₦13,030 in value (13,029.91 cNGN), while the rate moved from about ₦1,448 to ₦1,451.
 - What it saves: the argument over what is owed, and the time of a bank transfer and manual conversion. On a loan held for weeks, the same rule decides in advance who absorbs a move like the ₦10,000 in our example.
-- Their public comments: Topaz (link added soon) · Chukz (link added soon)
+- Their public comments: Topaz ([@Topaz4kt](https://x.com/Topaz4kt/status/2129212702039941526)) · Chukz ([@Goodluck9607](https://x.com/Goodluck9607/status/2129214598964244885))
 
 ---
 
@@ -88,7 +88,7 @@ Even Agent settles loans between friends and family at the value they agreed bef
 | "enforced onchain" | A call outside a key's allowlist was refused by the wallet (demo step 3 below). |
 | "revocable in one transaction" | Revoked in one transaction, then refused (demo steps 4 and 5). |
 
-**The demo, on mainnet** ([`altana-demo.mjs`](agent/altana-demo.mjs), video (link added soon), output [`docs/evidence/altana-demo.json`](docs/evidence/altana-demo.json)):
+**The demo, on mainnet** ([`altana-demo.mjs`](agent/altana-demo.mjs), video https://youtu.be/Bb8RXQX4f8k, a separate demo key on the same wallet, output [`docs/evidence/altana-demo.json`](docs/evidence/altana-demo.json)):
 
 | Step | Result |
 |---|---|

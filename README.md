@@ -6,9 +6,9 @@ Even Agent is an autonomous agent on Celo mainnet that settles loans between peo
 
 | | |
 |---|---|
-| Live app | https://even-agent-app.vercel.app/app |
-| Demo video (2 min 45 s) | (link added soon) |
-| Altana session-key demo (1 min: grant, refusal, revoke, refusal) | (link added soon) |
+| Live app | https://even-agent-app.vercel.app/ |
+| Demo video (3 min) | https://youtu.be/rXwdH9nSgc4 |
+| Altana session-key demo (1 min: grant, refusal, revoke, refusal) | https://youtu.be/Bb8RXQX4f8k |
 | Live proof: the agent's status and every transaction it handled | https://even-agent-app.vercel.app/#proof (raw JSON: https://even-agent-production.up.railway.app/proof) |
 | Agent card (machine-readable) | https://even-agent-app.vercel.app/.well-known/agent-card.json |
 | Agent wallet (Altana, EIP-7702) | [`0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783`](https://celoscan.io/address/0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783) |
@@ -62,8 +62,8 @@ Each side signs those terms with their own wallet, and nobody can change them af
 
 | Named user | Wallet | Public comment |
 |---|---|---|
-| Topaz (lender) | [`0x115047eaFD65345D6728F2EA199564Da6C42e4Db`](https://celoscan.io/address/0x115047eaFD65345D6728F2EA199564Da6C42e4Db) | (link added soon) |
-| Chukz (borrower) | [`0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263`](https://celoscan.io/address/0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263) | (link added soon) |
+| Topaz (lender) | [`0x115047eaFD65345D6728F2EA199564Da6C42e4Db`](https://celoscan.io/address/0x115047eaFD65345D6728F2EA199564Da6C42e4Db) | [@Topaz4kt on X](https://x.com/Topaz4kt/status/2129212702039941526) |
+| Chukz (borrower) | [`0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263`](https://celoscan.io/address/0x5d50B3DdA86555f997229B5ddE71b9F99F1aD263) | [@Goodluck9607 on X](https://x.com/Goodluck9607/status/2129214598964244885) |
 
 **The job done, and what it saved:** Topaz lent dollars to a friend who lives in naira. They fixed the debt in naira, so Topaz got back the ₦13,030 in value he lent, and Chukz knew exactly what he owed. The rate moved from about ₦1,448 to ₦1,451 per dollar between lending and repayment; this loan was repaid the same day, so the move was small. What it saves is the argument: nobody had to agree the value afterwards, and on a loan held for weeks the same rule decides who absorbs a ₦10,000 swing. No bank transfer, no fee from Even, settled in minutes.
 
@@ -114,7 +114,7 @@ The agent's own code also stops above the same caps ([`settle.mjs` line 24](agen
 
 ### Proof that the limits hold: grant, refusal, revoke, refusal
 
-[`altana-demo.mjs`](agent/altana-demo.mjs) grants a second, tiny session key on the same wallet and tests it on mainnet. Video: (link added soon). Saved output: [`docs/evidence/altana-demo.json`](docs/evidence/altana-demo.json).
+[`altana-demo.mjs`](agent/altana-demo.mjs) grants a second, tiny session key on the same wallet and tests it on mainnet. Video: https://youtu.be/Bb8RXQX4f8k. This demo key is separate from the live agent's key, so revoking it shows the stop without halting the agent people are using; the live key is revoked the same way. Saved output: [`docs/evidence/altana-demo.json`](docs/evidence/altana-demo.json).
 
 | Step | Expected | Result |
 |---|---|---|
