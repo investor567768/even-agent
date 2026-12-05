@@ -3,8 +3,8 @@
 // Team wallets (our own testing) are listed apart, under "team". Everything else counts as an outside user.
 // "status" sums those records for the agent status card: loans, conversions, volume, today's cap use, and value kept on repaid loans.
 import { createServer } from "node:http";
-import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
+import { join, dirname } from "node:path";
 
 const EVIDENCE = process.env.EVIDENCE_DIR || ".evidence";
 const RPC = process.env.PROOF_RPC || "https://forno.celo.org";
@@ -28,15 +28,38 @@ function findHash(j) {
   for (const v of Object.values(j)) if (v && typeof v === "object") { const h = findHash(v); if (h) return h; }
   return null;
 }
+// Checked receipts are kept in memory and saved on the volume, so a restart never empties the list.
+// Each check retries, and falls back to a second public Celo server if the first refuses.
+const RPCS = [RPC, process.env.PROOF_RPC_2 || "https://celo.drpc.org"];
+const CACHE_FILE = process.env.RECEIPT_CACHE || ".state/proof-receipts.json";
 const receipts = new Map();   // hash -> { ok, block }   (only settled answers are kept)
+let loaded = false, dirty = false;
+async function loadCache() {
+  if (loaded) return; loaded = true;
+  try { for (const [h, v] of Object.entries(JSON.parse(await readFile(CACHE_FILE, "utf8")))) receipts.set(h, v); } catch {}
+}
+async function saveCache() {
+  if (!dirty) return; dirty = false;
+  try { await mkdir(dirname(CACHE_FILE), { recursive: true }); await writeFile(CACHE_FILE, JSON.stringify(Object.fromEntries(receipts))); } catch {}
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ask(url, hash) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }) });
+  const j = await r.json();
+  if (j.error || !("result" in j)) throw new Error("rpc refused");
+  return j.result;   // null means the transaction is not found (yet)
+}
 async function receipt(hash) {
   if (receipts.has(hash)) return receipts.get(hash);
-  const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }) });
-  const rc = (await r.json()).result;
+  let rc, answered = false;
+  for (let i = 0; i < 4 && !answered; i++) {
+    try { rc = await ask(RPCS[i % RPCS.length], hash); answered = true; } catch { await wait(400 * (i + 1)); }
+  }
+  if (!answered) throw new Error("no answer");
   if (!rc) return null;   // not found yet: try again next time
   const v = { ok: rc.status === "0x1", block: parseInt(rc.blockNumber, 16) };
-  receipts.set(hash, v); return v;
+  receipts.set(hash, v); dirty = true; return v;
 }
 const fileTime = (f) => { const m = /(\d{13})/.exec(f); return m ? Number(m[1]) : null; };
 const amt = (s) => { const m = /(-?[\d,]*\.?\d+)\s*(\S+)?/.exec(String(s || "")); return m ? { n: parseFloat(m[1].replace(/,/g, "")), sym: m[2] || "" } : null; };
@@ -83,6 +106,7 @@ function summarise(recs) {
     capUsedUSD: r2(used), capUSD: CAP_USD, kept };
 }
 async function build() {
+  await loadCache();
   const files = (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).sort();
   const proof = [], team = [], recs = [], seen = new Set();
   for (const [prefix, label, all] of kinds) {
@@ -100,6 +124,7 @@ async function build() {
       (isTeam ? team : proof).push({ label: text, hash, block: rc.block, at, codes: j.tag && Array.isArray(j.tag.codes) ? j.tag.codes : null, team: isTeam });
     }
   }
+  await saveCache();
   const byBlock = (a, b) => b.block - a.block;
   return { proof: proof.sort(byBlock), team: team.sort(byBlock), status: summarise(recs), updated: new Date().toISOString() };
 }
