@@ -579,9 +579,9 @@ const USDT = { sym: "USD₮", addr: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e"
 const LOCALS = {
   NGN: { sym: "cNGN", addr: "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f", dec: 6, sign: "₦", name: "naira", word: "Naira", dp: 0, proven: true },
   IDR: { sym: "IDRX", addr: "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22", dec: 2, sign: "Rp", name: "rupiah", word: "Indonesian rupiah", dp: 0, proven: true },
-  ARS: { sym: "wARS", addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sign: "AR$", name: "peso", word: "Argentine peso", dp: 0, proven: true },
+  ARS: { sym: "wARS", addr: "0x0DC4F92879B7670e5f4e4e6e3c801D229129D90D", dec: 18, sign: "ARS ", name: "peso", word: "Argentine peso", dp: 0, proven: true },
   BRL: { sym: "wBRL", addr: "0xD76f5Faf6888e24D9F04Bf92a0c8B921FE4390e0", dec: 18, sign: "R$", name: "real", word: "Brazilian real", dp: 2, proven: true },
-  COP: { sym: "wCOP", addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sign: "COL$", name: "peso", word: "Colombian peso", dp: 0, proven: true },
+  COP: { sym: "wCOP", addr: "0x8a1D45e102e886510e891d2Ec656a708991e2D76", dec: 18, sign: "COP ", name: "peso", word: "Colombian peso", dp: 0, proven: true },
 };
 const TOK = { USD: USDT, ...LOCALS };
 const MOVE = 0.10;
@@ -735,7 +735,7 @@ async function proofData() {
   return { proof: out, team: tout.slice(0, 3), status: (live && live.status) || null };
 }
 // ---- agent status card (shared by the landing page and the app) ----
-const SYMS = { NGN: "₦", BRL: "R$", COP: "COL$", ARS: "AR$", IDR: "Rp", USD: "$" };
+const SYMS = { NGN: "₦", BRL: "R$", COP: "COP ", ARS: "ARS ", IDR: "Rp", USD: "$" };
 const nf = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 function ago(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
@@ -1417,7 +1417,7 @@ function vConvert() {
       <button class="opt ${c.sell !== "USD" ? "on" : ""}" onclick="setCvSide(false)"><span class="t">${esc(lc.sym)} to USD₮</span><span class="s">${esc(cap(lc.name))} to dollars</span></button>
       <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCvSide(true)"><span class="t">USD₮ to ${esc(lc.sym)}</span><span class="s">Dollars to ${esc(lc.name)}</span></button>
     </div>
-    <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
+    <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}${c.sell !== "USD" && rateFor(c.local) ? " (about " + money(bal / rateFor(c.local), "USD", 2) + ")" : ""}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst();cvGate()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
     <p class="tiny muted" style="margin:8px 2px 0">${rateFor(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : "Loading the live rate…"}</p>
