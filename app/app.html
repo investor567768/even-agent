@@ -1123,6 +1123,7 @@ async function syncSlip() {
 }
 setInterval(() => { if (S.view === "slip") syncSlip(); }, 20000);
 setInterval(refreshBal, 20000);
+setInterval(() => { if (S.pend) refreshBal(); }, 6000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshBal(); if (S.view === "slip") syncSlip(); } });
 const celo = (h) => `<a class="hash" href="https://celoscan.io/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 10)}…${h.slice(-6)} ↗</a>`;
 function timeline(a) {
@@ -1196,6 +1197,15 @@ function goCur(c) {
   setTimeout(() => { S.hl = null; const e = document.querySelector(".row.hl"); if (e) e.classList.remove("hl"); }, 3500);
 }
 
+// banner while a conversion is on its way: clear steps, no panic
+function pendBanner() {
+  const p = S.pend; if (!p) return "";
+  const b = S.bal, secs = Math.floor((Date.now() - p.at) / 1000);
+  if (b && b[p.buy] > p.start + 0.0000001) { S.pend = null; S.pendDone = true; return `<div class="card" style="border-color:var(--green)"><b>Done.</b> <span class="small muted">Your ${esc(sym(p.buy))} has arrived in this wallet.</span></div>`; }
+  if (secs > 600) return `<div class="card"><b>This is taking longer than usual.</b><p class="small muted" style="margin:6px 0 0">Your money is safe: it is with Even Agent on Celo and is not lost. Check again in a few minutes, or message @kingChrys494 on X and we will sort it out.</p></div>`;
+  const m = Math.floor(secs / 60), r = String(secs % 60).padStart(2, "0");
+  return `<div class="card" style="border-color:var(--green)"><b>Converting… ${m}:${r}</b><p class="small muted" style="margin:6px 0 0">Even Agent checks for new transfers every 15 seconds, then gets a firm quote on Textile FX and sends your ${esc(sym(p.buy))}. This usually takes 1 to 3 minutes. Your money is safe and nothing more is needed from you. Keep this page open.</p></div>`;
+}
 function vWallet() {
   const b = S.bal;
   const totalUsd = b ? Object.keys(TOK).reduce((s, k) => s + (k === "USD" ? b.USD : (rateFor(k) ? b[k] / rateFor(k) : 0)), 0) : null;
@@ -1204,7 +1214,7 @@ function vWallet() {
   return `<main class="narrow">${topbar("Wallet")}
     ${!S.wallet ? `<div class="card empty" style="margin-top:8px"><div class="ic">${I.wallet}</div><h2>Connect your Celo wallet</h2><p class="muted small" style="margin:6px 0 16px">Even never holds your money. Your wallet stays yours.</p><button class="btn" onclick="connect()">Connect wallet</button></div>`
     : S.chain !== CELO_ID ? `<div class="card empty"><h2>Wrong network</h2><p class="muted small" style="margin:6px 0 16px">Even runs on Celo.</p><button class="btn" onclick="toCelo()">Switch to Celo</button></div>`
-    : `<div class="card hero"><div class="small muted">Available balance</div>
+    : `${pendBanner()}<div class="card hero"><div class="small muted">Available balance</div>
         <div class="big">${b ? money(totalUsd, "USD") : "…"}</div>
         <div class="small muted">${b ? "All stablecoins, at live Textile rates" : ""}</div></div>
       <div class="card">${rows || '<p class="muted">Loading…</p>'}<button class="btn ghost" style="margin-top:12px" onclick="openConvert()">${I.swap} Convert ${LIVE.map((k) => esc(TOK[k].sym)).join(", ")} and USD₮</button></div>
@@ -1445,7 +1455,9 @@ async function sendConvert() {
   try {
     e("Confirm in your wallet…");
     await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK[c.sell].addr, data }] });
-    tab("wallet"); toast("Sent to Even Agent. Your " + sym(buy) + " arrives when it runs.");
+    S.pend = { buy, start: (S.bal && S.bal[buy]) || 0, at: Date.now() }; S.pendDone = false;
+    tab("wallet"); toast("Sent. Even Agent is converting it now.");
+    const tick = setInterval(() => { if (!S.pend) return clearInterval(tick); if (S.view === "wallet") render(); }, 1000);
   } catch (x) { e(x?.message || "Cancelled"); }
 }
 async function loadTag() { try { const r = await fetch("/tag.json", { cache: "no-store" }); const j = await r.json(); if (/^0x[0-9a-f]+$/i.test(j.suffix)) S.tag = j; } catch {} render(); }

@@ -123,7 +123,7 @@ Topaz and Chukz, as above. The session key is what let them trust an agent with 
 - Unaudited beta; small amounts only.
 - The borrower's confirmation is stored in the app, not on Celo; the terms are signed on Celo when each person sends money.
 - Altana permissions cannot pin a recipient; the recipient is read from the user's own transaction.
-- The server also holds the wallet owner key, used there only for Textile FX's off-chain taker proof. Every onchain payment is sent by the session key.
+- The server holds no owner key, only the limited session key. Textile FX quotes use a Textile API key, which cannot sign or send a payment. Every onchain payment is sent by the session key.
 - Gas: users pay their own gas; the agent's relay fees are paid in CELO from the agent wallet. No sponsored gas.
 
 Full list: [README, Honest limits](README.md#honest-limits).

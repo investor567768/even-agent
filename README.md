@@ -72,6 +72,14 @@ Today people agree an amount, not a value, so nobody decides up front who absorb
 
 Even does not remove exchange-rate risk. It makes the risk explicit and puts it where both people agreed.
 
+## Who it is for
+
+Even is for two people who already trust each other and think in different currencies: a friend, a relative, a colleague.
+
+- **People who hold dollars but live in naira, reais, pesos or rupiah.** They earn or save in USD₮, but their bills are in local money, so a rate move changes what a loan is really worth to them.
+- **Friends and family who lend each other money.** Our named users are an example: Topaz lent dollars and Chukz, who lives in naira, borrowed them.
+- **Not for strangers.** Even holds no collateral and cannot make anyone repay, so it suits loans between people who already trust each other.
+
 ## What Even Agent does
 
 1. **Agree.** In the app, one person creates a loan slip: amount, currency, what the debt is fixed in, borrower, due date. The other opens the link, reviews the terms and confirms.
@@ -136,12 +144,12 @@ These wallets are ours. Their transactions are test and demo activity, not indep
 
 | Currency | What the test proved | Transactions |
 |---|---|---|
-| Nigerian naira (cNGN) | Conversion to USD₮, run by the agent | [`0xd93e…1953`](https://celoscan.io/tx/0xd93e2631a46f2b7463127e6b93ee8cf556a4605cff12e2812fd738651df41953), [`0x6c92…368a`](https://celoscan.io/tx/0x6c926a986524654bade9ab1851951df396e1adc83f1510307bfee80f088e368a) |
+| Nigerian naira (cNGN) | A loan sent in as USD₮ and paid out in cNGN, and cNGN converted back to USD₮ three times | [`0xeaaf…dd26`](https://celoscan.io/tx/0xeaaf071efb0b31e6daf0907eda987c9180d00f882a1348a85e521deb0df6dd26), [`0xd93e…1953`](https://celoscan.io/tx/0xd93e2631a46f2b7463127e6b93ee8cf556a4605cff12e2812fd738651df41953), [`0x6c92…368a`](https://celoscan.io/tx/0x6c926a986524654bade9ab1851951df396e1adc83f1510307bfee80f088e368a), [`0xd79d…bc6a`](https://celoscan.io/tx/0xd79dcd538704d338eb5c30e6f201e257644ff7c9fefcc846f4e374b3f29dbc6a), [`0x1e8f…a8fa`](https://celoscan.io/tx/0x1e8f4f72ea5a6135845bc6e553321d91b41cb726ec436dfa19f89048e73ca8fa) |
 | Brazilian real (wBRL) | A loan sent in as USD₮ and converted to wBRL, then converted back to USD₮ twice | [`0x0b61…55f8`](https://celoscan.io/tx/0x0b61d895f0e67a770fdfc2ea6e32bdff76f34c5e3df4ee20f019387fccee55f8), [`0x2a7b…d40a`](https://celoscan.io/tx/0x2a7bb6c824583d02e871eab745350acedcbdf5cf856f6f610e37a7be1fd1d40a), [`0x8435…3cb0`](https://celoscan.io/tx/0x8435b4508cc17291ac8580e02d92a503c7196bfed3775f1705389437fdd23cb0) |
 | Colombian peso (wCOP) | Conversion both directions | [`0x5d3f…a2c0`](https://celoscan.io/tx/0x5d3f80b5bb40df1fe65536950b2d606303701bf8b98cb3c242239515e3d1a2c0), [`0x824e…5247`](https://celoscan.io/tx/0x824eacfd4f62508a8d0c331bc3933a08e396320b16a27aeef81f86cff6595247) |
-| Argentine peso (wARS) | Conversion both directions | [`0xe831…7784`](https://celoscan.io/tx/0xe831ca8f995eb6b9c707a83b8e4e34a791f685e31dc1da29eb75596849b67784), [`0x7192…168c`](https://celoscan.io/tx/0x719280e6c043fbda24b48eff6648cc85e91b2d29b0f2dae99b26398379c3168c) |
-| Indonesian rupiah (IDRX) | Conversion both directions | [`0xe3b1…4109`](https://celoscan.io/tx/0xe3b13ae78fe49b6fb55887d1afd4199c7278dea9066cc52c885c264d952e4109), [`0xcab4…1217`](https://celoscan.io/tx/0xcab4dc0e1dce936bb96d099b56b40df5c0a91bdd43f817a1f0eeb73b77451217), [`0xe3b1…4109`](https://celoscan.io/tx/0xe3b13ae78fe49b6fb55887d1afd4199c7278dea9066cc52c885c264d952e4109) |
-| Loans between team wallets | Two repayments sent in, and two payouts to the lender of the agreed value | [`0x1071…bc04`](https://celoscan.io/tx/0x1071574d4d5a770cb564f10b606d0c17dfe483dff5f1ac3997a4db8e56f5bc04), [`0xa107…ffa5`](https://celoscan.io/tx/0xa1078b801040f3b0599e6172e2286831e61d3c5acf721c6781307a868f7fffa5), [`0x6702…84f0`](https://celoscan.io/tx/0x6702724924c2a94b6655df7c3edc9af962ee325fa5a26f899a47aee2119084f0), [`0x3e2d…fb46`](https://celoscan.io/tx/0x3e2d48d740fd0e193e618181050093072516e42f1b5729d9458144d7e47efb46) |
+| Argentine peso (wARS) | Conversion both directions, twice | [`0xe831…7784`](https://celoscan.io/tx/0xe831ca8f995eb6b9c707a83b8e4e34a791f685e31dc1da29eb75596849b67784), [`0x998d…b080`](https://celoscan.io/tx/0x998de835173422de36e117d5c58baa75d50789d74cebc0794de58671661db080), [`0x7192…168c`](https://celoscan.io/tx/0x719280e6c043fbda24b48eff6648cc85e91b2d29b0f2dae99b26398379c3168c), [`0xe5ea…9a1e`](https://celoscan.io/tx/0xe5ea65eb0efdfe21624a87316f643e8cc71f465ea387a2595626b404aa989a1e) |
+| Indonesian rupiah (IDRX) | Conversion both directions, twice | [`0xe3b1…4109`](https://celoscan.io/tx/0xe3b13ae78fe49b6fb55887d1afd4199c7278dea9066cc52c885c264d952e4109), [`0x6126…ecaf`](https://celoscan.io/tx/0x6126e09323d176873cd9b18122c861f416cfedea84898e21fb6485c6ede2ecaf), [`0xcab4…1217`](https://celoscan.io/tx/0xcab4dc0e1dce936bb96d099b56b40df5c0a91bdd43f817a1f0eeb73b77451217), [`0x5877…d639`](https://celoscan.io/tx/0x5877969073b1e8d560b31918900ba048446989b66e871a2f96c3e4df2c25d639) |
+| Loans between team wallets | Three repayments sent in, and three payouts to the lender of the agreed value | [`0x1071…bc04`](https://celoscan.io/tx/0x1071574d4d5a770cb564f10b606d0c17dfe483dff5f1ac3997a4db8e56f5bc04), [`0xa107…ffa5`](https://celoscan.io/tx/0xa1078b801040f3b0599e6172e2286831e61d3c5acf721c6781307a868f7fffa5), [`0xd9f3…79a1`](https://celoscan.io/tx/0xd9f3a5ef4227f6e7726fce81c066e3f878cbc165d134c03635ccfeaf89d379a1), [`0x6702…84f0`](https://celoscan.io/tx/0x6702724924c2a94b6655df7c3edc9af962ee325fa5a26f899a47aee2119084f0), [`0x3e2d…fb46`](https://celoscan.io/tx/0x3e2d48d740fd0e193e618181050093072516e42f1b5729d9458144d7e47efb46), [`0x1f6d…6192`](https://celoscan.io/tx/0x1f6d1f51b0000c5abdb09f23c10061b359e9136fc59498be235aed4c45ad6192) |
 
 The agent's own setup transactions (granting its session key, and its first tagged test payments) stay on the live list, each labelled as the agent's own test.
 
@@ -236,9 +244,8 @@ The app needs no build: `node app/server.mjs`, then open http://localhost:3000.
 - Even fixes the **value**, not trust. It holds no collateral and cannot make anyone repay. Lend to people you already trust.
 - The borrower's confirmation before money moves is stored in the app (browser and share link), not on Celo. The terms are signed on Celo when each person sends money.
 - Altana session permissions cannot pin a recipient address. The recipient is read from the user's own transaction; the onchain caps, allowlist and expiry limit the damage if the agent were misused.
-- **The server also holds the wallet owner key.** On the server it is used only to sign Textile FX's off-chain taker proof (a quote request); granting and revoking the session is done from the owner's own computer, and every onchain payment is sent by the session key. Moving the taker proof to the session key is the next step.
+- **The server holds no owner key.** It holds only the limited session key (per-token caps, an allowlist, an expiry, revocable in one transaction). Textile FX quotes are authorised with a Textile API key instead of an owner signature; an API key cannot sign or send a payment. Granting and revoking the session is done from the owner's own computer, and every onchain payment is sent by the session key.
 - The agent holds money for about a minute between receiving and paying it out.
-- Independent use so far: two people, one complete loan and two conversions. Most volume is still ours, and it is labelled as such.
 
 ## Tracks
 
