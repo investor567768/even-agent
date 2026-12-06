@@ -176,6 +176,10 @@ td:last-child{text-align:right;font-weight:800}
 .dock .plus{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));color:var(--onp);margin-top:-30px;box-shadow:0 10px 26px rgba(47,224,138,.4);display:grid;place-items:center;padding:0;min-width:0}
 .dock .plus svg{width:28px;height:28px}
 
+.capov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+.capbox{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.capbox h3{margin:0 0 8px;font-size:19px}
+.capbox p{margin:0 0 16px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
 .empty{text-align:center;padding:28px 18px}
 .empty .ic{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:var(--card2);color:var(--green)}
@@ -562,7 +566,7 @@ main.ag2 .row{padding:15px 0;font-size:15px}
 // ---------------- constants ----------------
 const CELO_ID = "0xa4ec";
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
-const MAX_USD = 50; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
+const MAX_USD = 150; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
 const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor(code) || (code === "NGN" ? 1000 : 1)));   // no rate: treat as large (safe side)
 // currencies Even Agent will settle (agent + session key must allow the token). All five currencies (NGN, BRL, COP, ARS, IDR) are proven on mainnet.
 const LIVE = ["NGN", "BRL", "COP", "ARS", "IDR"];
@@ -637,6 +641,19 @@ function norm(a) { return { local: "NGN", ...a, local: a.local || "NGN", rcv: a.
 function load() { try { return JSON.parse(localStorage.getItem("even.v2") || "[]").map(norm); } catch { return []; } }
 function store(list) { try { localStorage.setItem("even.v2", JSON.stringify(list)); return true; } catch { return false; } }
 function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
+// Daily cap: ask the agent how much it has left today before any send. Blocks only when it is known to be over.
+async function capOK(usd) {
+  let st = null;
+  try { const r = await fetch(PROOF_LIVE + "/proof", { cache: "no-store" }); if (r.ok) st = (await r.json()).status || null; } catch {}
+  if (st) S.status = st;
+  if (!st || !(st.capUSD > 0)) return true;
+  const left = Math.max(0, st.capUSD - (st.capUsedUSD || 0));
+  if (usd <= left) return true;
+  S.popup = left < 1.02
+    ? { t: "Even Agent has reached its daily limit", m: "It has already moved its $" + nf(st.capUSD) + " limit for today, so it can't take new money right now. Nothing was sent. The limit resets at 01:00 Lagos time (midnight UTC). Please try again then." }
+    : { t: "Over today's remaining limit", m: "Even Agent can move about $" + nf(Math.floor(left * 100) / 100, 2) + " more today, out of its $" + nf(st.capUSD) + " daily limit. Nothing was sent. Send a smaller amount, or try again after 01:00 Lagos time (midnight UTC), when the limit resets." };
+  render(); return false;
+}
 function toast(m) { S.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(); }, 2600); }
 const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 // compact share link: the slip packed into bytes (about 100 characters instead of 500)
@@ -1296,6 +1313,7 @@ async function sendRepay() {
   const value = (Math.round(p.t.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
   const termsText = ["EVEN1", a.id, lender, a.local, a.unit, value, a.rcv].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
+  if (!(await capOK(usdOf(p.send, a.pay)))) return e("");
   try {
     e("Confirm in your wallet…");
     const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK[a.pay].addr, data }] });
@@ -1342,6 +1360,7 @@ async function sendLend() {
   const value = (Math.round(p.value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
   const termsText = ["EVENLEND1", a.id, a.other, a.local, value, a.local].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
+  if (!(await capOK(a.amount))) return e("");
   try {
     e("Confirm in your wallet…");
     const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK.USD.addr, data }] });
@@ -1416,6 +1435,7 @@ async function sendConvert() {
   const raw = rawOf(amt, TOK[c.sell].dec);
   const termsText = ["EVENSWAP1", S.wallet, buy === "USD" ? "USD" : c.local].join("|") + ";";
   const data = "0xa9059cbb" + AGENT.slice(2).toLowerCase().padStart(64, "0") + raw.toString(16).padStart(64, "0") + hexAscii(termsText) + S.tag.suffix.slice(2);
+  if (!(await capOK(usdOf(amt, c.sell)))) return e("");
   try {
     e("Confirm in your wallet…");
     await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: S.wallet, to: TOK[c.sell].addr, data }] });
@@ -1433,7 +1453,7 @@ function render() {
   else if (welcome) html = vWelcome();
   else html = v === "create" ? vCreate() : v === "review" ? vReview() : v === "success" ? vSuccess() : v === "slip" ? vSlip() : v === "repay" ? vRepay() : v === "lend" ? vLend() : v === "convert" ? vConvert()
     : v === "loans" ? vLoans() : v === "agent" ? vAgent() : v === "wallet" ? vWallet() : vHome();
-  $("#root").innerHTML = (welcome ? "" : nav()) + html + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : "");
+  $("#root").innerHTML = (welcome ? "" : nav()) + html + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : "") + (S.popup ? `<div class="capov" onclick="if(event.target===this){S.popup=null;render()}"><div class="capbox" role="dialog" aria-modal="true"><h3>${esc(S.popup.t)}</h3><p class="muted">${esc(S.popup.m)}</p><button class="btn" onclick="S.popup=null;render()">OK</button></div></div>` : "");
 }
 
 if (location.hash.startsWith("#s=")) { try { S.shared = norm(unpackSlip(location.hash.slice(3))); } catch { S.shared = null; } }
