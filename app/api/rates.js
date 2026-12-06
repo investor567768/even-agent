@@ -10,7 +10,7 @@ const CORRIDORS = [
 ];
 async function once(c) {
   const res = await fetch(TEXTILE, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chainId: 42220, sellToken: USDT, buyToken: c.token, sellAmount: "1000000" }), signal: AbortSignal.timeout(6000) });
+    body: JSON.stringify({ chainId: 42220, sellToken: USDT, buyToken: c.token, sellAmount: "1000000" }), signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const j = await res.json(); const d = j.data ?? j;
   const v = Number(d.buyAmount) / 10 ** c.dec;
@@ -20,18 +20,19 @@ async function once(c) {
 // Try up to 3 times: a single failed call must not drop a corridor (NGN went missing once).
 async function preview(c) {
   let err;
-  for (let i = 0; i < 3; i++) { try { return await once(c); } catch (x) { err = x; await new Promise((r) => setTimeout(r, 300)); } }
+  for (let i = 0; i < 2; i++) { try { return await once(c); } catch (x) { err = x; await new Promise((r) => setTimeout(r, 300)); } }
   throw err;
 }
-let lastNGN = null; // last good naira price, kept while this function instance stays warm
+const last = {}; // last good price per corridor, kept while this function instance stays warm (up to 15 minutes)
 module.exports = async (req, res) => {
   const out = await Promise.all(CORRIDORS.map(async (c) => {
     try { return { code: c.code, symbol: c.symbol, name: c.name, sign: c.sign, proven: c.code === "NGN", perUsd: await preview(c) }; } catch { return null; }
   }));
-  const rates = out.filter(Boolean);
-  const ngn = rates.find((r) => r.code === "NGN");
-  if (ngn) lastNGN = ngn;
-  else if (lastNGN) rates.unshift({ ...lastNGN, stale: true });
+  const rates = [];
+  CORRIDORS.forEach((c, i) => {
+    if (out[i]) { last[c.code] = { r: out[i], t: Date.now() }; rates.push(out[i]); }
+    else if (last[c.code] && Date.now() - last[c.code].t < 900000) rates.push({ ...last[c.code].r, stale: true });
+  });
   // Never cache an answer that has no naira rate: the app needs it.
   if (rates.some((r) => r.code === "NGN")) res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
   else res.setHeader("Cache-Control", "no-store");

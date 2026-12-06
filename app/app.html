@@ -708,11 +708,16 @@ const statusPill = (a) => a.status === "repaid" ? '<span class="pill">' + I.chec
   : a.status === "active" ? '<span class="pill">● Active</span>' : '<span class="pill gold">● Waiting to confirm</span>';
 
 // ---------------- data ----------------
+// Live rates: show the last good rates at once (kept on this device up to 15 minutes), then refresh.
+// Each currency keeps its last good rate, so one slow corridor at Textile doesn't blank the screen.
+(function () { try { const c = JSON.parse(localStorage.getItem("even.rates") || "null"); if (c && Date.now() - c.t < 900000) { S.rates = c.m; S.rateAt = c.at; } } catch {} })();
 async function loadRate() {
   try {
     const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
-    if (!r.ok || !j.rates || !j.rates.some((x) => x.code === "NGN")) throw 0;
-    const m = {}; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at; S.rateErr = false;
+    if (!j.rates || !j.rates.length) throw 0;
+    const m = { ...(S.rates || {}) }; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at || S.rateAt; S.rateErr = false;
+    try { localStorage.setItem("even.rates", JSON.stringify({ t: Date.now(), at: S.rateAt, m })); } catch {}
+    if (LIVE.some((k) => !m[k])) setTimeout(loadRate, 5000);   // a corridor is missing: try again soon
   } catch { S.rateErr = true; setTimeout(loadRate, 4000); }
   render();
 }
