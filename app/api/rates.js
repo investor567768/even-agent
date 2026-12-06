@@ -23,10 +23,28 @@ async function preview(c) {
   for (let i = 0; i < 2; i++) { try { return await once(c); } catch (x) { err = x; await new Promise((r) => setTimeout(r, 300)); } }
   throw err;
 }
+// A corridor can be open in one direction only. Selling the local token for USD₮ is a real swap, so quote that way
+// (1,000,000 local units, so the fixed fee is small) and keep it apart from the normal rates. Never shown as dollars-to-local.
+async function reverse(c) {
+  const sell = (1000000n * 10n ** BigInt(c.dec)).toString();
+  const res = await fetch(TEXTILE, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chainId: 42220, sellToken: c.token, buyToken: USDT, sellAmount: sell }), signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const j = await res.json(); const d = j.data ?? j;
+  const usd = Number(d.buyAmount) / 1e6;
+  if (!(usd > 0)) throw new Error("no price");
+  return 1000000 / usd;
+}
 const last = {}; // last good price per corridor, kept while this function instance stays warm (up to 15 minutes)
 module.exports = async (req, res) => {
   const out = await Promise.all(CORRIDORS.map(async (c) => {
     try { return { code: c.code, symbol: c.symbol, name: c.name, sign: c.sign, proven: c.code === "NGN", perUsd: await preview(c) }; } catch { return null; }
+  }));
+  // For corridors with no dollars-to-local quote, try local-to-dollars. Only used for selling local back to USD₮.
+  const sellOnly = [];
+  await Promise.all(CORRIDORS.map(async (c, i) => {
+    if (out[i] || !(c.code === "COP")) return;
+    try { sellOnly.push({ code: c.code, symbol: c.symbol, name: c.name, sign: c.sign, perUsd: await reverse(c) }); } catch {}
   }));
   const rates = [];
   CORRIDORS.forEach((c, i) => {
@@ -38,5 +56,5 @@ module.exports = async (req, res) => {
   else res.setHeader("Cache-Control", "no-store");
   if (!rates.length) return res.status(502).json({ error: "Textile rates unavailable" });
   if (!rates.some((r) => r.code === "NGN")) return res.status(502).json({ error: "Naira rate unavailable", rates });
-  res.status(200).json({ rates, source: "Textile FX preview, Celo mainnet", at: new Date().toISOString() });
+  res.status(200).json({ rates, sellOnly, source: "Textile FX preview, Celo mainnet", at: new Date().toISOString() });
 };

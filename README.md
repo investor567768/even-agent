@@ -103,12 +103,12 @@ Each side signs those terms with their own wallet, and nobody can change them af
 A loan is only useful once it reaches the place people spend. Even pays out on Celo, and [MiniPay](https://minipay.to/), the Celo wallet from Opera, takes it the last step: its **Pay** button sends USD₮ to a bank in Nigeria, PIX in Brazil, Mercado Pago in Argentina and a bank in Indonesia, four of Even's five corridors. MiniPay is a free app for Android and iOS, available on Google Play and the App Store: [minipay.to](https://www.minipay.to).
 
 1. The borrower uses their MiniPay address as their Even wallet, or sends the money there.
-2. If they hold cNGN or another local token, they convert it to USD₮ with Even's **Convert** (Textile FX). MiniPay pays out from USD₮, not cNGN, so this step is needed.
+2. MiniPay pays out from USD₮, not from local tokens. A borrower holding wBRL, wARS or IDRX converts to USD₮ with Even's **Convert** (Textile FX) first. A borrower holding cNGN has a shorter route, described below.
 3. In MiniPay they tap **Pay**, choose their country and bank, and the money arrives in their account.
 
 We tested this ourselves on 6 Dec 2026: USD₮ from MiniPay to a Nigerian bank account arrived in seconds. MiniPay does not pay out itself: its Nigeria bank transfer is powered by Partna, and its cash-out screen compares offers from partners such as Cashramp, Fonbnk and Quidax. Even does not integrate with these payouts (there is no public API for it); it hands off to the wallet. The app's Wallet tab shows these steps.
 
-**Cashing out cNGN.** MiniPay pays out from USD₮, not cNGN. A borrower who plans to cash out can choose to receive USD₮ when the loan is made (the debt stays fixed in naira either way), or convert cNGN to USD₮ with Even first. The second route crosses the exchange rate twice, so it costs a little in spread.
+**Cashing out cNGN.** cNGN can go straight to naira without touching USD₮. Textile's **Withdraw** screen ([app.textilecredit.com](https://app.textilecredit.com)) reads "From your cNGN balance on Celo" and compares offers from providers; on 6 Dec 2026 a 250,000 cNGN quote showed about ₦249,900 from Noblocks (₦0.9996 per cNGN) and about ₦249,872 from Onstacks. Textile states it never holds the funds. We have seen these offers but have not completed a withdrawal ourselves, and Even does not integrate with it; it is a route the borrower takes in Textile's own app. The alternative, for anyone who prefers MiniPay, is to ask for USD₮ when the loan is made (the debt stays fixed in naira either way), or to convert cNGN to USD₮ with Even first, which crosses the exchange rate twice and costs a little more in spread.
 
 ## Real use on Celo mainnet
 

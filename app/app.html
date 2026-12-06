@@ -567,7 +567,7 @@ main.ag2 .row{padding:15px 0;font-size:15px}
 const CELO_ID = "0xa4ec";
 const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 const MAX_USD = 150; // beta limit per transaction (the agent's own daily cap is higher); stops money getting stuck above the cap
-const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor(code) || (code === "NGN" ? 1000 : 1)));   // no rate: treat as large (safe side)
+const usdOf = (amt, code) => (code === "USD" ? amt : amt / (rateFor(code) || sellOnlyRate(code) || (code === "NGN" ? 1000 : 1)));   // no rate: treat as large (safe side)
 // currencies Even Agent will settle (agent + session key must allow the token). All five currencies (NGN, BRL, COP, ARS, IDR) are proven on mainnet.
 const LIVE = ["NGN", "BRL", "COP", "ARS", "IDR"];
 const liveNames = () => LIVE.map((c) => (LOCALS[c] || {}).name || c).join(" and ");
@@ -634,6 +634,9 @@ const conv = (amt, from, to, r) => (from === to ? amt : from === "USD" ? amt * r
 const initials = (n) => (n || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 const newId = () => "EV-" + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(Math.random() * 90 + 10);
 const rateFor = (c) => S.rates && S.rates[c] ? S.rates[c].perUsd : null;
+// A corridor open in one direction only (selling local for USD₮). Used by Convert and nothing else.
+const sellOnlyRate = (c) => S.sellOnly && S.sellOnly[c] ? S.sellOnly[c].perUsd : null;
+const cvRate = (c) => rateFor(c) || sellOnlyRate(c);
 const availLocals = () => { const k = S.rates ? Object.keys(LOCALS).filter((c) => S.rates[c]) : []; return k.length ? k : ["NGN"]; };
 const prefLocal = () => { const p = flag("even.local"); return LOCALS[p] ? p : "NGN"; };
 const counter = (u, local) => (u === "USD" ? local : "USD");
@@ -716,6 +719,7 @@ async function loadRate() {
     const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
     if (!j.rates || !j.rates.length) throw 0;
     const m = { ...(S.rates || {}) }; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at || S.rateAt; S.rateErr = false; S.rateFails = 0;
+    const so = {}; (j.sellOnly || []).forEach((x) => { if (!m[x.code]) so[x.code] = x; }); S.sellOnly = so;
     try { localStorage.setItem("even.rates", JSON.stringify({ t: Date.now(), at: S.rateAt, m })); } catch {}
     if (LIVE.some((k) => !m[k])) setTimeout(loadRate, 5000);   // a corridor is missing: try again soon
   } catch { S.rateErr = true; S.rateFails = (S.rateFails || 0) + 1; setTimeout(loadRate, 4000); }
@@ -1221,10 +1225,11 @@ function vWallet() {
       <div class="card"><b>Cash out to your bank with MiniPay</b>
         <p class="small muted" style="margin:6px 0 10px">MiniPay is a Celo wallet whose payout partners send USD₮ to a bank in Nigeria, PIX in Brazil, Mercado Pago in Argentina and a bank in Indonesia, usually in seconds.</p>
         <ol class="small" style="margin:0 0 12px;padding-left:18px;line-height:1.6">
-          <li>Hold cNGN or another local token? Convert it to USD₮ here first. Planning to cash out? Ask to receive USD₮ when the loan is made.</li>
+          <li>Holding wBRL, wARS or IDRX? Convert it to USD₮ here first. Planning to cash out? Ask to receive USD₮ when the loan is made.</li>
           <li>Send the USD₮ to your MiniPay address, or use your MiniPay address as your Even wallet.</li>
           <li>In MiniPay, tap <b>Pay</b>, choose your country and your bank.</li>
         </ol>
+        <p class="small" style="margin:0 0 10px"><b>Holding cNGN?</b> Withdraw it straight to naira on Textile, which shows offers from providers such as Noblocks and Onstacks. Textile never holds your funds: <a href="https://app.textilecredit.com" target="_blank" rel="noopener">app.textilecredit.com</a></p>
         <p class="small muted" style="margin:0 0 12px">New to MiniPay? It is a free app on Google Play and the App Store: <a href="https://www.minipay.to" target="_blank" rel="noopener">minipay.to</a></p>
         ${b && LIVE.some((k) => b[k] > 0) ? `<button class="btn ghost" onclick="openConvert()">${I.swap} Convert to USD₮</button>` : ""}</div>
       <div class="card"><div class="small muted">Your address</div><div class="hash" style="margin:6px 0 12px">${S.wallet}</div>
@@ -1398,12 +1403,12 @@ async function sendLend() {
 function openConvert() { if (!S.rates) loadRate(); const l = LIVE.includes(prefLocal()) ? prefLocal() : "NGN"; S.cv = { local: l, sell: l, amt: "" }; S.view = "convert"; S.tab = "wallet"; render(); scrollTo(0, 0); }
 const cvBuy = () => (S.cv.sell === "USD" ? S.cv.local : "USD");
 function cvEst() {
-  const c = S.cv, buy = cvBuy(), r = rateFor(c.local), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
+  const c = S.cv, buy = cvBuy(), r = cvRate(c.local), amt = Number(String(c.amt).replace(/,/g, "")) || 0;
   if (!r || !amt) return "";
   return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : c.local, buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, c.local, TOK[c.local].dp ? 2 : 0)}, minus a small fee</span></span></div>`;
 }
 // Textile FX refuses swaps below about $1, so ask for a little more than that
-function cvMin() { const c = S.cv, r = rateFor(c.local); if (c.sell === "USD") return 1.02; return r ? Math.ceil(1.02 * r * 100) / 100 : 0; }
+function cvMin() { const c = S.cv, r = cvRate(c.local); if (c.sell === "USD") return 1.02; return r ? Math.ceil(1.02 * r * 100) / 100 : 0; }
 function setCvLocal(code) { S.cv.local = code; if (S.cv.sell !== "USD") S.cv.sell = code; S.cv.amt = ""; render(); }
 function setCvSide(usd) { S.cv.sell = usd ? "USD" : S.cv.local; S.cv.amt = ""; render(); }
 function maxCv() {
@@ -1412,8 +1417,9 @@ function maxCv() {
 }
 // what stops the Send button, and a plain-language reason
 function cvProblem() {
-  const c = S.cv, amt = Number(String(c.amt).replace(/,/g, "")) || 0, bal = S.bal && S.bal[c.sell], r = rateFor(c.local);
+  const c = S.cv, amt = Number(String(c.amt).replace(/,/g, "")) || 0, bal = S.bal && S.bal[c.sell], r = cvRate(c.local);
   if (!r) return { hard: true, msg: "" };
+  if (c.sell === "USD" && !rateFor(c.local)) return { hard: true, msg: TOK[c.local].word + ": dollars to " + TOK[c.local].name + " is paused for now. You can still swap " + sym(c.local) + " to USD₮." };
   if (!(amt > 0)) return { hard: true, msg: "" };
   if (bal !== undefined && amt > bal) return { hard: true, msg: "That is more than the " + sym(c.sell) + " in this wallet." };
   if (overMax(amt, c.sell)) return { hard: true, warn: true, msg: "Beta cap: Even Agent takes at most $" + MAX_USD + " (about " + money(c.sell === "USD" ? MAX_USD : MAX_USD * r, c.sell, 0) + ") per transaction. Send a smaller amount for now." };
@@ -1436,10 +1442,10 @@ function vConvert() {
       <button class="opt ${c.sell !== "USD" ? "on" : ""}" onclick="setCvSide(false)"><span class="t">${esc(lc.sym)} to USD₮</span><span class="s">${esc(cap(lc.name))} to dollars</span></button>
       <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCvSide(true)"><span class="t">USD₮ to ${esc(lc.sym)}</span><span class="s">Dollars to ${esc(lc.name)}</span></button>
     </div>
-    <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}${c.sell !== "USD" && rateFor(c.local) ? " (about " + money(bal / rateFor(c.local), "USD", 2) + ")" : ""}` : ""}</label>
+    <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}${c.sell !== "USD" && cvRate(c.local) ? " (about " + money(bal / cvRate(c.local), "USD", 2) + ")" : ""}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst();cvGate()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">${rateFor(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : (S.rates ? esc(TOK[c.local].word) + " is temporarily unavailable. Your money is safe in your wallet, and you can still send it or swap it later. Please try again later." : (S.rateFails >= 2 ? "Live rates are temporarily unavailable. Please try again later." : "Loading the live rate…"))}</p>
+    <p class="tiny muted" style="margin:8px 2px 0">${cvRate(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : (S.rates ? esc(TOK[c.local].word) + " is temporarily unavailable. Your money is safe in your wallet, and you can still send it or swap it later. Please try again later." : (S.rateFails >= 2 ? "Live rates are temporarily unavailable. Please try again later." : "Loading the live rate…"))}</p>
     <p class="tiny" id="cvmsg" style="margin:6px 2px 0;min-height:1em;color:${cvProblem().warn ? "#b45309" : "var(--red)"}">${esc(cvProblem().msg)}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
@@ -1454,7 +1460,8 @@ async function sendConvert() {
   if (!S.tag) return e("Still loading. Try again in a moment.");
   if (!LIVE.includes(c.local)) return e("That currency is not live yet.");
   if (S.bal && S.bal[c.sell] !== undefined && S.bal[c.sell] < amt) return e("Not enough " + sym(c.sell) + " in this wallet.");
-  if (!rateFor(c.local)) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
+  if (c.sell === "USD" && !rateFor(c.local)) return e(TOK[c.local].word + ": dollars to " + TOK[c.local].name + " is paused for now.");
+  if (!cvRate(c.local)) { loadRate(); return e("The live rate has not loaded yet. Wait a few seconds and try again."); }
   if (overMax(amt, c.sell)) return e(MAX_MSG);
   const mn = cvMin(); if (mn && amt < mn) return e("Too small. Textile FX needs at least about " + money(mn, c.sell, 2) + ".");
   const raw = rawOf(amt, TOK[c.sell].dec);
