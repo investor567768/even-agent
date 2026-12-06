@@ -350,6 +350,7 @@ footer .mono{color:var(--green)}
     <div class="agstat" id="agentStatus" hidden></div>
     <div class="ledger" id="proofList"><div class="row"><span class="k">Loading</span><span class="d"></span><span></span><span></span></div></div>
     <p class="note" id="tagNote"></p>
+    <p class="note">Only independent users are shown here. Team tests are disclosed in the README.</p>
   </div>
 </div></section>
 
@@ -378,7 +379,7 @@ footer .mono{color:var(--green)}
 
 <script>
 // ---- agent status card (shared by the landing page and the app) ----
-const SYMS = { NGN: "₦", BRL: "R$", COP: "COL$", ARS: "AR$", IDR: "Rp", USD: "$" };
+const SYMS = { NGN: "₦", BRL: "R$", COP: "COP ", ARS: "ARS ", IDR: "Rp", USD: "$" };
 const nf = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 function ago(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
@@ -402,8 +403,8 @@ const AGENT = "0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783";
 const CUR = {
   NGN: { name: "naira", label: "Naira", tok: "cNGN", sign: "₦", dp: 0, rate: 1450 },
   BRL: { name: "Brazilian real", label: "Brazilian real", tok: "wBRL", sign: "R$", dp: 2, rate: 5.58 },
-  COP: { name: "Colombian peso", label: "Colombian peso", tok: "wCOP", sign: "COL$", dp: 0, rate: 3500 },
-  ARS: { name: "Argentine peso", label: "Argentine peso", tok: "wARS", sign: "AR$", dp: 0, rate: 1740 },
+  COP: { name: "Colombian peso", label: "Colombian peso", tok: "wCOP", sign: "COP ", dp: 0, rate: 3500 },
+  ARS: { name: "Argentine peso", label: "Argentine peso", tok: "wARS", sign: "ARS ", dp: 0, rate: 1740 },
   IDR: { name: "Indonesian rupiah", label: "Indonesian rupiah", tok: "IDRX", sign: "Rp", dp: 0, rate: 16000 },
 };
 let cur = "NGN", live = false, touched = false;
@@ -493,12 +494,13 @@ function showStatus(st) {
     ${(st.kept || []).length ? `<div class="kept"><b>Value kept</b>${st.kept.map((k) => `<a href="https://celoscan.io/tx/${esc(k.hash)}" target="_blank" rel="noopener">${esc(keptLine(k))} ↗</a>`).join("<br>")}</div>` : ""}`;
   box.hidden = false;
 }
+const tidy = (s) => String(s).replace(/\d+(?:\.\d+)?/g, (n) => { const x = Number(n); if (!isFinite(x) || /^0x/i.test(n)) return n; return x >= 10000 || n.includes(".") ? x.toLocaleString("en-US", { maximumFractionDigits: 2 }) : n; });   // 14145.359839… -> 14,145.36
 async function loadProof() {
   const el = $("proofList"), agentRow = row("https://celoscan.io/address/" + AGENT, "Agent wallet", "ID 10189", AGENT.slice(0, 6) + "…" + AGENT.slice(-4));
   try {
     const j = await proofData();
     const list = Array.isArray(j.proof) ? j.proof : [];
-    el.innerHTML = list.map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + (j.team || []).map((p) => { const [k, d] = kind(p.label); return row("https://celoscan.io/tx/" + p.hash, k + " (team)", d, p.hash.slice(0, 6) + "\u2026" + p.hash.slice(-4)); }).join("") + agentRow;
+    el.innerHTML = list.map((p) => { const [k, d] = kind(tidy(p.label)); return row("https://celoscan.io/tx/" + p.hash, k, d, p.hash.slice(0, 6) + "…" + p.hash.slice(-4)); }).join("") + agentRow;
     const tagged = list.filter((p) => Array.isArray(p.codes) && p.codes.length).length;
     try { showStatus(j.status); } catch (e) {}
     $("tagNote").textContent = tagged ? `${tagged} of these carry Even’s attribution tag, celo_ebbe2cd69837.` : "";

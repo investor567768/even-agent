@@ -90,7 +90,18 @@ These wallets are ours. Their transactions are test and demo activity, not indep
 - `0x9cD2b6A284bCeFD4788728bCD60326eb0CBA3c7A` (test and demo wallet; "Rita" in the demo video is a team member using it)
 - `0x6Fef5b8ff0d2a2F47B8e136D435335Fbf6C0D783` (the agent wallet itself)
 
-The live proof list shows outside users first, and a short **Team test activity** part with only our three most recent team transactions (the demo video's), each marked as team. Earlier team tests are on Celoscan but not listed.
+**The live proof list on the homepage shows independent users only.** Team tests are left out of it so nobody mistakes them for user traction; they are all disclosed here instead. Every one is tagged `celo_ebbe2cd69837` and public on Celoscan, and none counts toward the independent users above.
+
+| Currency | What the test proved | Transactions |
+|---|---|---|
+| Nigerian naira (cNGN) | Conversion to USD₮, run by the agent | [`0xd93e…1953`](https://celoscan.io/tx/0xd93e2631a46f2b7463127e6b93ee8cf556a4605cff12e2812fd738651df41953), [`0x6c92…368a`](https://celoscan.io/tx/0x6c926a986524654bade9ab1851951df396e1adc83f1510307bfee80f088e368a) |
+| Brazilian real (wBRL) | A loan sent in as USD₮ and converted to wBRL, then converted back to USD₮ twice | [`0x0b61…55f8`](https://celoscan.io/tx/0x0b61d895f0e67a770fdfc2ea6e32bdff76f34c5e3df4ee20f019387fccee55f8), [`0x2a7b…d40a`](https://celoscan.io/tx/0x2a7bb6c824583d02e871eab745350acedcbdf5cf856f6f610e37a7be1fd1d40a), [`0x8435…3cb0`](https://celoscan.io/tx/0x8435b4508cc17291ac8580e02d92a503c7196bfed3775f1705389437fdd23cb0) |
+| Colombian peso (wCOP) | Conversion both directions | [`0x5d3f…a2c0`](https://celoscan.io/tx/0x5d3f80b5bb40df1fe65536950b2d606303701bf8b98cb3c242239515e3d1a2c0), [`0x824e…5247`](https://celoscan.io/tx/0x824eacfd4f62508a8d0c331bc3933a08e396320b16a27aeef81f86cff6595247) |
+| Argentine peso (wARS) | Conversion both directions | [`0xe831…7784`](https://celoscan.io/tx/0xe831ca8f995eb6b9c707a83b8e4e34a791f685e31dc1da29eb75596849b67784), [`0x7192…168c`](https://celoscan.io/tx/0x719280e6c043fbda24b48eff6648cc85e91b2d29b0f2dae99b26398379c3168c) |
+| Indonesian rupiah (IDRX) | Conversion both directions | [`0xe3b1…4109`](https://celoscan.io/tx/0xe3b13ae78fe49b6fb55887d1afd4199c7278dea9066cc52c885c264d952e4109), [`0xcab4…1217`](https://celoscan.io/tx/0xcab4dc0e1dce936bb96d099b56b40df5c0a91bdd43f817a1f0eeb73b77451217), [`0xe3b1…4109`](https://celoscan.io/tx/0xe3b13ae78fe49b6fb55887d1afd4199c7278dea9066cc52c885c264d952e4109) |
+| Loans between team wallets | Two repayments sent in, and two payouts to the lender of the agreed value | [`0x1071…bc04`](https://celoscan.io/tx/0x1071574d4d5a770cb564f10b606d0c17dfe483dff5f1ac3997a4db8e56f5bc04), [`0xa107…ffa5`](https://celoscan.io/tx/0xa1078b801040f3b0599e6172e2286831e61d3c5acf721c6781307a868f7fffa5), [`0x6702…84f0`](https://celoscan.io/tx/0x6702724924c2a94b6655df7c3edc9af962ee325fa5a26f899a47aee2119084f0), [`0x3e2d…fb46`](https://celoscan.io/tx/0x3e2d48d740fd0e193e618181050093072516e42f1b5729d9458144d7e47efb46) |
+
+The agent's own setup transactions (granting its session key, and its first tagged test payments) stay on the live list, each labelled as the agent's own test.
 
 ## The Altana wallet and session key
 

@@ -15,7 +15,7 @@ Every criterion below is quoted word for word from the organisers' rubric ([JUDG
 | ERC-8004 | Agent ID 10189, registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
 | Attribution tag | `celo_ebbe2cd69837` |
 | Named users | Topaz (lender, `0x1150…e4Db`) and Chukz (borrower, `0x5d50…d263`) |
-| Team wallets, not counted | `0x057c…DC19`, `0x9cD2…3c7A` and the agent wallet ([README](README.md#team-wallets-not-counted-as-users)) |
+| Team wallets, not counted | `0x057c…DC19`, `0x9cD2…3c7A` and the agent wallet. The live list leaves team tests out; all of them are listed in the [README](README.md#team-wallets-not-counted-as-users) |
 
 ---
 

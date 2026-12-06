@@ -1157,7 +1157,7 @@ function vAgent() {
           <span class="actbody"><b>${esc(tidy(p.label))}</b>
           <span class="acth"><span class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-6)} ↗</span>${(p.codes || []).filter((c) => c !== "altana" && c !== "even").map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span></span></a>`).join("")
         : `<p class="muted">No activity published yet.</p>`;
-  const teamAct = (S.team && S.team.length) ? `<p class="small muted" style="margin:16px 4px 4px">Team test activity: our own wallets, shown for transparency</p>` + S.team.map((p) => `<a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener"><span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span><span class="actbody"><b>${esc(tidy(p.label))}</b><span class="acth"><span class="hash">${p.hash.slice(0, 10)}&hellip;${p.hash.slice(-6)} &#8599;</span><span class="pill grey">team</span></span></span></a>`).join("") : "";
+  const teamAct = S.proof && S.proof.length ? `<p class="small muted" style="margin:16px 4px 4px">Only independent users are shown here. Team tests are disclosed in the README.</p>` : "";
   const short = (a) => a.slice(0, 8) + "…" + a.slice(-6);
   return `<main class="ag2">${topbar("Even Agent")}
     <div class="card hero" style="text-align:center;padding:30px 22px">
