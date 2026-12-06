@@ -165,6 +165,8 @@ These wallets are ours. Their transactions are test and demo activity, not indep
 
 The agent's own setup transactions (granting its session key, and its first tagged test payments) stay on the live list, each labelled as the agent's own test.
 
+**One of them carries no tag, and here is why.** The session grant [`0xf321…72ae`](https://celoscan.io/tx/0xf32149e315f56631e1af754ac37e0912694d8081d015d90c8cabf2af3e4972ae) shows `"codes": null` in the feed. It was sent by the **owner** wallet to authorise the key, not by the agent, and no ERC-8021 suffix was attached to it. The tagging claim in this README is about what the agent sends: Even appends the suffix itself to every payment, conversion and refund in [`settle.mjs`](agent/settle.mjs#L58), so those carry `celo_ebbe2cd69837`. The feed prints the codes it reads back from each transaction rather than what we expect, which is why the untagged grant is visible instead of hidden.
+
 ## The Altana wallet and session key
 
 The agent never signs payments with the owner key. Every payment, conversion and refund is sent by the **session key**, through Altana's relay:
@@ -177,7 +179,7 @@ The wallet owner granted that key with [`grant-session.mjs`](agent/grant-session
 | Limit | Value |
 |---|---|
 | Daily spend cap per token | 150 USD₮, 250,000 cNGN, 900 wBRL, 550,000 wCOP, 275,000 wARS, 2,900,000 IDRX, plus 5 CELO of relay fees |
-| Contract allowlist | `approve` and `transfer` on those six tokens, and the Textile FX reactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3`. Nothing else. |
+| Contract allowlist | `approve` and `transfer` on those six tokens, and the Textile FX reactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3`. No other contract can be called. The reactor is allowed by address, with no restriction on which of its functions the agent may call; the per-token daily caps are what bound what a reactor call can move. |
 | Expiry | 1 January 2027 00:00 UTC |
 | Session key | `0xE7267D48784cDFb898bC0c8c5d7cDA480A995B35` |
 | Current grant | [`0x8591…397c`](https://celoscan.io/tx/0x8591b09d43524f00a36e79359e2183b438c33408000a1c26d6e92ae77213397c) |
@@ -228,7 +230,13 @@ npm test
 
 `npm test` runs offline with no keys: it checks the live-feed server on sample records ([`agent/test`](agent/test)). Those records are fixtures with placeholder hashes, kept only so the test can run without a network. They are not evidence. The evidence is the tagged mainnet transactions in the tables above and the live feed.
 
-To run your own agent: copy `agent/.env.example` to `agent/.env`, add an Altana wallet owner key and a fresh session key, then:
+Before running anything you need three things:
+
+1. **An Altana smart agentic wallet.** Create one with the Altana SDK or app ([docs.altana.network](https://docs.altana.network)); the owner key of that wallet goes in `ADMIN_PRIVATE_KEY`.
+2. **A fresh session key.** Generate any new private key and put it in `SESSION_PRIVATE_KEY`. `grant-session.mjs` is what gives it its limits on-chain; until then it can do nothing.
+3. **A Textile FX API key** ([app.textilecredit.com](https://app.textilecredit.com)), in `TEXTILE_API_KEY`. The agent needs it to request firm quotes. Without it, `settle.mjs` falls back to signing a taker proof with the owner key, which is why the hosted agent uses the API key and holds no owner key at all.
+
+Then copy `agent/.env.example` to `agent/.env`, fill in those three values, and:
 
 ```
 node grant-session.mjs           # shows the grant and its cost; add --send to grant
