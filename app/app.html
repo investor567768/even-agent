@@ -715,10 +715,10 @@ async function loadRate() {
   try {
     const r = await fetch("/api/rates", { cache: "no-store" }); const j = await r.json();
     if (!j.rates || !j.rates.length) throw 0;
-    const m = { ...(S.rates || {}) }; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at || S.rateAt; S.rateErr = false;
+    const m = { ...(S.rates || {}) }; j.rates.forEach((x) => { m[x.code] = x; }); S.rates = m; S.rateAt = j.at || S.rateAt; S.rateErr = false; S.rateFails = 0;
     try { localStorage.setItem("even.rates", JSON.stringify({ t: Date.now(), at: S.rateAt, m })); } catch {}
     if (LIVE.some((k) => !m[k])) setTimeout(loadRate, 5000);   // a corridor is missing: try again soon
-  } catch { S.rateErr = true; setTimeout(loadRate, 4000); }
+  } catch { S.rateErr = true; S.rateFails = (S.rateFails || 0) + 1; setTimeout(loadRate, 4000); }
   render();
 }
 const PROOF_LIVE = "https://even-agent-production.up.railway.app";
@@ -1218,6 +1218,15 @@ function vWallet() {
         <div class="big">${b ? money(totalUsd, "USD") : "…"}</div>
         <div class="small muted">${b ? "All stablecoins, at live Textile rates" : ""}</div></div>
       <div class="card">${rows || '<p class="muted">Loading…</p>'}<button class="btn ghost" style="margin-top:12px" onclick="openConvert()">${I.swap} Convert ${LIVE.map((k) => esc(TOK[k].sym)).join(", ")} and USD₮</button></div>
+      <div class="card"><b>Cash out to your bank with MiniPay</b>
+        <p class="small muted" style="margin:6px 0 10px">MiniPay is a Celo wallet whose payout partners send USD₮ to a bank in Nigeria, PIX in Brazil, Mercado Pago in Argentina and a bank in Indonesia, usually in seconds.</p>
+        <ol class="small" style="margin:0 0 12px;padding-left:18px;line-height:1.6">
+          <li>Hold cNGN or another local token? Convert it to USD₮ here first. Planning to cash out? Ask to receive USD₮ when the loan is made.</li>
+          <li>Send the USD₮ to your MiniPay address, or use your MiniPay address as your Even wallet.</li>
+          <li>In MiniPay, tap <b>Pay</b>, choose your country and your bank.</li>
+        </ol>
+        <p class="small muted" style="margin:0 0 12px">New to MiniPay? It is a free app on Google Play and the App Store: <a href="https://www.minipay.to" target="_blank" rel="noopener">minipay.to</a></p>
+        ${b && LIVE.some((k) => b[k] > 0) ? `<button class="btn ghost" onclick="openConvert()">${I.swap} Convert to USD₮</button>` : ""}</div>
       <div class="card"><div class="small muted">Your address</div><div class="hash" style="margin:6px 0 12px">${S.wallet}</div>
         <div class="btnrow"><button class="btn ghost" onclick="copy(S.wallet)">${I.copy} Copy</button><a class="btn ghost" style="text-decoration:none" href="https://celoscan.io/address/${S.wallet}" target="_blank" rel="noopener">${I.link} Celoscan</a></div></div>`}
   </main>`;
@@ -1430,7 +1439,7 @@ function vConvert() {
     <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}${c.sell !== "USD" && rateFor(c.local) ? " (about " + money(bal / rateFor(c.local), "USD", 2) + ")" : ""}` : ""}</label>
     <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst();cvGate()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">${rateFor(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : "Loading the live rate…"}</p>
+    <p class="tiny muted" style="margin:8px 2px 0">${rateFor(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : (S.rates ? esc(TOK[c.local].word) + " is temporarily unavailable. Your money is safe in your wallet, and you can still send it or swap it later. Please try again later." : (S.rateFails >= 2 ? "Live rates are temporarily unavailable. Please try again later." : "Loading the live rate…"))}</p>
     <p class="tiny" id="cvmsg" style="margin:6px 2px 0;min-height:1em;color:${cvProblem().warn ? "#b45309" : "var(--red)"}">${esc(cvProblem().msg)}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
