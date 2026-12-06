@@ -17,11 +17,53 @@ Even Agent is an autonomous agent on Celo mainnet that settles loans between peo
 | Tracks | Stablecoin Corridors (Textile FX) and Smart Agentic Wallets (Altana) |
 | Judges' guide, criterion by criterion | [JUDGES.md](JUDGES.md) |
 
-Built solo by Chrysolite (Lagos) for Celo's *Agents Open for Business* hackathon on Loops House. Unaudited beta: small amounts only.
+Built solo by Chrysolite for Celo's *Agents Open for Business* hackathon on Loops House. Unaudited beta: small amounts only.
+
+## For judges: your criteria, in your words
+
+Each line below quotes the organisers' wording, then where Even meets it. Full evidence, criterion by criterion, is in [JUDGES.md](JUDGES.md).
+
+**Stablecoin Corridors (Textile FX)**
+
+> "at least one tagged Textile FX conversion on Celo mainnet in a listed corridor … used in the product flow"
+
+Met: Topaz's loan to Chukz was paid out as a tagged USD₮ to cNGN conversion, [`0x9801…c280`](https://celoscan.io/tx/0x98017257b57e53dd1dc79adbbfba647444611ff332c53862d5fed9f685d0c280). Five corridors run on mainnet.
+
+> "payments in a local stablecoin reach a recipient outside the team"
+
+Met: 13,028 cNGN reached Chukz and 13,029.91 cNGN reached Topaz, both independent wallets.
+
+> "ERC-8004 identity"
+
+Met: Agent ID 10189.
+
+**Smart Agentic Wallets (Altana)**
+
+> "the agent acts from a non-custodial Altana wallet under a session key a person grants (per-token spend cap, contract allowlist, expiry), enforced onchain and revocable in one transaction."
+
+Met: every payment is sent by the session key; caps per token, an allowlist of six tokens plus Textile FX, expiry 1 Jan 2027. A mainnet demo shows a refused call, a one-transaction revoke, and a refusal after it ([video](https://youtu.be/Bb8RXQX4f8k)).
+
+**The four criteria (25% each, both tracks)**
+
+> **Quality of execution:** "It works on Celo mainnet end to end, the repo is clear, and a judge can follow the README to reproduce the core flow."
+
+A full loan (lend, convert, repay, settle) ran on mainnet between two independent people. The agent runs 24/7 on its own. Reproduce it in [Try it in 3 minutes](#try-it-in-3-minutes).
+
+> **Clear value proposition:** "The submission says in one or two sentences what the agent does, for whom, and why that beats how it is done today."
+
+Even Agent settles loans between friends and family at the value they agreed before the money moved, in local currency or dollars. Today people agree an amount, not a value, so a rate move leaves one side short; Even settles who carries that risk before anyone pays.
+
+> **Initial traction with tagged onchain activity:** "Tagged transactions and x402 payments to registered PayTo addresses, from independent users, during the hackathon window. Repeat use weighs more than one-off volume. …"
+
+Independent users with their own wallets and funds, every transaction tagged `celo_ebbe2cd69837`, and repeat use (after the loan, Topaz came back and converted his cNGN to USD₮ with Even: [`0x2581…6a53`](https://celoscan.io/tx/0x2581cff493ca5d3d7d925447ef9d8f15ee82813ad0ef9ff0577b3608aa2d6a53)). Live count on the [proof list](https://even-agent-app.vercel.app/#proof). Team tests are kept off that list and [disclosed below](#team-wallets-not-counted-as-users). We do not use x402.
+
+> **A named user and a real job done:** "The submission names a person or business, the job the agent does for them, and what it saves them in time or money."
+
+Topaz lent Chukz 9 USD₮ fixed at ₦13,030 and got back exactly that value. It saved them the argument over what was owed, and a bank transfer plus manual conversion. Their own words: [Topaz](https://x.com/Topaz4kt/status/2129212702039941526), [Chukz](https://x.com/Goodluck9607/status/2129214598964244885).
 
 ## The problem
 
-I lent you $100 when the exchange rate was ₦1,500 per USD₮, so it was worth ₦150,000 to me. You paid back $100 when the exchange rate was ₦1,400. You paid in full, and I'm still down ₦10,000. If the exchange rate had moved the other way, you would have lost instead. Nobody cheated, but one of us feels cheated.
+I lent you $100 when the exchange rate was ₦1,500 per USD₮, so it was worth ₦150,000 to me. You paid back $100 when the exchange rate was ₦1,400. You paid in full, and I'm still down ₦10,000 in naira value. If the rate had moved the other way, you would have paid ₦10,000 more in naira than you borrowed. Nobody was dishonest, but the deal still felt unfair.
 
 Today people agree an amount, not a value, so nobody decides up front who absorbs the move. Even makes both people decide, before the money moves, what the debt is measured in:
 

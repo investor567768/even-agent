@@ -53,7 +53,7 @@ Even does none of these. The agent only converts money a person sent it, for tha
 
 > **Clear value proposition:** "The submission says in one or two sentences what the agent does, for whom, and why that beats how it is done today."
 
-Even Agent settles loans between friends and family at the value they agreed before the money moved, in their local currency or in dollars, converting on Textile FX. It is for people who save in dollars but live in naira, reais, pesos or rupiah; today they agree an amount, not a value, so when the rate moves one side loses ₦10,000 on a $100 loan and both feel cheated.
+Even Agent settles loans between friends and family at the value they agreed before the money moved, in their local currency or in dollars, converting on Textile FX. It is for people who save in dollars but live in naira, reais, pesos or rupiah; today they agree an amount, not a value, so when the rate moves one side ends up ₦10,000 short on a $100 loan. Nobody was dishonest, but the deal still feels unfair.
 
 > **Initial traction with tagged onchain activity:** "Tagged transactions and x402 payments to registered PayTo addresses, from independent users, during the hackathon window. Repeat use weighs more than one-off volume. Paid calls from the agent to services on buy count in its favour."
 
