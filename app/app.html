@@ -1359,13 +1359,27 @@ function cvEst() {
   return `<div class="equiv"><span class="muted">You get about</span><span><b>≈ ${money(conv(amt, c.sell === "USD" ? "USD" : c.local, buy, r), buy, 2)}</b><br><span class="tiny muted">at $1 = ${money(r, c.local, TOK[c.local].dp ? 2 : 0)}, minus a small fee</span></span></div>`;
 }
 // Textile FX refuses swaps below about $1, so ask for a little more than that
-function cvMin() { const c = S.cv, r = rateFor(c.local) || 1500; return c.sell === "USD" ? 1.02 : Math.ceil(1.02 * r * 100) / 100; }
+function cvMin() { const c = S.cv, r = rateFor(c.local); if (c.sell === "USD") return 1.02; return r ? Math.ceil(1.02 * r * 100) / 100 : 0; }
 function setCvLocal(code) { S.cv.local = code; if (S.cv.sell !== "USD") S.cv.sell = code; S.cv.amt = ""; render(); }
 function setCvSide(usd) { S.cv.sell = usd ? "USD" : S.cv.local; S.cv.amt = ""; render(); }
 function maxCv() {
   const b = S.bal && S.bal[S.cv.sell]; if (!(b > 0)) return;
-  const lim = S.cv.sell === "USD" ? MAX_USD : Math.floor(MAX_USD * (rateFor(S.cv.local) || 1));
-  S.cv.amt = String(Math.floor(Math.min(b, lim) * 100) / 100); render();
+  S.cv.amt = String(Math.floor(b * 100) / 100); render();
+}
+// what stops the Send button, and a plain-language reason
+function cvProblem() {
+  const c = S.cv, amt = Number(String(c.amt).replace(/,/g, "")) || 0, bal = S.bal && S.bal[c.sell], r = rateFor(c.local);
+  if (!r) return { hard: true, msg: "" };
+  if (!(amt > 0)) return { hard: true, msg: "" };
+  if (bal !== undefined && amt > bal) return { hard: true, msg: "That is more than the " + sym(c.sell) + " in this wallet." };
+  if (overMax(amt, c.sell)) return { hard: true, warn: true, msg: "Beta cap: Even Agent takes at most $" + MAX_USD + " (about " + money(c.sell === "USD" ? MAX_USD : MAX_USD * r, c.sell, 0) + ") per transaction. Send a smaller amount for now." };
+  const mn = cvMin(); if (mn && amt < mn) return { hard: true, msg: "Below the minimum of about " + money(mn, c.sell, 2) + "." };
+  return { hard: false, msg: "" };
+}
+function cvGate() {
+  const p = cvProblem(), b = $("#cvbtn"), m = $("#cvmsg");
+  if (b) b.disabled = p.hard;
+  if (m) { m.textContent = p.msg; m.style.color = p.warn ? "#b45309" : "var(--red)"; }
 }
 function vConvert() {
   const c = S.cv, buy = cvBuy(), bal = S.bal && S.bal[c.sell], lc = TOK[c.local];
@@ -1379,12 +1393,13 @@ function vConvert() {
       <button class="opt ${c.sell === "USD" ? "on" : ""}" onclick="setCvSide(true)"><span class="t">USD₮ to ${esc(lc.sym)}</span><span class="s">Dollars to ${esc(lc.name)}</span></button>
     </div>
     <label class="l" for="cva">Amount (${esc(sym(c.sell))})${bal !== undefined ? ` · balance ${money(bal, c.sell, 2)}` : ""}</label>
-    <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
+    <div class="amountbox"><input id="cva" inputmode="decimal" placeholder="0" value="${esc(c.amt)}" oninput="S.cv.amt=this.value;$('#cve').innerHTML=cvEst();cvGate()"><button class="paste" type="button" onclick="maxCv()">Max</button></div>
     <div id="cve">${cvEst()}</div>
-    <p class="tiny muted" style="margin:8px 2px 0">Minimum about ${money(cvMin(), c.sell, 2)}. Maximum $${MAX_USD} (beta).${rateFor(c.local) ? "" : " Loading the live rate…"}</p>
+    <p class="tiny muted" style="margin:8px 2px 0">${rateFor(c.local) ? "Minimum about " + money(cvMin(), c.sell, 2) + ". Beta cap $" + MAX_USD + " per transaction." : "Loading the live rate…"}</p>
+    <p class="tiny" id="cvmsg" style="margin:6px 2px 0;min-height:1em;color:${cvProblem().warn ? "#b45309" : "var(--red)"}">${esc(cvProblem().msg)}</p>
     <div class="info">${I.shield}<span>Beta. You send ${esc(sym(c.sell))} to Even Agent in one transaction. It converts when the agent is online, and the ${esc(sym(buy))} arrives in this wallet. Keep a little CELO for the fee.</span></div>
     <div class="err" id="err"></div>
-    <div class="sticky free"><button class="btn" onclick="sendConvert()">Send to Even Agent</button></div>
+    <div class="sticky free"><button class="btn" id="cvbtn" ${cvProblem().hard ? "disabled" : ""} onclick="sendConvert()">Send to Even Agent</button></div>
   </main>`;
 }
 async function sendConvert() {
