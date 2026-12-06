@@ -29,7 +29,7 @@ Even Agent moved money in cNGN for two named, independent people: it converted T
 
 > "at least one tagged Textile FX conversion on Celo mainnet in a listed corridor (USD₮ to/from cNGN, IDRX, wARS, wBRL, wMXN, wCOP), used in the product flow"
 
-Met. The loan payout to Chukz is a tagged USD₮ to cNGN conversion inside a real loan: [`0x9801…c280`](https://celoscan.io/tx/0x98017257b57e53dd1dc79adbbfba647444611ff332c53862d5fed9f685d0c280). Five corridors are tested on mainnet (cNGN, wBRL, wCOP, wARS, IDRX; [README](README.md#corridors-tested-on-mainnet)). The tag is built at [`settle.mjs` line 52](agent/settle.mjs#L52) and appended to the Textile swap call at lines 164 and 222.
+Met. The loan payout to Chukz is a tagged USD₮ to cNGN conversion inside a real loan: [`0x9801…c280`](https://celoscan.io/tx/0x98017257b57e53dd1dc79adbbfba647444611ff332c53862d5fed9f685d0c280). Five corridors are tested on mainnet (cNGN, wBRL, wCOP, wARS, IDRX; [README](README.md#corridors-tested-on-mainnet)). The tag is built at [`settle.mjs` line 58](agent/settle.mjs#L58) and appended to the Textile swap call at lines 176 and 234.
 
 > "payments in a local stablecoin reach a recipient outside the team"
 
@@ -48,7 +48,7 @@ Even does none of these. The agent only converts money a person sent it, for tha
 > **Quality of execution:** "It works on Celo mainnet end to end, the repo is clear, and a judge can follow the README to reproduce the core flow."
 
 - End to end on mainnet: the five transactions of Topaz and Chukz's loan ([README, Real use](README.md#real-use-on-celo-mainnet)), and the demo loan in the video.
-- It runs by itself: the agent is hosted 24/7 and checks Celo every 15 seconds ([`settle.mjs` line 247](agent/settle.mjs#L247)); the live status card shows its last action.
+- It runs by itself: the agent is hosted 24/7 and checks Celo every 15 seconds ([`settle.mjs` line 284](agent/settle.mjs#L284)); the live status card shows its last action.
 - Reproduce: [Try it in 3 minutes](README.md#try-it-in-3-minutes), with two wallets and about $2 each. Offline: `cd agent && npm install && npm test` (no keys needed).
 
 > **Clear value proposition:** "The submission says in one or two sentences what the agent does, for whom, and why that beats how it is done today."
@@ -80,7 +80,7 @@ Even Agent settles loans between friends and family at the value they agreed bef
 | Part of the requirement | Proof |
 |---|---|
 | "acts from a non-custodial Altana wallet" | Agent wallet `0x6Fef…D783`, an Altana EIP-7702 account. |
-| "under a session key" | The session is loaded at [`settle.mjs` line 55](agent/settle.mjs#L55); every payment goes through `client.execute({ session, ... })` at [lines 176, 195 and 227](agent/settle.mjs#L176). |
+| "under a session key" | The session is loaded at [`settle.mjs` line 61](agent/settle.mjs#L61); every payment goes through `client.execute({ session, ... })` at [lines 188, 207 and 239](agent/settle.mjs#L188). |
 | "a person grants" | The wallet owner granted it with [`grant-session.mjs`](agent/grant-session.mjs): [`0x8591…397c`](https://celoscan.io/tx/0x8591b09d43524f00a36e79359e2183b438c33408000a1c26d6e92ae77213397c). |
 | "per-token spend cap" | Per day: 150 USD₮, 250,000 cNGN, 900 wBRL, 550,000 wCOP, 275,000 wARS, 2,900,000 IDRX, plus 5 CELO of fees. |
 | "contract allowlist" | `approve` and `transfer` on those six tokens, and the Textile FX reactor. Nothing else. |

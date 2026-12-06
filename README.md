@@ -87,7 +87,7 @@ Even is for two people who already trust each other and think in different curre
 3. **Repay.** The borrower sends the repayment to Even Agent, again with the terms in their own transaction. The agent works out the agreed value at the live Textile FX rate, converts if needed, pays the lender that amount, and returns anything extra to the borrower.
 4. **Convert.** Anyone can also send USD₮ or a local stablecoin to the agent and get the other back.
 
-The agent runs 24/7 on a server (Railway), checking Celo every 15 seconds ([`settle.mjs` line 247](agent/settle.mjs#L247)). Nobody starts a settlement by hand. If a request is below Textile FX's minimum (about $1), the agent refunds it ([line 216](agent/settle.mjs#L216)). If a payout fails, it leaves the item unsettled and tries again on the next pass, so no money is lost.
+The agent runs 24/7 on a server (Railway), checking Celo every 15 seconds ([`settle.mjs` line 284](agent/settle.mjs#L284)). Nobody starts a settlement by hand. If a request is below Textile FX's minimum (about $1), the agent refunds it ([line 228](agent/settle.mjs#L228)). If a payout fails, it leaves the item unsettled and tries again on the next pass, so no money is lost.
 
 ### Where the agreement lives
 
@@ -96,7 +96,7 @@ The loan slip is the screen that writes the terms; the terms themselves are sign
 - the lender's transfer: `EVENLEND1|loan id|borrower wallet|currency|agreed value|currency the borrower receives`
 - the borrower's repayment: `EVEN1|loan id|lender wallet|currency|unit|agreed value|currency the lender receives`
 
-Each side signs those terms with their own wallet, and nobody can change them afterwards. The agent reads them from the transaction ([`settle.mjs` lines 65-90](agent/settle.mjs#L65-L90)). The borrower's "Confirm" before any money moves is recorded in the app only, not on Celo.
+Each side signs those terms with their own wallet, and nobody can change them afterwards. The agent reads them from the transaction ([`settle.mjs` lines 73-106](agent/settle.mjs#L73-L106)). The borrower's "Confirm" before any money moves is recorded in the app only, not on Celo.
 
 ## Cash out to a bank with MiniPay
 
@@ -169,8 +169,8 @@ The agent's own setup transactions (granting its session key, and its first tagg
 
 The agent never signs payments with the owner key. Every payment, conversion and refund is sent by the **session key**, through Altana's relay:
 
-- the session is loaded at [`settle.mjs` line 55](agent/settle.mjs#L55),
-- every call goes through `client.execute({ session, ... })` at [lines 176, 195 and 227](agent/settle.mjs#L176).
+- the session is loaded at [`settle.mjs` line 61](agent/settle.mjs#L61),
+- every call goes through `client.execute({ session, ... })` at [lines 188, 207 and 239](agent/settle.mjs#L188).
 
 The wallet owner granted that key with [`grant-session.mjs`](agent/grant-session.mjs). Its limits are enforced on Celo by the wallet, not by our code:
 
@@ -183,7 +183,7 @@ The wallet owner granted that key with [`grant-session.mjs`](agent/grant-session
 | Current grant | [`0x8591…397c`](https://celoscan.io/tx/0x8591b09d43524f00a36e79359e2183b438c33408000a1c26d6e92ae77213397c) |
 | Revocable | In one transaction by the wallet owner (shown below) |
 
-The agent's own code also stops above the same caps ([`settle.mjs` line 24](agent/settle.mjs#L24), checked at lines 171, 193 and 209), and the app refuses any single transaction above $50 in this beta.
+The agent's own code also stops above the same caps ([`settle.mjs` line 24](agent/settle.mjs#L24), checked at lines 183, 205, 221 and 231), and the app refuses any single transaction above $150 in this beta.
 
 ### Proof that the limits hold: grant, refusal, revoke, refusal
 
@@ -226,7 +226,7 @@ npm install
 npm test
 ```
 
-`npm test` runs offline with no keys: it checks the live-feed server on sample records ([`agent/test`](agent/test)).
+`npm test` runs offline with no keys: it checks the live-feed server on sample records ([`agent/test`](agent/test)). Those records are fixtures with placeholder hashes, kept only so the test can run without a network. They are not evidence. The evidence is the tagged mainnet transactions in the tables above and the live feed.
 
 To run your own agent: copy `agent/.env.example` to `agent/.env`, add an Altana wallet owner key and a fresh session key, then:
 
@@ -242,7 +242,7 @@ The app needs no build: `node app/server.mjs`, then open http://localhost:3000.
 
 | File | What it does |
 |---|---|
-| [`agent/settle.mjs`](agent/settle.mjs) | The agent. Watches transfers to its wallet, reads the terms from each transaction, converts on Textile FX, pays out, refunds, enforces caps. Builds the tag at [line 52](agent/settle.mjs#L52) and appends it at lines 164 and 222. |
+| [`agent/settle.mjs`](agent/settle.mjs) | The agent. Watches transfers to its wallet, reads the terms from each transaction, converts on Textile FX, pays out, refunds, enforces caps. Builds the tag at [line 58](agent/settle.mjs#L58) and appends it at lines 176 and 234. |
 | [`agent/grant-session.mjs`](agent/grant-session.mjs) | The owner grants the agent's session key (the live grant). |
 | [`agent/altana-demo.mjs`](agent/altana-demo.mjs) | Grant, allowed call, refusal, revoke, refusal on mainnet. |
 | [`agent/proof-server.mjs`](agent/proof-server.mjs) | The live proof feed and the agent's status card (`/proof`). |
