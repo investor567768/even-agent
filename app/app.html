@@ -722,6 +722,7 @@ async function loadRate() {
   render();
 }
 const PROOF_LIVE = "https://even-agent-production.up.railway.app";
+const tidy = (s) => String(s).replace(/\d+(?:\.\d+)?/g, (n) => { const x = Number(n); if (!isFinite(x) || /^0x/i.test(n)) return n; return x >= 10000 || n.includes(".") ? x.toLocaleString("en-US", { maximumFractionDigits: 2 }) : n; });   // 14145.359839… -> 14,145.36
 async function proofData() {
   const get = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   const [live, saved] = await Promise.all([get(PROOF_LIVE + "/proof"), get("/api/proof")]);
@@ -1153,10 +1154,10 @@ function vAgent() {
   const act = S.proof === null ? `<p class="muted">Loading…</p>` : S.proof.length ? S.proof.map((p, n) => `
         <a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener">
           <span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span>
-          <span class="actbody"><b>${esc(p.label)}</b>
+          <span class="actbody"><b>${esc(tidy(p.label))}</b>
           <span class="acth"><span class="hash">${p.hash.slice(0, 10)}…${p.hash.slice(-6)} ↗</span>${(p.codes || []).filter((c) => c !== "altana" && c !== "even").map((c) => `<span class="pill grey">${esc(c)}</span>`).join("")}</span></span></a>`).join("")
         : `<p class="muted">No activity published yet.</p>`;
-  const teamAct = (S.team && S.team.length) ? `<p class="small muted" style="margin:16px 4px 4px">Team test activity: our own wallets, shown for transparency</p>` + S.team.map((p) => `<a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener"><span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span><span class="actbody"><b>${esc(p.label)}</b><span class="acth"><span class="hash">${p.hash.slice(0, 10)}&hellip;${p.hash.slice(-6)} &#8599;</span><span class="pill grey">team</span></span></span></a>`).join("") : "";
+  const teamAct = (S.team && S.team.length) ? `<p class="small muted" style="margin:16px 4px 4px">Team test activity: our own wallets, shown for transparency</p>` + S.team.map((p) => `<a class="actrow" href="https://celoscan.io/tx/${p.hash}" target="_blank" rel="noopener"><span class="actok">${small(I.check, 16).replace("vertical-align:-3px", "")}</span><span class="actbody"><b>${esc(tidy(p.label))}</b><span class="acth"><span class="hash">${p.hash.slice(0, 10)}&hellip;${p.hash.slice(-6)} &#8599;</span><span class="pill grey">team</span></span></span></a>`).join("") : "";
   const short = (a) => a.slice(0, 8) + "…" + a.slice(-6);
   return `<main class="ag2">${topbar("Even Agent")}
     <div class="card hero" style="text-align:center;padding:30px 22px">
@@ -1181,7 +1182,7 @@ function vAgent() {
     <div class="card">
       <div class="row"><span class="k">${I.key}Session key</span><span class="v">Limited key, not the main key</span></div>
       <div class="row"><span class="k">${I.doc}Can call</span><span class="v">${LIVE.map((k) => esc(TOK[k].sym)).join(", ")}, USD&#8366;, Textile FX only</span></div>
-      <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">A daily cap per currency</span></div>
+      <div class="row"><span class="k">${I.shield}Spend cap</span><span class="v">About $150 a day in each currency</span></div>
       <div class="row"><span class="k">${I.check}Revoke</span><span class="v">One transaction by the wallet owner cancels this key</span></div>
     </div>
     <h2 class="agsec">Real activity on Celo</h2>
